@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useMemo, useState, useEffect } from 'react';
@@ -7,10 +8,11 @@ import { MonthlyTrendChart } from '@/components/dashboard/monthly-trend-chart';
 import { AIInsights } from '@/components/dashboard/ai-insights';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Receipt, ArrowDownRight, TrendingUp, Loader2, Trophy, Target, Zap, Star } from 'lucide-react';
+import { Receipt, ArrowDownRight, TrendingUp, Loader2, Trophy, Target, Zap, Star, ShieldCheck } from 'lucide-react';
 import { AddTransactionDialog } from '@/components/transactions/add-transaction-dialog';
-import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
+import { EditGoalsDialog } from '@/components/dashboard/edit-goals-dialog';
+import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy, doc } from 'firebase/firestore';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 
@@ -40,6 +42,13 @@ export default function Dashboard() {
 
   const { data: budgets } = useCollection(budgetsQuery);
 
+  const overviewRef = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return doc(db, 'users', user.uid, 'financialOverview', 'main');
+  }, [db, user]);
+
+  const { data: overview } = useDoc(overviewRef);
+
   const gamifiedStats = useMemo(() => {
     if (!transactions) return { 
       totalSpent: 0, 
@@ -49,7 +58,9 @@ export default function Dashboard() {
       healthScore: 0,
       level: 1,
       xp: 0,
-      streak: 0
+      streak: 0,
+      safetyMargin: 0,
+      targetSafetyMargin: 0
     };
     
     let spent = 0;
@@ -64,10 +75,19 @@ export default function Dashboard() {
       }
     });
 
-    const totalBudget = budgets?.reduce((sum, b) => sum + (b.budgetedAmount || 0), 0) || 0;
+    // Use global budget if set, otherwise fallback to sum of category budgets
+    const totalBudget = overview?.globalMonthlyBudget || budgets?.reduce((sum, b) => sum + (b.budgetedAmount || 0), 0) || 0;
+    const targetSafetyMargin = overview?.targetSafetyMargin || 0;
+    const safetyMargin = totalBudget - spent;
+    
     const budgetUsage = totalBudget > 0 ? (spent / totalBudget) * 100 : 0;
     
-    const healthScore = Math.max(0, Math.min(100, 100 - (budgetUsage > 100 ? (budgetUsage - 100) * 2 : budgetUsage / 2)));
+    // Health score is improved if safety margin is healthy
+    let healthScore = Math.max(0, Math.min(100, 100 - (budgetUsage > 100 ? (budgetUsage - 100) * 2 : budgetUsage / 2)));
+    if (targetSafetyMargin > 0 && safetyMargin >= targetSafetyMargin) {
+      healthScore = Math.min(100, healthScore + 5);
+    }
+
     const level = Math.floor(transactions.length / 5) + 1;
     const xp = (transactions.length % 5) * 20;
     
@@ -79,9 +99,11 @@ export default function Dashboard() {
       healthScore,
       level,
       xp,
-      streak: Math.min(7, Math.floor(transactions.length / 2))
+      streak: Math.min(7, Math.floor(transactions.length / 2)),
+      safetyMargin,
+      targetSafetyMargin
     };
-  }, [transactions, budgets]);
+  }, [transactions, budgets, overview]);
 
   if (isAuthLoading) {
     return (
@@ -131,7 +153,10 @@ export default function Dashboard() {
               <span className="text-[10px] font-bold uppercase tracking-widest text-primary/60">Health Score</span>
               <span className="text-3xl font-black text-primary">{Math.round(gamifiedStats.healthScore)}</span>
             </div>
-            <AddTransactionDialog />
+            <div className="flex gap-2">
+              <EditGoalsDialog />
+              <AddTransactionDialog />
+            </div>
           </div>
         </div>
 
@@ -170,14 +195,24 @@ export default function Dashboard() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-2">
                 <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Safety Margin</p>
-                <ArrowDownRight className="h-4 w-4 text-green-500" />
+                <ShieldCheck className={cn("h-4 w-4", gamifiedStats.safetyMargin >= gamifiedStats.targetSafetyMargin ? "text-green-500" : "text-muted-foreground")} />
               </div>
-              <div className="text-2xl font-bold text-green-600">
-                ₹{Math.max(0, gamifiedStats.totalBudget - gamifiedStats.totalSpent).toLocaleString('en-IN')}
+              <div className={cn(
+                "text-2xl font-bold",
+                gamifiedStats.safetyMargin >= gamifiedStats.targetSafetyMargin ? "text-green-600" : "text-orange-600"
+              )}>
+                ₹{gamifiedStats.safetyMargin.toLocaleString('en-IN')}
               </div>
-              <p className="text-[10px] text-muted-foreground mt-2 font-medium italic">
-                {gamifiedStats.totalSpent < gamifiedStats.totalBudget ? "Bonus savings unlocked!" : "Budget exceeded!"}
-              </p>
+              <div className="mt-4 space-y-1.5">
+                <div className="flex justify-between text-[10px] font-bold uppercase text-muted-foreground">
+                  <span>Target: ₹{gamifiedStats.targetSafetyMargin.toLocaleString('en-IN')}</span>
+                  <span>{gamifiedStats.targetSafetyMargin > 0 ? Math.round((gamifiedStats.safetyMargin / gamifiedStats.targetSafetyMargin) * 100) : 100}%</span>
+                </div>
+                <Progress 
+                  value={gamifiedStats.targetSafetyMargin > 0 ? Math.min(100, (gamifiedStats.safetyMargin / gamifiedStats.targetSafetyMargin) * 100) : 100} 
+                  className="h-1.5" 
+                />
+              </div>
             </CardContent>
           </Card>
 
@@ -215,7 +250,7 @@ export default function Dashboard() {
                 <div className="grid grid-cols-3 gap-3">
                   {[
                     { label: 'Starter', icon: '🌱', active: true },
-                    { label: 'Saver', icon: '💰', active: gamifiedStats.totalSpent < gamifiedStats.totalBudget && gamifiedStats.totalSpent > 0 },
+                    { label: 'Saver', icon: '💰', active: gamifiedStats.safetyMargin >= gamifiedStats.targetSafetyMargin && gamifiedStats.totalSpent > 0 },
                     { label: 'Steady', icon: '📅', active: gamifiedStats.streak >= 3 },
                     { label: 'Master', icon: '👑', active: gamifiedStats.level >= 5 },
                     { label: 'Hunter', icon: '🎯', active: gamifiedStats.totalIncome > 0 },
@@ -239,27 +274,34 @@ export default function Dashboard() {
               </CardHeader>
               <CardContent className="p-0">
                 <div className="divide-y divide-border/50">
-                  {(transactions || []).slice(0, 4).map((tx) => (
-                    <div key={tx.id} className="flex items-center justify-between p-4 hover:bg-muted/30 transition-colors gap-4">
-                      <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <div className="w-8 h-8 rounded-lg bg-accent/10 text-accent flex items-center justify-center font-bold text-[10px] uppercase border border-accent/20 shrink-0">
-                          {(tx.category || '??').substring(0, 2)}
+                  {transactions && transactions.length > 0 ? (
+                    transactions.slice(0, 4).map((tx) => (
+                      <div key={tx.id} className="flex items-center justify-between p-4 hover:bg-muted/30 transition-colors gap-4">
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                          <div className="w-8 h-8 rounded-lg bg-accent/10 text-accent flex items-center justify-center font-bold text-[10px] uppercase border border-accent/20 shrink-0">
+                            {(tx.category || '??').substring(0, 2)}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs font-semibold truncate leading-tight">{tx.description}</p>
+                            <p className="text-[9px] text-muted-foreground truncate uppercase tracking-widest mt-0.5 font-medium">{tx.category || 'Misc'}</p>
+                          </div>
                         </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs font-semibold truncate leading-tight">{tx.description}</p>
-                          <p className="text-[9px] text-muted-foreground truncate uppercase tracking-widest mt-0.5 font-medium">{tx.category || 'Misc'}</p>
+                        <div className="text-right shrink-0">
+                          <p className={cn(
+                            "text-xs font-bold tabular-nums",
+                            tx.amount < 0 ? "text-destructive" : "text-green-600"
+                          )}>
+                            {tx.amount < 0 ? '-' : '+'}₹{Math.abs(tx.amount || 0).toLocaleString('en-IN')}
+                          </p>
                         </div>
                       </div>
-                      <div className="text-right shrink-0">
-                        <p className={cn(
-                          "text-xs font-bold tabular-nums",
-                          tx.amount < 0 ? "text-destructive" : "text-green-600"
-                        )}>
-                          {tx.amount < 0 ? '-' : '+'}₹{Math.abs(tx.amount || 0).toLocaleString('en-IN')}
-                        </p>
-                      </div>
+                    ))
+                  ) : (
+                    <div className="p-8 text-center text-muted-foreground">
+                      <p className="text-[10px] font-bold uppercase tracking-widest opacity-20 mb-2">No activity recorded</p>
+                      <p className="text-xs">Start your first financial quest today!</p>
                     </div>
-                  ))}
+                  )}
                 </div>
               </CardContent>
             </Card>

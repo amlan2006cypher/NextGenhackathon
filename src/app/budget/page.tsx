@@ -6,13 +6,14 @@ import { TopNav } from '@/components/nav/top-nav';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Sparkles, PieChart, TrendingDown, Wand2, Loader2, Info, AlertCircle, Plus } from 'lucide-react';
+import { Sparkles, PieChart, TrendingDown, Wand2, Loader2, Info, ShieldCheck, Target } from 'lucide-react';
 import { generateBudgetRecommendation, GenerateBudgetRecommendationOutput } from '@/ai/flows/ai-generate-budget-recommendation';
 import { Badge } from '@/components/ui/badge';
-import { useUser, useFirestore, useCollection, useMemoFirebase, setDocumentNonBlocking } from '@/firebase';
-import { collection, query, orderBy, doc, serverTimestamp } from 'firebase/firestore';
+import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase, setDocumentNonBlocking } from '@/firebase';
+import { collection, query, orderBy, doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { SetBudgetDialog } from '@/components/budget/set-budget-dialog';
+import { EditGoalsDialog } from '@/components/dashboard/edit-goals-dialog';
 
 export default function BudgetPlannerPage() {
   const { user } = useUser();
@@ -38,8 +39,21 @@ export default function BudgetPlannerPage() {
 
   const { data: budgets } = useCollection(budgetsQuery);
 
+  const overviewRef = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return doc(db, 'users', user.uid, 'financialOverview', 'main');
+  }, [db, user]);
+
+  const { data: overview } = useDoc(overviewRef);
+
   const handleGenerateRecommendation = async () => {
-    if (!transactions || transactions.length === 0) return;
+    if (!transactions || transactions.length === 0) {
+      toast({
+        title: "No Data",
+        description: "Add some transactions first to get AI recommendations."
+      });
+      return;
+    }
     
     setIsGenerating(true);
     try {
@@ -104,7 +118,7 @@ export default function BudgetPlannerPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background pb-12">
       <TopNav />
       <main className="container mx-auto px-4 py-8 space-y-8 animate-in fade-in duration-500">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -117,18 +131,53 @@ export default function BudgetPlannerPage() {
               <p className="text-muted-foreground">Customize your goals with smart AI suggestions.</p>
             </div>
           </div>
-          <div className="flex gap-2 w-full sm:w-auto">
+          <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+            <EditGoalsDialog />
             <SetBudgetDialog />
             <Button 
               variant="outline"
-              className="gap-2 flex-1 sm:flex-none" 
+              className="gap-2 flex-1 sm:flex-none h-9 font-bold" 
               onClick={handleGenerateRecommendation}
-              disabled={isGenerating || !transactions || transactions.length === 0}
+              disabled={isGenerating}
             >
               {isGenerating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
               AI Suggestions
             </Button>
           </div>
+        </div>
+
+        {/* Global Overview Section */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Card className="shadow-sm border-l-4 border-l-primary">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-bold flex items-center gap-2 uppercase tracking-widest text-muted-foreground">
+                <Target className="h-4 w-4 text-primary" /> Global Monthly Goal
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-black">
+                ₹{overview?.globalMonthlyBudget?.toLocaleString('en-IN') || '0'}
+              </div>
+              <p className="text-[10px] text-muted-foreground mt-1 uppercase font-bold tracking-tighter">
+                Used to calculate your safety margin and health score.
+              </p>
+            </CardContent>
+          </Card>
+          <Card className="shadow-sm border-l-4 border-l-green-600">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-bold flex items-center gap-2 uppercase tracking-widest text-muted-foreground">
+                <ShieldCheck className="h-4 w-4 text-green-600" /> Target Safety Margin
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-black">
+                ₹{overview?.targetSafetyMargin?.toLocaleString('en-IN') || '0'}
+              </div>
+              <p className="text-[10px] text-muted-foreground mt-1 uppercase font-bold tracking-tighter">
+                Your target monthly savings buffer.
+              </p>
+            </CardContent>
+          </Card>
         </div>
 
         {isDataLoading && (
@@ -140,7 +189,7 @@ export default function BudgetPlannerPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-6">
             <h2 className="text-xl font-bold flex items-center gap-2">
-              Current Active Budgets
+              Category Budgets
               {budgets && <Badge variant="secondary">{budgets.length}</Badge>}
             </h2>
             
@@ -225,8 +274,8 @@ export default function BudgetPlannerPage() {
               <CardFooter className="border-t pt-4">
                 <div className="flex items-start gap-2">
                   <Info className="h-4 w-4 text-muted-foreground mt-0.5" />
-                  <p className="text-[10px] text-muted-foreground italic">
-                    Your "Safety Margin" on the dashboard is calculated as Total Budget - Total Spent. Customize your goals to increase your margin!
+                  <p className="text-[10px] text-muted-foreground italic leading-tight">
+                    Your "Safety Margin" on the dashboard is calculated as Monthly Goal - Total Spent. Customize your goals to increase your target margin!
                   </p>
                 </div>
               </CardFooter>
