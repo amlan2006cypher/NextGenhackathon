@@ -167,12 +167,12 @@ service cloud.firestore {
     /**
      * @description Stores aggregated financial metrics for the dashboard.
      * This document is critical for ensuring the overview reflects deleted transactions.
-     * @path /users/{userId}/financialOverview
+     * @path /users/{userId}/financialOverview/{overviewId}
      * @allow (get) Owner fetching their latest dashboard metrics.
      * @deny (update) Unauthorized user trying to modify the overview.
      * @principle Secures the primary aggregation point for user financial health.
      */
-    match /users/{userId}/financialOverview {
+    match /users/{userId}/financialOverview/{overviewId} {
       allow get, list: if isOwner(userId);
       allow create: if isOwner(userId); 
       allow update: if isExistingOwner(userId);
