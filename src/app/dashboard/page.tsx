@@ -1,9 +1,9 @@
-
 "use client";
 
 import { useMemo, useState, useEffect } from 'react';
 import { TopNav } from '@/components/nav/top-nav';
 import { SpendingSummary } from '@/components/dashboard/spending-summary';
+import { MonthlyTrendChart } from '@/components/dashboard/monthly-trend-chart';
 import { AIInsights } from '@/components/dashboard/ai-insights';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -64,7 +64,6 @@ export default function Dashboard() {
       }
     });
 
-    // Dynamic budget calculation from Firestore
     const totalBudget = budgets?.reduce((sum, b) => sum + (b.budgetedAmount || 0), 0) || 0;
     const budgetUsage = totalBudget > 0 ? (spent / totalBudget) * 100 : 0;
     
@@ -193,28 +192,18 @@ export default function Dashboard() {
           </Card>
         </div>
 
-        {/* Main Content Area */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-          
-          {/* Left Column: Visualizations and Insights */}
-          <div className="lg:col-span-2 space-y-8">
-            {isDataLoading && !transactions ? (
-              <div className="h-[400px] flex flex-col items-center justify-center bg-card rounded-2xl border border-dashed gap-4">
-                <Loader2 className="h-8 w-8 animate-spin text-primary/30" />
-                <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest">Scanning logs...</p>
-              </div>
-            ) : (
-              <>
-                <SpendingSummary transactions={transactions || []} />
-                <AIInsights transactions={transactions || []} />
-              </>
-            )}
-          </div>
+        {/* Visualizations Section */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <SpendingSummary transactions={transactions || []} />
+          <MonthlyTrendChart transactions={transactions || []} />
+        </div>
 
-          {/* Right Column: Achievements and Recent Activity */}
+        {/* Bottom Section */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+          <div className="lg:col-span-2">
+            <AIInsights transactions={transactions || []} />
+          </div>
           <div className="flex flex-col gap-8">
-            
-            {/* Achievements Card */}
             <Card className="shadow-sm border-none bg-card overflow-hidden">
               <CardHeader className="pb-4 border-b bg-muted/20">
                 <CardTitle className="text-sm font-bold flex items-center gap-2">
@@ -244,51 +233,33 @@ export default function Dashboard() {
               </CardContent>
             </Card>
 
-            {/* Recent Activity (Quest Log) */}
-            <Card className="shadow-sm border-none bg-card flex flex-col min-h-[400px]">
+            <Card className="shadow-sm border-none bg-card">
               <CardHeader className="pb-4">
                 <CardTitle className="text-lg font-bold tracking-tight">Recent Quests</CardTitle>
-                <CardDescription className="text-xs">Your latest financial activity</CardDescription>
               </CardHeader>
-              <CardContent className="p-0 flex-1 flex flex-col">
+              <CardContent className="p-0">
                 <div className="divide-y divide-border/50">
-                  {(transactions || []).slice(0, 6).map((tx) => (
+                  {(transactions || []).slice(0, 4).map((tx) => (
                     <div key={tx.id} className="flex items-center justify-between p-4 hover:bg-muted/30 transition-colors gap-4">
                       <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <div className="w-10 h-10 rounded-xl bg-accent/10 text-accent flex items-center justify-center font-bold text-[11px] uppercase border border-accent/20 shrink-0">
+                        <div className="w-8 h-8 rounded-lg bg-accent/10 text-accent flex items-center justify-center font-bold text-[10px] uppercase border border-accent/20 shrink-0">
                           {(tx.category || '??').substring(0, 2)}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-semibold truncate leading-tight">{tx.description}</p>
-                          <p className="text-[10px] text-muted-foreground truncate uppercase tracking-widest mt-0.5 font-medium">{tx.category || 'Misc'}</p>
+                          <p className="text-xs font-semibold truncate leading-tight">{tx.description}</p>
+                          <p className="text-[9px] text-muted-foreground truncate uppercase tracking-widest mt-0.5 font-medium">{tx.category || 'Misc'}</p>
                         </div>
                       </div>
-                      <div className="text-right shrink-0 flex flex-col items-end">
+                      <div className="text-right shrink-0">
                         <p className={cn(
-                          "text-sm font-bold tabular-nums",
+                          "text-xs font-bold tabular-nums",
                           tx.amount < 0 ? "text-destructive" : "text-green-600"
                         )}>
                           {tx.amount < 0 ? '-' : '+'}₹{Math.abs(tx.amount || 0).toLocaleString('en-IN')}
                         </p>
-                        <p className="text-[9px] text-muted-foreground mt-0.5 font-medium">
-                          {mounted ? new Date(tx.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : ''}
-                        </p>
                       </div>
                     </div>
                   ))}
-                  
-                  {/* Empty State */}
-                  {(!transactions || transactions.length === 0) && !isDataLoading && (
-                    <div className="flex-1 flex flex-col items-center justify-center py-24 px-8 text-center animate-in fade-in zoom-in-95 duration-700">
-                      <div className="w-16 h-16 bg-muted/50 rounded-full flex items-center justify-center mb-6 text-muted-foreground/30">
-                        <Receipt className="h-8 w-8" />
-                      </div>
-                      <h3 className="font-bold text-base text-foreground">Quest Log is Empty</h3>
-                      <p className="text-xs text-muted-foreground mt-2 max-w-[220px] leading-relaxed">
-                        Start your first financial quest today. Your transactions will appear here as achievements!
-                      </p>
-                    </div>
-                  )}
                 </div>
               </CardContent>
             </Card>

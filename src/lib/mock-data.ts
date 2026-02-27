@@ -7,9 +7,28 @@ export interface Transaction {
   merchant?: string;
 }
 
-// Cleared for "Fresh Start" as requested.
-// The app now uses Firestore for persistent data storage.
-export const INITIAL_TRANSACTIONS: Transaction[] = [];
+export const PREDEFINED_CATEGORIES = [
+  'Groceries',
+  'Dining Out',
+  'Utilities',
+  'Rent/Mortgage',
+  'Transportation',
+  'Shopping',
+  'Entertainment',
+  'Healthcare',
+  'Education',
+  'Travel',
+  'Insurance',
+  'Salary/Income',
+  'Investments',
+  'Miscellaneous',
+  'Personal Care',
+  'Pet Supplies',
+  'Home Maintenance',
+  'Subscriptions',
+  'Debt Payments',
+  'Gifts/Donations'
+];
 
 export const BUDGET_LIMITS: Record<string, number> = {
   'Groceries': 15000,

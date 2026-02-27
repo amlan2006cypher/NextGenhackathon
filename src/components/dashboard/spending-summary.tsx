@@ -1,13 +1,12 @@
-
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Transaction } from '@/lib/mock-data';
+import { isSameMonth, parseISO } from 'date-fns';
 
 interface SpendingSummaryProps {
-  transactions: Transaction[];
+  transactions: any[];
 }
 
 export function SpendingSummary({ transactions }: SpendingSummaryProps) {
@@ -17,20 +16,25 @@ export function SpendingSummary({ transactions }: SpendingSummaryProps) {
     setIsMounted(true);
   }, []);
 
-  // Filter only expenses (negative amounts) and convert to positive for the pie chart
-  const categoryData = transactions
-    .filter(t => t.amount < 0)
-    .reduce((acc, curr) => {
-      const existing = acc.find(item => item.name === curr.category);
-      const absAmount = Math.abs(curr.amount);
-      if (existing) {
-        existing.value += absAmount;
-      } else {
-        acc.push({ name: curr.category, value: absAmount });
-      }
-      return acc;
-    }, [] as { name: string; value: number }[])
-    .sort((a, b) => b.value - a.value);
+  const categoryData = useMemo(() => {
+    const now = new Date();
+    return transactions
+      .filter(t => {
+        const tDate = typeof t.date === 'string' ? parseISO(t.date) : new Date(t.date);
+        return t.amount < 0 && isSameMonth(tDate, now);
+      })
+      .reduce((acc, curr) => {
+        const existing = acc.find(item => item.name === curr.category);
+        const absAmount = Math.abs(curr.amount);
+        if (existing) {
+          existing.value += absAmount;
+        } else {
+          acc.push({ name: curr.category, value: absAmount });
+        }
+        return acc;
+      }, [] as { name: string; value: number }[])
+      .sort((a, b) => b.value - a.value);
+  }, [transactions]);
 
   const COLORS = [
     'hsl(var(--primary))',
@@ -44,30 +48,18 @@ export function SpendingSummary({ transactions }: SpendingSummaryProps) {
     '#f472b6',
   ];
 
-  if (!isMounted) {
-    return (
-      <Card className="col-span-1 shadow-sm h-full">
-        <CardHeader>
-          <CardTitle>Spending by Category</CardTitle>
-          <CardDescription>Visual breakdown of your monthly expenses</CardDescription>
-        </CardHeader>
-        <CardContent className="h-[300px] flex items-center justify-center">
-          <div className="w-32 h-32 rounded-full border-4 border-muted border-t-primary animate-spin" />
-        </CardContent>
-      </Card>
-    );
-  }
+  if (!isMounted) return null;
 
   return (
-    <Card className="col-span-1 shadow-sm h-full">
+    <Card className="col-span-1 shadow-sm border-none bg-card">
       <CardHeader>
-        <CardTitle>Spending by Category</CardTitle>
-        <CardDescription>Visual breakdown of your monthly expenses</CardDescription>
+        <CardTitle className="text-lg font-bold">Category Distribution</CardTitle>
+        <CardDescription>Breakdown for {new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</CardDescription>
       </CardHeader>
-      <CardContent className="h-[350px]">
+      <CardContent className="h-[300px]">
         {categoryData.length > 0 ? (
           <>
-            <div className="h-[250px] w-full">
+            <div className="h-[220px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -91,7 +83,7 @@ export function SpendingSummary({ transactions }: SpendingSummaryProps) {
                         return (
                           <div className="bg-popover border p-2 rounded-md shadow-md text-xs">
                             <p className="font-bold">{payload[0].name}</p>
-                            <p className="text-primary font-mono">₹{(payload[0].value as number).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
+                            <p className="text-primary font-black">₹{(payload[0].value as number).toLocaleString('en-IN')}</p>
                           </div>
                         );
                       }
@@ -101,22 +93,18 @@ export function SpendingSummary({ transactions }: SpendingSummaryProps) {
                 </PieChart>
               </ResponsiveContainer>
             </div>
-            <div className="grid grid-cols-2 gap-2 mt-2 overflow-y-auto max-h-[80px] px-2">
+            <div className="grid grid-cols-2 gap-2 mt-4 overflow-y-auto max-h-[60px] px-2">
               {categoryData.map((item, index) => (
-                <div key={item.name} className="flex items-center gap-2 text-[10px] font-medium">
+                <div key={item.name} className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-tight">
                   <div className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: COLORS[index % COLORS.length] }} />
-                  <span className="truncate opacity-80">{item.name}</span>
+                  <span className="truncate text-muted-foreground">{item.name}</span>
                 </div>
               ))}
             </div>
           </>
         ) : (
           <div className="h-full flex flex-col items-center justify-center text-center space-y-2 text-muted-foreground p-8">
-            <div className="w-12 h-12 bg-muted rounded-full flex items-center justify-center opacity-20">
-              <div className="w-8 h-8 rounded-full border-4 border-current" />
-            </div>
-            <p className="text-sm font-bold">No expense data</p>
-            <p className="text-[10px]">Add some expenses to see your spending breakdown.</p>
+            <p className="text-sm font-bold uppercase tracking-widest opacity-20">No monthly data</p>
           </div>
         )}
       </CardContent>
