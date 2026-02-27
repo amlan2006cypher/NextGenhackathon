@@ -1,0 +1,182 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * SPENDSMART PLANNER - FIREBASE SECURITY RULES
+     * 
+     * Core Philosophy: 
+     * This ruleset enforces a strict user-ownership model. All user-specific financial data,
+     * categories, and AI-generated insights are siloed under individual user paths to 
+     * ensure maximum data isolation. 
+     * 
+     * Data Structure:
+     * - /users/{userId}: Root profile and container for all user-owned data.
+     * - /users/{userId}/transactions, /users/{userId}/budgets, etc.: User-specific subcollections.
+     * - /categories_system: Global, read-only collection for predefined system categories.
+     * 
+     * Key Security Decisions:
+     * 1. Ownership-Based Authorization: Most rules verify that the {userId} wildcard in the 
+     *    URL matches the authenticated user's UID (request.auth.uid).
+     * 2. Denormalization for Authorization: Critical fields like 'userId' are required 
+     *    within documents to allow for single-document authorization checks without 
+     *    costly cross-collection lookups.
+     * 3. Prototyping Flexibility: Rules prioritize authorization (who can access) over 
+     *    strict data validation (what is written), allowing for rapid schema iteration.
+     * 4. Reactive Overview: A dedicated 'financialOverview' document is secured for the 
+     *    user, intended to be maintained by backend functions to solve dashboard sync issues.
+     */
+
+    // --- Helper Functions ---
+
+    /**
+     * @description Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the authenticated user matches the provided userId.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * @description Checks if the document exists and the user is the owner.
+     * Used for update and delete operations.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    // --- Collection Rules ---
+
+    /**
+     * @description Stores individual user profiles.
+     * @path /users/{userId}
+     * @allow (get) {auth.uid: "user123"} on /users/user123
+     * @deny (create) {auth.uid: "user123"} on /users/user456
+     * @principle Restricts access to a user's own root profile document.
+     */
+    match /users/{userId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Stores system-defined categories available to all users.
+     * @path /categories_system/{categoryId}
+     * @allow (get) Any signed-in or anonymous user.
+     * @deny (write) Any standard user.
+     * @principle Public read with restricted administrative writes.
+     */
+    match /categories_system/{categoryId} {
+      allow get, list: if true;
+      allow create, update, delete: if false; // Admin-only writes (manual/backend)
+    }
+
+    /**
+     * @description Stores user-specific custom categories.
+     * @path /users/{userId}/categories/{categoryId}
+     * @allow (create) {auth.uid: "user123"} with data {userId: "user123"}
+     * @deny (update) Attempting to change the userId field.
+     * @principle Enforces document ownership and data consistency for custom categories.
+     */
+    match /users/{userId}/categories/{categoryId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Stores individual financial transactions for a user.
+     * @path /users/{userId}/transactions/{transactionId}
+     * @allow (list) {auth.uid: "user123"} on /users/user123/transactions
+     * @deny (get) {auth.uid: "user123"} on /users/otherUser/transactions/abc
+     * @principle Strict user isolation for private financial transaction records.
+     */
+    match /users/{userId}/transactions/{transactionId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Stores user-defined budgets.
+     * @path /users/{userId}/budgets/{budgetId}
+     * @allow (create) {auth.uid: "user123"} with valid budget data linked to userId.
+     * @deny (delete) Accessing a budget document that doesn't exist.
+     * @principle Ownership-based access to personal budgeting information.
+     */
+    match /users/{userId}/budgets/{budgetId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Stores AI-detected spending patterns for a user.
+     * @path /users/{userId}/spendingPatterns/{spendingPatternId}
+     * @allow (get) User viewing their own spending insights.
+     * @deny (create) User attempting to spoof another user's ID in the data.
+     * @principle Secures automated insights to the relevant user profile.
+     */
+    match /users/{userId}/spendingPatterns/{spendingPatternId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Stores AI-generated budget recommendations for a user.
+     * @path /users/{userId}/budgetRecommendations/{recommendationId}
+     * @allow (list) Owner retrieving their list of recommendations.
+     * @deny (write) Any user not matching the path userId.
+     * @principle Restricts access to sensitive AI-generated financial advice.
+     */
+    match /users/{userId}/budgetRecommendations/{recommendationId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Stores specific category recommendations. 
+     * Requires denormalized 'userId' for Authorization Independence.
+     * @path /users/{userId}/budgetRecommendations/{recommendationId}/recommendedBudgetCategories/{recommendedCategoryId}
+     * @allow (get) Owner viewing a specific category recommendation.
+     * @deny (create) Mismatched userId in document data.
+     * @principle Ensures child document access is authorized by internal owner ID.
+     */
+    match /users/{userId}/budgetRecommendations/{recommendationId}/recommendedBudgetCategories/{recommendedCategoryId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Stores aggregated financial metrics for the dashboard.
+     * This document is critical for ensuring the overview reflects deleted transactions.
+     * @path /users/{userId}/financialOverview
+     * @allow (get) Owner fetching their latest dashboard metrics.
+     * @deny (update) Unauthorized user trying to modify the overview.
+     * @principle Secures the primary aggregation point for user financial health.
+     */
+    match /users/{userId}/financialOverview {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId); 
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+  }
+}
