@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from 'next/link';
@@ -22,6 +23,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { useState } from 'react';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 const NAV_ITEMS = [
   { label: 'Overview', href: '/dashboard', icon: LayoutDashboard },
@@ -78,7 +80,11 @@ export function TopNav() {
                   );
                 })}
               </nav>
-              <div className="absolute bottom-8 left-4 right-4">
+              <div className="absolute bottom-8 left-4 right-4 flex flex-col gap-4">
+                <div className="flex items-center justify-between px-4 py-2 border rounded-lg">
+                  <span className="text-sm font-medium">Appearance</span>
+                  <ThemeToggle />
+                </div>
                 <Button variant="outline" className="w-full justify-start gap-3 text-destructive" onClick={handleLogout}>
                   <LogOut className="h-5 w-5" />
                   Log Out
@@ -114,7 +120,10 @@ export function TopNav() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4">
+          <div className="hidden sm:block">
+            <ThemeToggle />
+          </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="relative h-10 w-10 rounded-full">
