@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -7,32 +6,42 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Transaction, INITIAL_TRANSACTIONS } from '@/lib/mock-data';
-import { Search, Trash2, Filter, ReceiptText } from 'lucide-react';
+import { Search, Trash2, Filter, ReceiptText, Loader2 } from 'lucide-react';
 import { AddTransactionDialog } from '@/components/transactions/add-transaction-dialog';
 import { Badge } from '@/components/ui/badge';
+import { useUser, useFirestore, useCollection, useMemoFirebase, deleteDocumentNonBlocking } from '@/firebase';
+import { collection, query, orderBy, doc } from 'firebase/firestore';
 
 export default function TransactionsPage() {
-  const [transactions, setTransactions] = useState<Transaction[]>(INITIAL_TRANSACTIONS);
+  const { user } = useUser();
+  const db = useFirestore();
   const [searchTerm, setSearchTerm] = useState('');
-  const [isMounted, setIsMounted] = useState(false);
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
-    setIsMounted(true);
+    setIsClient(true);
   }, []);
 
-  const filteredTransactions = transactions.filter(tx => 
+  const transactionsQuery = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return query(
+      collection(db, 'users', user.uid, 'transactions'),
+      orderBy('date', 'desc')
+    );
+  }, [db, user]);
+
+  const { data: transactions, isLoading } = useCollection(transactionsQuery);
+
+  const filteredTransactions = (transactions || []).filter(tx => 
     tx.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
     tx.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
     tx.merchant?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const handleDelete = (id: string) => {
-    setTransactions(prev => prev.filter(t => t.id !== id));
-  };
-
-  const handleAddTransaction = (newTx: Transaction) => {
-    setTransactions([newTx, ...transactions]);
+  const handleDelete = (transactionId: string) => {
+    if (!db || !user) return;
+    const docRef = doc(db, 'users', user.uid, 'transactions', transactionId);
+    deleteDocumentNonBlocking(docRef);
   };
 
   return (
@@ -46,7 +55,7 @@ export default function TransactionsPage() {
             </div>
             <h1 className="text-3xl font-bold font-headline tracking-tight">Transactions</h1>
           </div>
-          <AddTransactionDialog onAdd={handleAddTransaction} />
+          <AddTransactionDialog />
         </div>
 
         <Card className="shadow-sm overflow-hidden border-none">
@@ -80,10 +89,16 @@ export default function TransactionsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredTransactions.map((tx) => (
+                  {isLoading ? (
+                    <TableRow>
+                      <TableCell colSpan={6} className="h-48 text-center">
+                        <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
+                      </TableCell>
+                    </TableRow>
+                  ) : filteredTransactions.map((tx) => (
                     <TableRow key={tx.id} className="group hover:bg-muted/30">
                       <TableCell className="text-sm">
-                        {isMounted ? new Date(tx.date).toLocaleDateString() : ''}
+                        {isClient ? new Date(tx.date).toLocaleDateString() : ''}
                       </TableCell>
                       <TableCell className="font-medium">{tx.description}</TableCell>
                       <TableCell>
@@ -91,7 +106,7 @@ export default function TransactionsPage() {
                       </TableCell>
                       <TableCell className="text-muted-foreground">{tx.merchant || '-'}</TableCell>
                       <TableCell className="text-right font-bold text-destructive">
-                        -₹{tx.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                        -₹{(tx.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                       </TableCell>
                       <TableCell className="text-center">
                         <Button 
@@ -105,10 +120,10 @@ export default function TransactionsPage() {
                       </TableCell>
                     </TableRow>
                   ))}
-                  {filteredTransactions.length === 0 && (
+                  {!isLoading && filteredTransactions.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={6} className="h-48 text-center text-muted-foreground">
-                        No transactions found matching your search.
+                        {searchTerm ? "No transactions found matching your search." : "Your transaction list is empty. Add your first expense!"}
                       </TableCell>
                     </TableRow>
                   )}

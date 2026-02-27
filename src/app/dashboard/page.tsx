@@ -1,39 +1,52 @@
-
 "use client";
 
-import { useState, useMemo, useEffect } from 'react';
+import { useMemo } from 'react';
 import { TopNav } from '@/components/nav/top-nav';
 import { SpendingSummary } from '@/components/dashboard/spending-summary';
 import { AIInsights } from '@/components/dashboard/ai-insights';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Transaction, INITIAL_TRANSACTIONS, BUDGET_LIMITS } from '@/lib/mock-data';
-import { Receipt, Wallet, ArrowUpRight, ArrowDownRight, TrendingUp } from 'lucide-react';
+import { BUDGET_LIMITS } from '@/lib/mock-data';
+import { Receipt, Wallet, ArrowUpRight, ArrowDownRight, TrendingUp, Loader2 } from 'lucide-react';
 import { AddTransactionDialog } from '@/components/transactions/add-transaction-dialog';
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy, limit } from 'firebase/firestore';
 
 export default function Dashboard() {
-  const [transactions, setTransactions] = useState<Transaction[]>(INITIAL_TRANSACTIONS);
-  const [isMounted, setIsMounted] = useState(false);
+  const { user, isUserLoading: isAuthLoading } = useUser();
+  const db = useFirestore();
 
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
+  const transactionsQuery = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return query(
+      collection(db, 'users', user.uid, 'transactions'),
+      orderBy('date', 'desc')
+    );
+  }, [db, user]);
+
+  const { data: transactions, isLoading: isDataLoading } = useCollection(transactionsQuery);
 
   const stats = useMemo(() => {
-    const totalSpent = transactions.reduce((sum, t) => sum + t.amount, 0);
-    const totalBudget = Object.values(BUDGET_LIMITS).reduce((sum, limit) => sum + limit, 0);
-    const budgetUsage = (totalSpent / totalBudget) * 100;
+    if (!transactions) return { totalSpent: 0, totalBudget: 0, budgetUsage: 0, diff: 0 };
     
-    // Simplistic monthly diff
-    const prevMonthSpent = totalSpent * 0.95; // Fake comparison
-    const diff = ((totalSpent - prevMonthSpent) / prevMonthSpent) * 100;
+    const totalSpent = transactions.reduce((sum, t) => sum + (t.amount || 0), 0);
+    const totalBudget = Object.values(BUDGET_LIMITS).reduce((sum, limit) => sum + limit, 0);
+    const budgetUsage = totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0;
+    
+    // Simplistic monthly diff simulation
+    const prevMonthSpent = totalSpent > 0 ? totalSpent * 0.95 : 0;
+    const diff = prevMonthSpent > 0 ? ((totalSpent - prevMonthSpent) / prevMonthSpent) * 100 : 0;
 
     return { totalSpent, totalBudget, budgetUsage, diff };
   }, [transactions]);
 
-  const handleAddTransaction = (newTx: Transaction) => {
-    setTransactions([newTx, ...transactions]);
-  };
+  if (isAuthLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -44,7 +57,7 @@ export default function Dashboard() {
             <h1 className="text-3xl font-bold font-headline tracking-tight">Financial Overview</h1>
             <p className="text-muted-foreground">Welcome back! Here's what's happening with your money.</p>
           </div>
-          <AddTransactionDialog onAdd={handleAddTransaction} />
+          <AddTransactionDialog />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -88,10 +101,10 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-green-600">
-                ₹{(stats.totalBudget - stats.totalSpent).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                ₹{Math.max(0, stats.totalBudget - stats.totalSpent).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
               </div>
               <p className="text-xs text-muted-foreground mt-1 italic">
-                You're on track to save this month.
+                {stats.totalSpent < stats.totalBudget ? "You're on track to save this month." : "Budget exceeded."}
               </p>
             </CardContent>
           </Card>
@@ -112,8 +125,16 @@ export default function Dashboard() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-8">
-            <SpendingSummary transactions={transactions} />
-            <AIInsights transactions={transactions} />
+            {isDataLoading ? (
+              <div className="h-[300px] flex items-center justify-center">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              </div>
+            ) : (
+              <>
+                <SpendingSummary transactions={transactions || []} />
+                <AIInsights transactions={transactions || []} />
+              </>
+            )}
           </div>
           <div className="space-y-8">
             <Card className="shadow-sm">
@@ -122,7 +143,7 @@ export default function Dashboard() {
               </CardHeader>
               <CardContent className="p-0">
                 <div className="divide-y">
-                  {transactions.slice(0, 5).map((tx) => (
+                  {(transactions || []).slice(0, 5).map((tx) => (
                     <div key={tx.id} className="flex items-center justify-between p-4 hover:bg-muted/30 transition-colors">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-full bg-accent/10 text-accent flex items-center justify-center font-bold text-xs">
@@ -134,13 +155,18 @@ export default function Dashboard() {
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="text-sm font-bold">-₹{tx.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
+                        <p className="text-sm font-bold text-destructive">-₹{(tx.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
                         <p className="text-[10px] text-muted-foreground">
-                          {isMounted ? new Date(tx.date).toLocaleDateString() : ''}
+                          {new Date(tx.date).toLocaleDateString()}
                         </p>
                       </div>
                     </div>
                   ))}
+                  {(!transactions || transactions.length === 0) && (
+                    <div className="p-8 text-center text-muted-foreground text-sm">
+                      No transactions yet. Start by adding one!
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from 'react';
@@ -8,13 +7,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Plus, Sparkles, Loader2 } from 'lucide-react';
 import { aiCategorizeTransaction } from '@/ai/flows/ai-categorize-transaction-flow';
-import { Transaction } from '@/lib/mock-data';
+import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
+import { collection, serverTimestamp } from 'firebase/firestore';
 
-interface AddTransactionDialogProps {
-  onAdd: (transaction: Transaction) => void;
-}
-
-export function AddTransactionDialog({ onAdd }: AddTransactionDialogProps) {
+export function AddTransactionDialog() {
+  const { user } = useUser();
+  const db = useFirestore();
   const [isOpen, setIsOpen] = useState(false);
   const [isCategorizing, setIsCategorizing] = useState(false);
   const [formData, setFormData] = useState({
@@ -45,15 +43,23 @@ export function AddTransactionDialog({ onAdd }: AddTransactionDialogProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const newTx: Transaction = {
-      id: Math.random().toString(36).substring(7),
+    if (!db || !user) return;
+
+    const transactionsRef = collection(db, 'users', user.uid, 'transactions');
+    const newTx = {
+      userId: user.uid,
       description: formData.description,
       amount: parseFloat(formData.amount),
       category: formData.category || 'Miscellaneous',
       merchant: formData.merchant,
-      date: new Date(formData.date).toISOString()
+      date: new Date(formData.date).toISOString(),
+      isManuallyEntered: true,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
     };
-    onAdd(newTx);
+
+    addDocumentNonBlocking(transactionsRef, newTx);
+    
     setFormData({
       description: '',
       amount: '',

@@ -1,26 +1,39 @@
-
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Wallet, ShieldCheck, BrainCircuit, BarChart3 } from 'lucide-react';
+import { Wallet, ShieldCheck, BrainCircuit, BarChart3, Loader2 } from 'lucide-react';
+import { useAuth, initiateAnonymousSignIn, useUser } from '@/firebase';
 
 export default function LandingPage() {
   const router = useRouter();
-  const [isLoading, setIsLoading] = useState(false);
+  const auth = useAuth();
+  const { user, isUserLoading } = useUser();
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+
+  useEffect(() => {
+    if (user && !isUserLoading) {
+      router.push('/dashboard');
+    }
+  }, [user, isUserLoading, router]);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
-    // Simulate auth
-    setTimeout(() => {
-      router.push('/dashboard');
-    }, 1000);
+    setIsLoggingIn(true);
+    initiateAnonymousSignIn(auth);
   };
+
+  if (isUserLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4 sm:p-8">
@@ -66,29 +79,22 @@ export default function LandingPage() {
         <div className="flex justify-center lg:justify-end animate-in fade-in slide-in-from-right-4 duration-700">
           <Card className="w-full max-w-md shadow-2xl border-none">
             <CardHeader className="space-y-1">
-              <CardTitle className="text-2xl font-headline font-bold">Sign In</CardTitle>
+              <CardTitle className="text-2xl font-headline font-bold">Get Started</CardTitle>
               <CardDescription>
-                Enter your details below to access your planner
+                Sign in anonymously to start your private financial journey
               </CardDescription>
             </CardHeader>
             <form onSubmit={handleLogin}>
               <CardContent className="grid gap-4">
-                <div className="grid gap-2">
-                  <Label htmlFor="email">Email</Label>
-                  <Input id="email" type="email" placeholder="m@example.com" required />
-                </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="password">Password</Label>
-                  <Input id="password" type="password" required />
-                </div>
                 <div className="flex items-center space-x-2">
                   <ShieldCheck className="h-4 w-4 text-primary" />
-                  <span className="text-xs text-muted-foreground">Your data is encrypted and secure</span>
+                  <span className="text-xs text-muted-foreground">Your data is stored securely in Firebase</span>
                 </div>
               </CardContent>
               <CardFooter>
-                <Button className="w-full h-11" type="submit" disabled={isLoading}>
-                  {isLoading ? "Authenticating..." : "Sign In"}
+                <Button className="w-full h-11" type="submit" disabled={isLoggingIn}>
+                  {isLoggingIn ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                  {isLoggingIn ? "Signing in..." : "Start Fresh Start"}
                 </Button>
               </CardFooter>
             </form>
@@ -97,7 +103,7 @@ export default function LandingPage() {
       </div>
       
       <footer className="mt-12 text-center text-sm text-muted-foreground">
-        <p>&copy; 2024 SpendSmart Planner. Built for the NextGen Hackathon.</p>
+        <p>&copy; 2024 SpendSmart Planner. Powered by Firebase Studio.</p>
       </footer>
     </div>
   );
