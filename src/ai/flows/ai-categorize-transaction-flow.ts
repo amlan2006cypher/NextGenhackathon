@@ -43,9 +43,10 @@ const AiCategorizeTransactionInputSchema = z.object({
 export type AiCategorizeTransactionInput = z.infer<typeof AiCategorizeTransactionInputSchema>;
 
 const AiCategorizeTransactionOutputSchema = z.object({
-  category: z.string().describe('The suggested category for the transaction.'),
-  confidenceScore: z.number().min(0).max(1).describe('A confidence score (0-1) for the categorization.'),
+  category: z.string().optional().describe('The suggested category for the transaction.'),
+  confidenceScore: z.number().min(0).max(1).optional().describe('A confidence score (0-1) for the categorization.'),
   explanation: z.string().optional().describe('A brief explanation for why this category was suggested.'),
+  error: z.string().optional().describe('An error message if categorization failed.'),
 });
 export type AiCategorizeTransactionOutput = z.infer<typeof AiCategorizeTransactionOutputSchema>;
 
@@ -79,8 +80,14 @@ const aiCategorizeTransactionFlow = ai.defineFlow(
       const { output } = await categorizeTransactionPrompt(input);
       return output!;
     } catch (error: any) {
-      // If we hit a quota error or other issues, we throw it to be handled by the client toast
-      throw new Error(error.message || "Failed to categorize transaction");
+      // Instead of throwing, we return an error field to prevent Next.js error overlays
+      const isQuotaError = error.message?.includes('429') || error.message?.includes('RESOURCE_EXHAUSTED');
+      return {
+        error: isQuotaError 
+          ? "AI service is currently at capacity. Please enter category manually." 
+          : (error.message || "Failed to categorize transaction"),
+        category: 'Miscellaneous'
+      };
     }
   }
 );

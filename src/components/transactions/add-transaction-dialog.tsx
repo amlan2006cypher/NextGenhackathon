@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Plus, Sparkles, Loader2, AlertCircle } from 'lucide-react';
+import { Plus, Sparkles, Loader2 } from 'lucide-react';
 import { aiCategorizeTransaction } from '@/ai/flows/ai-categorize-transaction-flow';
 import { useUser, useFirestore, setDocumentNonBlocking } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
@@ -45,24 +45,30 @@ export function AddTransactionDialog() {
         amount: amountValue,
         merchant: formData.merchant
       });
-      setFormData(prev => ({ 
-        ...prev, 
-        category: result.category, 
-        merchant: formData.merchant || formData.description 
-      }));
-      toast({
-        title: "Categorized!",
-        description: `AI suggested: ${result.category}`
-      });
+
+      if (result.error) {
+        toast({
+          variant: "destructive",
+          title: "AI is busy",
+          description: result.error
+        });
+      } else if (result.category) {
+        setFormData(prev => ({ 
+          ...prev, 
+          category: result.category || '', 
+          merchant: formData.merchant || formData.description 
+        }));
+        toast({
+          title: "Categorized!",
+          description: `AI suggested: ${result.category}`
+        });
+      }
     } catch (error: any) {
-      console.error("AI Categorization failed", error);
-      const isQuotaError = error.message?.includes('429') || error.message?.includes('RESOURCE_EXHAUSTED');
+      // Fallback for unexpected connection errors
       toast({
         variant: "destructive",
-        title: isQuotaError ? "AI is busy" : "Categorization failed",
-        description: isQuotaError 
-          ? "The AI is currently at its limit. Please enter the category manually for now."
-          : "Could not auto-categorize. Please type the category yourself."
+        title: "Categorization failed",
+        description: "Could not reach the AI service. Please type the category yourself."
       });
     } finally {
       setIsCategorizing(false);
