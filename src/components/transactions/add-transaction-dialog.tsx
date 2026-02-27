@@ -24,17 +24,18 @@ export function AddTransactionDialog() {
   });
 
   const handleCategorize = async () => {
-    const amount = parseFloat(formData.amount);
-    if (!formData.description || isNaN(amount)) return;
+    if (!formData.description) return;
     
     setIsCategorizing(true);
     try {
+      // Use 0 as fallback amount for categorization if not entered yet
+      const amountValue = parseFloat(formData.amount) || 0;
       const result = await aiCategorizeTransaction({
         description: formData.description,
-        amount: amount,
+        amount: amountValue,
         merchant: formData.merchant
       });
-      setFormData(prev => ({ ...prev, category: result.category }));
+      setFormData(prev => ({ ...prev, category: result.category, merchant: formData.merchant || formData.description }));
     } catch (error) {
       console.error("AI Categorization failed", error);
     } finally {
@@ -51,23 +52,27 @@ export function AddTransactionDialog() {
 
     // As per backend.json: positive for income, negative for expenses.
     // Users usually enter positive numbers for spending, so we invert it.
+    // However, if they enter a negative number, we keep it as is.
     const finalAmount = rawAmount > 0 ? -rawAmount : rawAmount;
 
     const transactionsRef = collection(db, 'users', user.uid, 'transactions');
     const newDocRef = doc(transactionsRef);
     const now = new Date().toISOString();
     
+    const categoryName = formData.category || 'Miscellaneous';
+    const categoryId = categoryName.toLowerCase().trim().replace(/\s+/g, '-');
+
     const newTx = {
       id: newDocRef.id,
       userId: user.uid,
       description: formData.description,
       amount: finalAmount,
-      category: formData.category || 'Miscellaneous',
+      category: categoryName,
       merchant: formData.merchant || '',
       date: formData.date,
       type: finalAmount < 0 ? 'expense' : 'income',
       isManuallyEntered: true,
-      categoryId: formData.category.toLowerCase().replace(/\s+/g, '-') || 'misc',
+      categoryId: categoryId || 'misc',
       createdAt: now,
       updatedAt: now
     };
@@ -159,7 +164,7 @@ export function AddTransactionDialog() {
                   size="icon"
                   variant="outline"
                   onClick={handleCategorize}
-                  disabled={isCategorizing || !formData.description || !formData.amount}
+                  disabled={isCategorizing || !formData.description}
                   title="Auto-categorize with AI"
                 >
                   {isCategorizing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 text-accent" />}

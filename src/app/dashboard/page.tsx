@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { TopNav } from '@/components/nav/top-nav';
 import { SpendingSummary } from '@/components/dashboard/spending-summary';
 import { AIInsights } from '@/components/dashboard/ai-insights';
@@ -15,6 +15,11 @@ import { collection, query, orderBy } from 'firebase/firestore';
 export default function Dashboard() {
   const { user, isUserLoading: isAuthLoading } = useUser();
   const db = useFirestore();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const transactionsQuery = useMemoFirebase(() => {
     if (!db || !user) return null;
@@ -27,20 +32,22 @@ export default function Dashboard() {
   const { data: transactions, isLoading: isDataLoading } = useCollection(transactionsQuery);
 
   const stats = useMemo(() => {
-    if (!transactions) return { totalSpent: 0, totalBudget: 0, budgetUsage: 0, diff: 0 };
+    if (!transactions) return { totalSpent: 0, totalIncome: 0, totalBudget: 0, budgetUsage: 0, diff: 0 };
     
-    // Sum absolute values of negative amounts for expenses
     const totalSpent = transactions
       .filter(t => t.amount < 0)
       .reduce((sum, t) => sum + Math.abs(t.amount || 0), 0);
       
+    const totalIncome = transactions
+      .filter(t => t.amount > 0)
+      .reduce((sum, t) => sum + (t.amount || 0), 0);
+
     const totalBudget = Object.values(BUDGET_LIMITS).reduce((sum, limit) => sum + limit, 0);
     const budgetUsage = totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0;
     
-    // Simple mock comparison diff
     const diff = 12.5;
 
-    return { totalSpent, totalBudget, budgetUsage, diff };
+    return { totalSpent, totalIncome, totalBudget, budgetUsage, diff };
   }, [transactions]);
 
   if (isAuthLoading) {
@@ -114,13 +121,13 @@ export default function Dashboard() {
 
           <Card className="shadow-sm border-none">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Savings Rate</CardTitle>
-              <TrendingUp className="h-4 w-4 text-accent" />
+              <CardTitle className="text-sm font-medium">Total Income</CardTitle>
+              <TrendingUp className="h-4 w-4 text-green-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">12.4%</div>
+              <div className="text-2xl font-bold text-green-600">₹{stats.totalIncome.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>
               <p className="text-xs text-muted-foreground mt-1">
-                Top 15% of users in your area.
+                Your cumulative earnings this month.
               </p>
             </CardContent>
           </Card>
@@ -149,18 +156,20 @@ export default function Dashboard() {
                   {(transactions || []).slice(0, 5).map((tx) => (
                     <div key={tx.id} className="flex items-center justify-between p-4 hover:bg-muted/30 transition-colors">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-accent/10 text-accent flex items-center justify-center font-bold text-xs">
-                          {tx.category.substring(0, 2).toUpperCase()}
+                        <div className="w-10 h-10 rounded-full bg-accent/10 text-accent flex items-center justify-center font-bold text-xs uppercase">
+                          {(tx.category || '??').substring(0, 2)}
                         </div>
                         <div>
                           <p className="text-sm font-medium truncate max-w-[120px]">{tx.description}</p>
-                          <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{tx.category}</p>
+                          <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{tx.category || 'Miscellaneous'}</p>
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="text-sm font-bold text-destructive">-₹{Math.abs(tx.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
+                        <p className={`text-sm font-bold ${tx.amount < 0 ? 'text-destructive' : 'text-green-600'}`}>
+                          {tx.amount < 0 ? '-' : '+'}₹{Math.abs(tx.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                        </p>
                         <p className="text-[10px] text-muted-foreground">
-                          {new Date(tx.date).toLocaleDateString()}
+                          {mounted ? new Date(tx.date).toLocaleDateString() : ''}
                         </p>
                       </div>
                     </div>
