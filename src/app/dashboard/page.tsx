@@ -49,7 +49,7 @@ export default function Dashboard() {
               <Receipt className="h-4 w-4 opacity-70" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">${stats.totalSpent.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+              <div className="text-2xl font-bold">₹{stats.totalSpent.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>
               <p className="text-xs opacity-80 mt-1 flex items-center">
                 <ArrowUpRight className="h-3 w-3 mr-1" />
                 {stats.diff.toFixed(1)}% from last month
@@ -63,7 +63,7 @@ export default function Dashboard() {
               <Wallet className="h-4 w-4 text-primary" />
             </CardHeader>
             <CardContent className="space-y-3">
-              <div className="text-2xl font-bold">${stats.totalBudget.toLocaleString()}</div>
+              <div className="text-2xl font-bold">₹{stats.totalBudget.toLocaleString('en-IN')}</div>
               <div className="space-y-1">
                 <div className="flex justify-between text-xs text-muted-foreground">
                   <span>Usage</span>
@@ -83,7 +83,7 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-green-600">
-                ${(stats.totalBudget - stats.totalSpent).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                ₹{(stats.totalBudget - stats.totalSpent).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
               </div>
               <p className="text-xs text-muted-foreground mt-1 italic">
                 You're on track to save this month.
@@ -129,7 +129,7 @@ export default function Dashboard() {
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="text-sm font-bold">-${tx.amount.toFixed(2)}</p>
+                        <p className="text-sm font-bold">-₹{tx.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
                         <p className="text-[10px] text-muted-foreground">{new Date(tx.date).toLocaleDateString()}</p>
                       </div>
                     </div>

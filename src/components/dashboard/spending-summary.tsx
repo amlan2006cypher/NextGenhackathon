@@ -59,7 +59,7 @@ export function SpendingSummary({ transactions }: SpendingSummaryProps) {
                   return (
                     <div className="bg-popover border p-2 rounded-md shadow-md text-xs">
                       <p className="font-bold">{payload[0].name}</p>
-                      <p className="text-primary">${(payload[0].value as number).toFixed(2)}</p>
+                      <p className="text-primary">₹{(payload[0].value as number).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
                     </div>
                   );
                 }

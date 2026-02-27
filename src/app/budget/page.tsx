@@ -99,7 +99,7 @@ export default function BudgetPlannerPage() {
                       <div className="flex justify-between items-start">
                         <CardTitle className="text-base font-bold">{rec.category}</CardTitle>
                         <Badge variant="outline" className="text-xs font-semibold text-primary">
-                          Rec: ${rec.recommendedAmount}
+                          Rec: ₹{rec.recommendedAmount.toLocaleString('en-IN')}
                         </Badge>
                       </div>
                     </CardHeader>
@@ -146,7 +146,7 @@ export default function BudgetPlannerPage() {
                 <CardContent className="space-y-4">
                   <div className="flex justify-between items-end">
                     <span className="text-xs font-medium">Monthly Savings Goal</span>
-                    <span className="text-lg font-bold text-green-600">$450.00</span>
+                    <span className="text-lg font-bold text-green-600">₹8,500.00</span>
                   </div>
                   <Progress value={75} className="h-2" />
                   <p className="text-[10px] text-muted-foreground">

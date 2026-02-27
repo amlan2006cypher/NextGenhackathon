@@ -86,7 +86,7 @@ export default function TransactionsPage() {
                       </TableCell>
                       <TableCell className="text-muted-foreground">{tx.merchant || '-'}</TableCell>
                       <TableCell className="text-right font-bold text-destructive">
-                        -${tx.amount.toFixed(2)}
+                        -₹{tx.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                       </TableCell>
                       <TableCell className="text-center">
                         <Button 
