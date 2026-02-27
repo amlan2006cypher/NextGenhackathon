@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview This file implements a Genkit flow for identifying spending patterns and overspending.
@@ -51,13 +50,13 @@ const prompt = ai.definePrompt({
 
 Current Transactions:
 {{#each transactions}}
-- Category: {{{category}}}, Amount: ${ {{~amount~}} }, Date: {{{date}}}
+- Category: {{{category}}}, Amount: \${{{amount}}}, Date: {{{date}}}
 {{/each}}
 
 {{#if previousSpendingSummary}}
 Historical Data (Previous Month):
 {{#each previousSpendingSummary}}
-- Category: {{{category}}}, Total Spent: ${ {{~amount~}} }
+- Category: {{{category}}}, Total Spent: \${{{amount}}}
 {{/each}}
 {{/if}}
 
