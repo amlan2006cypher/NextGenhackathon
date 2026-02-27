@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { TopNav } from '@/components/nav/top-nav';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -15,6 +15,11 @@ import { Badge } from '@/components/ui/badge';
 export default function TransactionsPage() {
   const [transactions, setTransactions] = useState<Transaction[]>(INITIAL_TRANSACTIONS);
   const [searchTerm, setSearchTerm] = useState('');
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   const filteredTransactions = transactions.filter(tx => 
     tx.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -78,7 +83,7 @@ export default function TransactionsPage() {
                   {filteredTransactions.map((tx) => (
                     <TableRow key={tx.id} className="group hover:bg-muted/30">
                       <TableCell className="text-sm">
-                        {new Date(tx.date).toLocaleDateString()}
+                        {isMounted ? new Date(tx.date).toLocaleDateString() : ''}
                       </TableCell>
                       <TableCell className="font-medium">{tx.description}</TableCell>
                       <TableCell>

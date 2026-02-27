@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { TopNav } from '@/components/nav/top-nav';
 import { SpendingSummary } from '@/components/dashboard/spending-summary';
 import { AIInsights } from '@/components/dashboard/ai-insights';
@@ -13,6 +13,11 @@ import { AddTransactionDialog } from '@/components/transactions/add-transaction-
 
 export default function Dashboard() {
   const [transactions, setTransactions] = useState<Transaction[]>(INITIAL_TRANSACTIONS);
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   const stats = useMemo(() => {
     const totalSpent = transactions.reduce((sum, t) => sum + t.amount, 0);
@@ -130,7 +135,9 @@ export default function Dashboard() {
                       </div>
                       <div className="text-right">
                         <p className="text-sm font-bold">-₹{tx.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
-                        <p className="text-[10px] text-muted-foreground">{new Date(tx.date).toLocaleDateString()}</p>
+                        <p className="text-[10px] text-muted-foreground">
+                          {isMounted ? new Date(tx.date).toLocaleDateString() : ''}
+                        </p>
                       </div>
                     </div>
                   ))}
