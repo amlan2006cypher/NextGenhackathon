@@ -1,11 +1,6 @@
-
 'use server';
 /**
  * @fileOverview This file implements an AI flow to automatically categorize financial transactions.
- *
- * - aiCategorizeTransaction - A function that categorizes a transaction using AI.
- * - AiCategorizeTransactionInput - The input type for the aiCategorizeTransaction function.
- * - AiCategorizeTransactionOutput - The return type for the aiCategorizeTransaction function.
  */
 
 import { ai } from '@/ai/genkit';
@@ -38,7 +33,6 @@ const AiCategorizeTransactionInputSchema = z.object({
   description: z.string().describe('A detailed description of the transaction.'),
   amount: z.number().describe('The amount of the transaction.'),
   date: z.string().optional().describe('The date of the transaction in YYYY-MM-DD format.'),
-  merchant: z.string().optional().describe('The merchant where the transaction occurred.'),
 });
 export type AiCategorizeTransactionInput = z.infer<typeof AiCategorizeTransactionInputSchema>;
 
@@ -57,14 +51,10 @@ const categorizeTransactionPrompt = ai.definePrompt({
   prompt: `You are an AI assistant specialized in financial transaction categorization.
 Your task is to categorize a given financial transaction into one of the following common categories: ${commonCategories}.
 
-If a specific merchant is provided, prioritize categorizing based on the merchant. If not, use the description.
-Provide a confidence score (between 0 and 1) for your suggested category and a brief explanation.
-
 Transaction Details:
 Description: {{{description}}}
 Amount: ₹{{{amount}}}
 {{#if date}}Date: {{{date}}}{{/if}}
-{{#if merchant}}Merchant: {{{merchant}}}{{/if}}
 
 Suggested category and confidence score:`,
 });
@@ -80,7 +70,6 @@ const aiCategorizeTransactionFlow = ai.defineFlow(
       const { output } = await categorizeTransactionPrompt(input);
       return output!;
     } catch (error: any) {
-      // Instead of throwing, we return an error field to prevent Next.js error overlays
       const isQuotaError = error.message?.includes('429') || error.message?.includes('RESOURCE_EXHAUSTED');
       return {
         error: isQuotaError 

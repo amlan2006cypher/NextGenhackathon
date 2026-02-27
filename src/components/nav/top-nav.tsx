@@ -1,9 +1,8 @@
-
 "use client";
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Wallet, LayoutDashboard, ReceiptText, PieChart, LogOut, User } from 'lucide-react';
+import { Wallet, LayoutDashboard, ReceiptText, PieChart, LogOut, User, Menu } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -15,6 +14,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { useState } from 'react';
 
 const NAV_ITEMS = [
   { label: 'Overview', href: '/dashboard', icon: LayoutDashboard },
@@ -25,6 +32,7 @@ const NAV_ITEMS = [
 export function TopNav() {
   const pathname = usePathname();
   const router = useRouter();
+  const [isOpen, setIsOpen] = useState(false);
 
   const handleLogout = () => {
     router.push('/');
@@ -33,12 +41,57 @@ export function TopNav() {
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-card/80 backdrop-blur-md">
       <div className="container mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        <div className="flex items-center gap-8">
+        <div className="flex items-center gap-4 md:gap-8">
+          {/* Mobile Menu Trigger */}
+          <Sheet open={isOpen} onOpenChange={setIsOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="md:hidden">
+                <Menu className="h-5 w-5" />
+                <span className="sr-only">Toggle menu</span>
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-[280px] sm:w-[350px]">
+              <SheetHeader className="text-left mb-6">
+                <SheetTitle className="flex items-center gap-2">
+                  <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                    <Wallet className="text-primary-foreground h-5 w-5" />
+                  </div>
+                  <span className="text-xl font-bold font-headline tracking-tight">SpendSmart</span>
+                </SheetTitle>
+              </SheetHeader>
+              <nav className="flex flex-col gap-2">
+                {NAV_ITEMS.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setIsOpen(false)}
+                      className={cn(
+                        "flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors hover:bg-muted",
+                        pathname === item.href ? "text-primary bg-primary/10" : "text-muted-foreground"
+                      )}
+                    >
+                      <Icon className="h-5 w-5" />
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </nav>
+              <div className="absolute bottom-8 left-4 right-4">
+                <Button variant="outline" className="w-full justify-start gap-3 text-destructive" onClick={handleLogout}>
+                  <LogOut className="h-5 w-5" />
+                  Log Out
+                </Button>
+              </div>
+            </SheetContent>
+          </Sheet>
+
           <Link href="/dashboard" className="flex items-center gap-2">
             <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
               <Wallet className="text-primary-foreground h-5 w-5" />
             </div>
-            <span className="text-xl font-bold font-headline tracking-tight">SpendSmart</span>
+            <span className="text-xl font-bold font-headline tracking-tight hidden sm:inline-block">SpendSmart</span>
           </Link>
 
           <nav className="hidden md:flex items-center gap-1">

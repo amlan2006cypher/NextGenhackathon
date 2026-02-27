@@ -34,7 +34,6 @@ export default function TransactionsPage() {
 
   const { data: transactions, isLoading } = useCollection(transactionsQuery);
 
-  // Calculate Monthly Stats
   const stats = useMemo(() => {
     if (!transactions) return { monthlySpent: 0, remainingBalance: 0, totalBudget: 0 };
 
@@ -59,8 +58,7 @@ export default function TransactionsPage() {
 
   const filteredTransactions = (transactions || []).filter(tx => 
     tx.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    tx.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    tx.merchant?.toLowerCase().includes(searchTerm.toLowerCase())
+    tx.category.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const handleDelete = (transactionId: string) => {
@@ -70,7 +68,7 @@ export default function TransactionsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background pb-12">
       <TopNav />
       <main className="container mx-auto px-4 py-8 space-y-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -79,47 +77,40 @@ export default function TransactionsPage() {
               <ReceiptText className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold font-headline tracking-tight">Transactions</h1>
-              <p className="text-sm text-muted-foreground">Manage and track your financial logs.</p>
+              <h1 className="text-2xl sm:text-3xl font-bold font-headline tracking-tight text-foreground">Transactions</h1>
+              <p className="text-sm text-muted-foreground">Manage your spending history.</p>
             </div>
           </div>
           <AddTransactionDialog />
         </div>
 
-        {/* Financial Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Card className="border-none shadow-sm bg-primary text-primary-foreground overflow-hidden">
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-xs font-bold uppercase tracking-widest opacity-80">Monthly Spending</CardTitle>
+                <CardTitle className="text-[10px] font-bold uppercase tracking-widest opacity-80">Monthly Spent</CardTitle>
                 <ArrowDownRight className="h-4 w-4 opacity-70" />
               </div>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-black">₹{stats.monthlySpent.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>
-              <p className="text-[10px] mt-2 font-medium opacity-80 italic">
-                Scanning current month cycle...
-              </p>
+              <div className="text-2xl sm:text-3xl font-black">₹{stats.monthlySpent.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>
             </CardContent>
           </Card>
 
           <Card className="border-none shadow-sm bg-card overflow-hidden">
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Remaining Balance</CardTitle>
+                <CardTitle className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Remaining</CardTitle>
                 <Target className="h-4 w-4 text-primary" />
               </div>
             </CardHeader>
             <CardContent>
               <div className={cn(
-                "text-3xl font-black",
+                "text-2xl sm:text-3xl font-black",
                 stats.remainingBalance < 0 ? "text-destructive" : "text-green-600"
               )}>
                 ₹{stats.remainingBalance.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
               </div>
-              <p className="text-[10px] mt-2 font-medium text-muted-foreground italic">
-                {stats.remainingBalance < 0 ? "You've exceeded your monthly goal!" : "You are currently within your target range."}
-              </p>
             </CardContent>
           </Card>
         </div>
@@ -131,25 +122,24 @@ export default function TransactionsPage() {
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input 
                   placeholder="Search logs..." 
-                  className="pl-9 bg-muted/30 border-none h-10 text-sm focus-visible:ring-1 focus-visible:ring-primary/20"
+                  className="pl-9 bg-muted/30 border-none h-10 text-sm"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
-              <Button variant="outline" size="sm" className="gap-2 h-10 border-muted hover:bg-muted/50">
+              <Button variant="outline" size="sm" className="w-full sm:w-auto gap-2 h-10 border-muted">
                 <Filter className="h-4 w-4" /> Filter
               </Button>
             </div>
           </CardHeader>
-          <CardContent className="p-0">
-            <div className="relative overflow-x-auto">
+          <CardContent className="p-0 overflow-x-auto">
+            <div className="min-w-[600px] sm:min-w-full">
               <Table>
                 <TableHeader className="bg-muted/10">
                   <TableRow>
                     <TableHead className="w-[120px] text-[10px] font-bold uppercase tracking-wider">Date</TableHead>
                     <TableHead className="text-[10px] font-bold uppercase tracking-wider">Description</TableHead>
                     <TableHead className="text-[10px] font-bold uppercase tracking-wider">Category</TableHead>
-                    <TableHead className="text-[10px] font-bold uppercase tracking-wider">Merchant</TableHead>
                     <TableHead className="text-right text-[10px] font-bold uppercase tracking-wider">Amount</TableHead>
                     <TableHead className="text-center text-[10px] font-bold uppercase tracking-wider">Action</TableHead>
                   </TableRow>
@@ -157,25 +147,23 @@ export default function TransactionsPage() {
                 <TableBody>
                   {isLoading ? (
                     <TableRow>
-                      <TableCell colSpan={6} className="h-48 text-center">
+                      <TableCell colSpan={5} className="h-48 text-center">
                         <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary/30" />
-                        <p className="text-[10px] font-bold text-muted-foreground mt-4 uppercase tracking-widest">Scanning Logs...</p>
                       </TableCell>
                     </TableRow>
                   ) : filteredTransactions.map((tx) => (
                     <TableRow key={tx.id} className="group hover:bg-muted/20 transition-colors border-border/50">
-                      <TableCell className="text-xs text-muted-foreground">
-                        {mounted ? new Date(tx.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : ''}
+                      <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
+                        {mounted ? new Date(tx.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : ''}
                       </TableCell>
-                      <TableCell className="font-semibold text-sm max-w-[200px] truncate">{tx.description}</TableCell>
+                      <TableCell className="font-semibold text-sm max-w-[150px] sm:max-w-[250px] truncate">{tx.description}</TableCell>
                       <TableCell>
-                        <Badge variant="secondary" className="font-bold text-[9px] uppercase tracking-wide px-2 py-0 bg-accent/10 text-accent-foreground border-none">
+                        <Badge variant="secondary" className="font-bold text-[9px] uppercase tracking-wide bg-accent/10 text-accent-foreground border-none">
                           {tx.category}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-xs text-muted-foreground truncate max-w-[150px]">{tx.merchant || '-'}</TableCell>
                       <TableCell className={cn(
-                        "text-right font-black tabular-nums text-sm",
+                        "text-right font-black tabular-nums text-sm whitespace-nowrap",
                         tx.amount < 0 ? "text-destructive" : "text-green-600"
                       )}>
                         {tx.amount < 0 ? '-' : '+'}₹{Math.abs(tx.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
@@ -184,7 +172,7 @@ export default function TransactionsPage() {
                         <Button 
                           variant="ghost" 
                           size="icon" 
-                          className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity text-destructive hover:text-destructive hover:bg-destructive/10"
+                          className="h-8 w-8 text-destructive hover:bg-destructive/10"
                           onClick={() => handleDelete(tx.id)}
                         >
                           <Trash2 className="h-4 w-4" />
@@ -194,17 +182,10 @@ export default function TransactionsPage() {
                   ))}
                   {!isLoading && filteredTransactions.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={6} className="h-64 text-center">
+                      <TableCell colSpan={5} className="h-64 text-center">
                         <div className="flex flex-col items-center justify-center gap-4 text-muted-foreground">
-                          <div className="p-4 bg-muted/20 rounded-full">
-                            <Wallet className="h-8 w-8 opacity-20" />
-                          </div>
-                          <div className="space-y-1">
-                            <p className="font-black text-sm text-foreground uppercase tracking-widest">No Logs Detected</p>
-                            <p className="text-[10px] max-w-[220px] mx-auto opacity-70">
-                              {searchTerm ? "No results matching your query." : "Your financial activity log is currently empty. Add your first transaction to begin tracking."}
-                            </p>
-                          </div>
+                          <Wallet className="h-10 w-10 opacity-20" />
+                          <p className="font-bold text-sm uppercase tracking-widest text-foreground">No Logs Found</p>
                         </div>
                       </TableCell>
                     </TableRow>

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from 'react';
@@ -6,7 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Plus, Sparkles, Loader2, AlertCircle } from 'lucide-react';
+import { Plus, Sparkles, Loader2 } from 'lucide-react';
 import { aiCategorizeTransaction } from '@/ai/flows/ai-categorize-transaction-flow';
 import { useUser, useFirestore, setDocumentNonBlocking } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
@@ -23,7 +22,6 @@ export function AddTransactionDialog() {
     description: '',
     amount: '',
     category: '',
-    merchant: '',
     date: new Date().toISOString().split('T')[0]
   });
 
@@ -32,7 +30,7 @@ export function AddTransactionDialog() {
       toast({
         variant: "destructive",
         title: "Description required",
-        description: "Please enter a description (e.g., 'Blinkit') first."
+        description: "Please enter a description first."
       });
       return;
     }
@@ -42,8 +40,7 @@ export function AddTransactionDialog() {
       const amountValue = parseFloat(formData.amount) || 0;
       const result = await aiCategorizeTransaction({
         description: formData.description,
-        amount: amountValue,
-        merchant: formData.merchant
+        amount: amountValue
       });
 
       if (result.error) {
@@ -55,8 +52,7 @@ export function AddTransactionDialog() {
       } else if (result.category) {
         setFormData(prev => ({ 
           ...prev, 
-          category: result.category || '', 
-          merchant: formData.merchant || formData.description 
+          category: result.category || ''
         }));
         toast({
           title: "Categorized!",
@@ -67,7 +63,7 @@ export function AddTransactionDialog() {
       toast({
         variant: "destructive",
         title: "Categorization failed",
-        description: "Could not reach the AI service. Please type the category yourself."
+        description: "Could not reach the AI service."
       });
     } finally {
       setIsCategorizing(false);
@@ -80,7 +76,7 @@ export function AddTransactionDialog() {
       toast({
         variant: "destructive",
         title: "Session Error",
-        description: "Please sign in again to save transactions."
+        description: "Please sign in again."
       });
       return;
     }
@@ -90,7 +86,7 @@ export function AddTransactionDialog() {
       toast({
         variant: "destructive",
         title: "Missing Amount",
-        description: "Please enter a valid amount for this transaction."
+        description: "Please enter a valid amount."
       });
       return;
     }
@@ -99,7 +95,7 @@ export function AddTransactionDialog() {
       toast({
         variant: "destructive",
         title: "Category required",
-        description: "Please enter a category or use AI to guess it."
+        description: "Please enter a category."
       });
       return;
     }
@@ -122,7 +118,6 @@ export function AddTransactionDialog() {
       description: formData.description,
       amount: finalAmount,
       category: categoryName,
-      merchant: formData.merchant || formData.description,
       date: formData.date,
       type: 'expense',
       isManuallyEntered: true,
@@ -132,20 +127,17 @@ export function AddTransactionDialog() {
     };
 
     try {
-      // Non-blocking call updates UI optimistically
       setDocumentNonBlocking(newDocRef, newTx, { merge: true });
       
       toast({
         title: "Transaction Saved",
-        description: `Successfully added ₹${rawAmount.toLocaleString('en-IN')} to ${categoryName}.`
+        description: `Successfully added ₹${Math.abs(rawAmount).toLocaleString('en-IN')}.`
       });
 
-      // Clear form and close dialog
       setFormData({
         description: '',
         amount: '',
         category: '',
-        merchant: '',
         date: new Date().toISOString().split('T')[0]
       });
       setIsOpen(false);
@@ -153,7 +145,7 @@ export function AddTransactionDialog() {
       toast({
         variant: "destructive",
         title: "Save failed",
-        description: "An unexpected error occurred while saving."
+        description: "An unexpected error occurred."
       });
     } finally {
       setIsSaving(false);
@@ -163,7 +155,7 @@ export function AddTransactionDialog() {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button className="gap-2 shadow-sm font-semibold">
+        <Button className="w-full sm:w-auto gap-2 shadow-sm font-semibold">
           <Plus className="h-4 w-4" /> Add Transaction
         </Button>
       </DialogTrigger>
@@ -171,7 +163,7 @@ export function AddTransactionDialog() {
         <DialogHeader>
           <DialogTitle className="text-xl font-bold">New Transaction</DialogTitle>
           <DialogDescription>
-            Record your spending. Use the AI magic to save time!
+            Record your spending quickly.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4 py-4">
@@ -180,13 +172,13 @@ export function AddTransactionDialog() {
               <Label htmlFor="description" className="font-semibold">Description</Label>
               <Input
                 id="description"
-                placeholder="e.g. Blinkit Groceries"
+                placeholder="e.g. Grocery shopping"
                 value={formData.description}
                 onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                 required
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="grid gap-2">
                 <Label htmlFor="amount" className="font-semibold">Amount (₹)</Label>
                 <Input
@@ -228,7 +220,7 @@ export function AddTransactionDialog() {
                   onClick={handleCategorize}
                   disabled={isCategorizing || !formData.description}
                   className="shrink-0 hover:bg-primary/5 border-primary/20"
-                  title="Auto-categorize with AI"
+                  title="Auto-categorize"
                 >
                   {isCategorizing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 text-primary" />}
                 </Button>
