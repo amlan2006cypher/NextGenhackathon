@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useMemo, useState, useEffect } from 'react';
@@ -87,73 +88,70 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-background pb-12">
       <TopNav />
-      <main className="container mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8 animate-in fade-in slide-in-from-top-2 duration-700">
+      <main className="container mx-auto px-4 py-6 sm:py-8 space-y-8 animate-in fade-in duration-700">
         
-        {/* Gamified Header Section */}
-        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 bg-card p-4 sm:p-6 rounded-2xl border shadow-sm">
-          <div className="flex items-center gap-4">
+        {/* Hero Section */}
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-6 bg-card p-6 rounded-2xl border shadow-sm">
+          <div className="flex items-center gap-5">
             <div className="relative shrink-0">
               <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-primary/10 flex items-center justify-center border-2 border-primary/20">
                 <Trophy className="h-8 w-8 sm:h-10 sm:w-10 text-primary" />
               </div>
-              <div className="absolute -bottom-2 -right-2 bg-accent text-accent-foreground px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold shadow-lg border-2 border-background">
+              <div className="absolute -bottom-2 -right-2 bg-accent text-accent-foreground px-2 py-0.5 rounded-full text-xs font-bold shadow-lg border-2 border-background">
                 Lvl {gamifiedStats.level}
               </div>
             </div>
-            <div className="space-y-1 min-w-0">
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight truncate">Finance Master</h1>
-              <div className="flex items-center gap-2">
-                <div className="w-24 sm:w-32 h-2 bg-secondary rounded-full overflow-hidden">
-                  <div className="h-full bg-primary transition-all duration-500" style={{ width: `${gamifiedStats.xp}%` }} />
+            <div className="space-y-1.5 min-w-0">
+              <h1 className="text-2xl font-bold tracking-tight truncate">Finance Master</h1>
+              <div className="flex items-center gap-3">
+                <div className="w-32 h-2.5 bg-secondary rounded-full overflow-hidden">
+                  <div className="h-full bg-primary transition-all duration-700" style={{ width: `${gamifiedStats.xp}%` }} />
                 </div>
-                <span className="text-[10px] font-bold text-primary">{gamifiedStats.xp}% XP</span>
+                <span className="text-[11px] font-bold text-primary uppercase tracking-wider">{gamifiedStats.xp}% XP</span>
               </div>
               <div className="flex flex-wrap gap-2 pt-1">
-                <Badge variant="secondary" className="bg-orange-100 text-orange-700 border-none gap-1 py-0 text-[10px]">
-                  <Zap className="h-2.5 w-2.5 fill-current" /> {gamifiedStats.streak} Streak
+                <Badge variant="secondary" className="bg-orange-100 text-orange-700 border-none gap-1 py-0.5 text-[10px]">
+                  <Zap className="h-3 w-3 fill-current" /> {gamifiedStats.streak} Day Streak
                 </Badge>
-                <Badge variant="secondary" className="bg-blue-100 text-blue-700 border-none gap-1 py-0 text-[10px]">
-                  <Star className="h-2.5 w-2.5 fill-current" /> {transactions?.length || 0} Quests
+                <Badge variant="secondary" className="bg-blue-100 text-blue-700 border-none gap-1 py-0.5 text-[10px]">
+                  <Star className="h-3 w-3 fill-current" /> {transactions?.length || 0} Quests Completed
                 </Badge>
               </div>
             </div>
           </div>
           
-          <div className="flex flex-col sm:flex-row items-center gap-4 w-full lg:w-auto">
-            <div className="flex flex-col items-center justify-center bg-primary/5 px-4 sm:px-6 py-2 sm:py-3 rounded-xl border border-primary/10 w-full sm:w-auto">
+          <div className="flex flex-col sm:flex-row items-center gap-4">
+            <div className="flex flex-col items-center justify-center bg-primary/5 px-6 py-3 rounded-xl border border-primary/10 min-w-[120px]">
               <span className="text-[10px] font-bold uppercase tracking-widest text-primary/60">Health Score</span>
-              <span className="text-2xl sm:text-3xl font-black text-primary">{Math.round(gamifiedStats.healthScore)}</span>
+              <span className="text-3xl font-black text-primary">{Math.round(gamifiedStats.healthScore)}</span>
             </div>
             <AddTransactionDialog />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        {/* Stats Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <Card className="shadow-sm border-none bg-primary text-primary-foreground">
-            <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-              <CardTitle className="text-sm font-medium">Monthly Outflow</CardTitle>
-              <Receipt className="h-4 w-4 opacity-70" />
-            </CardHeader>
-            <CardContent>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-xs font-bold uppercase tracking-wider opacity-80">Monthly Outflow</p>
+                <Receipt className="h-4 w-4 opacity-70" />
+              </div>
               <div className="text-2xl font-bold">₹{gamifiedStats.totalSpent.toLocaleString('en-IN')}</div>
-              <p className="text-[10px] opacity-80 mt-1 flex items-center">
-                <TrendingUp className="h-3 w-3 mr-1" />
-                Live spending log
-              </p>
             </CardContent>
           </Card>
 
-          <Card className="shadow-sm border-none">
-            <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-              <CardTitle className="text-sm font-medium">Budget Goal</CardTitle>
-              <Target className="h-4 w-4 text-primary" />
-            </CardHeader>
-            <CardContent className="space-y-3">
+          <Card className="shadow-sm border-none bg-card">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Budget Goal</p>
+                <Target className="h-4 w-4 text-primary" />
+              </div>
               <div className="text-2xl font-bold">₹{gamifiedStats.totalBudget.toLocaleString('en-IN')}</div>
-              <div className="space-y-1">
-                <div className="flex justify-between text-xs text-muted-foreground font-medium">
+              <div className="mt-4 space-y-1.5">
+                <div className="flex justify-between text-[10px] font-bold uppercase text-muted-foreground">
                   <span>Usage</span>
-                  <span className={cn(gamifiedStats.budgetUsage > 90 ? "text-destructive font-bold" : "")}>
+                  <span className={cn(gamifiedStats.budgetUsage > 90 ? "text-destructive" : "text-primary")}>
                     {gamifiedStats.budgetUsage.toFixed(1)}%
                   </span>
                 </div>
@@ -162,41 +160,41 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="shadow-sm border-none">
-            <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-              <CardTitle className="text-sm font-medium">Safety Margin</CardTitle>
-              <ArrowDownRight className="h-4 w-4 text-green-500" />
-            </CardHeader>
-            <CardContent>
+          <Card className="shadow-sm border-none bg-card">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Safety Margin</p>
+                <ArrowDownRight className="h-4 w-4 text-green-500" />
+              </div>
               <div className="text-2xl font-bold text-green-600">
                 ₹{Math.max(0, gamifiedStats.totalBudget - gamifiedStats.totalSpent).toLocaleString('en-IN')}
               </div>
-              <p className="text-[10px] text-muted-foreground mt-1 font-medium italic">
+              <p className="text-[10px] text-muted-foreground mt-2 font-medium italic">
                 {gamifiedStats.totalSpent < gamifiedStats.totalBudget ? "Bonus savings unlocked!" : "Budget exceeded!"}
               </p>
             </CardContent>
           </Card>
 
-          <Card className="shadow-sm border-none">
-            <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-              <CardTitle className="text-sm font-medium">Earnings Power</CardTitle>
-              <TrendingUp className="h-4 w-4 text-green-500" />
-            </CardHeader>
-            <CardContent>
+          <Card className="shadow-sm border-none bg-card">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Earnings Power</p>
+                <TrendingUp className="h-4 w-4 text-green-500" />
+              </div>
               <div className="text-2xl font-bold text-green-600">₹{gamifiedStats.totalIncome.toLocaleString('en-IN')}</div>
-              <p className="text-[10px] text-muted-foreground mt-1 font-medium">
-                Fuel for your goals.
-              </p>
             </CardContent>
           </Card>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
-          <div className="lg:col-span-2 space-y-6 sm:space-y-8">
+        {/* Main Content Area */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+          
+          {/* Left Column: Visualizations and Insights */}
+          <div className="lg:col-span-2 space-y-8">
             {isDataLoading && !transactions ? (
-              <div className="h-[300px] flex flex-col items-center justify-center bg-card rounded-lg border border-dashed gap-4">
+              <div className="h-[400px] flex flex-col items-center justify-center bg-card rounded-2xl border border-dashed gap-4">
                 <Loader2 className="h-8 w-8 animate-spin text-primary/30" />
-                <p className="text-xs text-muted-foreground font-medium uppercase tracking-widest">Scanning logs...</p>
+                <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest">Scanning logs...</p>
               </div>
             ) : (
               <>
@@ -205,52 +203,57 @@ export default function Dashboard() {
               </>
             )}
           </div>
-          <div className="flex flex-col gap-6 sm:gap-8 lg:col-span-1">
-            <Card className="shadow-sm border-none bg-card overflow-hidden h-fit">
-              <CardHeader className="pb-3 border-b bg-muted/20">
+
+          {/* Right Column: Achievements and Recent Activity */}
+          <div className="flex flex-col gap-8">
+            
+            {/* Achievements Card */}
+            <Card className="shadow-sm border-none bg-card overflow-hidden">
+              <CardHeader className="pb-4 border-b bg-muted/20">
                 <CardTitle className="text-sm font-bold flex items-center gap-2">
                   <Star className="h-4 w-4 text-orange-400 fill-current" />
-                  Achievements
+                  Hall of Fame
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-4">
                 <div className="grid grid-cols-3 gap-3">
                   {[
                     { label: 'Starter', icon: '🌱', active: true },
-                    { label: 'Saver', icon: '💰', active: gamifiedStats.totalSpent < gamifiedStats.totalBudget },
+                    { label: 'Saver', icon: '💰', active: gamifiedStats.totalSpent < gamifiedStats.totalBudget && gamifiedStats.totalSpent > 0 },
                     { label: 'Steady', icon: '📅', active: gamifiedStats.streak >= 3 },
                     { label: 'Master', icon: '👑', active: gamifiedStats.level >= 5 },
                     { label: 'Hunter', icon: '🎯', active: gamifiedStats.totalIncome > 0 },
                     { label: 'Eagle', icon: '🦅', active: transactions?.length ? transactions.length > 20 : false },
                   ].map((badge, i) => (
                     <div key={i} className={cn(
-                      "flex flex-col items-center justify-center p-3 rounded-xl border transition-all duration-300",
-                      badge.active ? "bg-primary/5 border-primary/20" : "bg-muted/30 border-transparent grayscale opacity-40"
+                      "flex flex-col items-center justify-center p-3 rounded-xl border transition-all duration-500",
+                      badge.active ? "bg-primary/5 border-primary/20 scale-100" : "bg-muted/30 border-transparent grayscale opacity-40 scale-95"
                     )}>
-                      <span className="text-2xl mb-1">{badge.icon}</span>
-                      <span className="text-[8px] font-black uppercase text-center truncate w-full">{badge.label}</span>
+                      <span className="text-2xl mb-1.5">{badge.icon}</span>
+                      <span className="text-[9px] font-bold uppercase text-center w-full truncate px-0.5">{badge.label}</span>
                     </div>
                   ))}
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="shadow-sm border-none bg-card h-full flex flex-col min-h-[400px]">
-              <CardHeader className="pb-3 shrink-0">
-                <CardTitle className="text-lg font-bold tracking-tight">Quest Log</CardTitle>
-                <CardDescription className="text-xs">Latest activity</CardDescription>
+            {/* Recent Activity (Quest Log) */}
+            <Card className="shadow-sm border-none bg-card flex flex-col min-h-[400px]">
+              <CardHeader className="pb-4">
+                <CardTitle className="text-lg font-bold tracking-tight">Recent Quests</CardTitle>
+                <CardDescription className="text-xs">Your latest financial activity</CardDescription>
               </CardHeader>
               <CardContent className="p-0 flex-1 flex flex-col">
-                <div className="divide-y divide-border/50 flex-1">
-                  {(transactions || []).slice(0, 5).map((tx) => (
+                <div className="divide-y divide-border/50">
+                  {(transactions || []).slice(0, 6).map((tx) => (
                     <div key={tx.id} className="flex items-center justify-between p-4 hover:bg-muted/30 transition-colors gap-4">
                       <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-accent/10 text-accent flex items-center justify-center font-bold text-[10px] uppercase border border-accent/20 shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-accent/10 text-accent flex items-center justify-center font-bold text-[11px] uppercase border border-accent/20 shrink-0">
                           {(tx.category || '??').substring(0, 2)}
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-semibold truncate leading-tight">{tx.description}</p>
-                          <p className="text-[10px] text-muted-foreground truncate uppercase tracking-wider">{tx.category || 'Misc'}</p>
+                          <p className="text-[10px] text-muted-foreground truncate uppercase tracking-widest mt-0.5 font-medium">{tx.category || 'Misc'}</p>
                         </div>
                       </div>
                       <div className="text-right shrink-0 flex flex-col items-end">
@@ -260,19 +263,23 @@ export default function Dashboard() {
                         )}>
                           {tx.amount < 0 ? '-' : '+'}₹{Math.abs(tx.amount || 0).toLocaleString('en-IN')}
                         </p>
-                        <p className="text-[9px] text-muted-foreground mt-0.5">
+                        <p className="text-[9px] text-muted-foreground mt-0.5 font-medium">
                           {mounted ? new Date(tx.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : ''}
                         </p>
                       </div>
                     </div>
                   ))}
+                  
+                  {/* Empty State */}
                   {(!transactions || transactions.length === 0) && !isDataLoading && (
-                    <div className="flex-1 flex flex-col items-center justify-center py-20 px-6 text-center text-muted-foreground">
-                      <div className="w-12 h-12 bg-muted/50 rounded-full flex items-center justify-center mb-4 opacity-20">
-                        <Receipt className="h-6 w-6" />
+                    <div className="flex-1 flex flex-col items-center justify-center py-24 px-8 text-center animate-in fade-in zoom-in-95 duration-700">
+                      <div className="w-16 h-16 bg-muted/50 rounded-full flex items-center justify-center mb-6 text-muted-foreground/30">
+                        <Receipt className="h-8 w-8" />
                       </div>
-                      <p className="font-bold text-sm text-foreground">Quest Log Empty</p>
-                      <p className="text-xs opacity-70 mt-1 max-w-[200px]">Start your first financial quest by adding a transaction.</p>
+                      <h3 className="font-bold text-base text-foreground">Quest Log is Empty</h3>
+                      <p className="text-xs text-muted-foreground mt-2 max-w-[220px] leading-relaxed">
+                        Start your first financial quest today. Your transactions will appear here as achievements!
+                      </p>
                     </div>
                   )}
                 </div>
