@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from 'react';
@@ -6,18 +5,32 @@ import { TopNav } from '@/components/nav/top-nav';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Transaction, INITIAL_TRANSACTIONS } from '@/lib/mock-data';
 import { Sparkles, PieChart, TrendingDown, Wand2, Loader2, Info } from 'lucide-react';
 import { generateBudgetRecommendation, GenerateBudgetRecommendationOutput } from '@/ai/flows/ai-generate-budget-recommendation';
 import { Badge } from '@/components/ui/badge';
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy } from 'firebase/firestore';
 
 export default function BudgetPlannerPage() {
+  const { user } = useUser();
+  const db = useFirestore();
   const [recommendations, setRecommendations] = useState<GenerateBudgetRecommendationOutput | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [transactions] = useState<Transaction[]>(INITIAL_TRANSACTIONS);
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  const transactionsQuery = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return query(
+      collection(db, 'users', user.uid, 'transactions'),
+      orderBy('date', 'desc')
+    );
+  }, [db, user]);
+
+  const { data: transactions, isLoading: isDataLoading } = useCollection(transactionsQuery);
 
   const handleGenerateRecommendation = async () => {
-    setIsLoading(true);
+    if (!transactions || transactions.length === 0) return;
+    
+    setIsGenerating(true);
     try {
       const result = await generateBudgetRecommendation({
         transactions: transactions.map(t => ({
@@ -25,14 +38,14 @@ export default function BudgetPlannerPage() {
           amount: t.amount,
           category: t.category,
           description: t.description,
-          date: t.date
+          date: new Date(t.date).toISOString()
         }))
       });
       setRecommendations(result);
     } catch (error) {
       console.error("Failed to generate recommendations", error);
     } finally {
-      setIsLoading(false);
+      setIsGenerating(false);
     }
   };
 
@@ -53,26 +66,34 @@ export default function BudgetPlannerPage() {
           <Button 
             className="gap-2 bg-accent text-accent-foreground hover:bg-accent/90" 
             onClick={handleGenerateRecommendation}
-            disabled={isLoading}
+            disabled={isGenerating || !transactions || transactions.length === 0}
           >
-            {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
+            {isGenerating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
             Generate Recommendations
           </Button>
         </div>
 
-        {!recommendations && !isLoading && (
+        {isDataLoading && (
+          <div className="flex items-center justify-center py-20">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        )}
+
+        {!recommendations && !isGenerating && !isDataLoading && (
           <div className="flex flex-col items-center justify-center py-20 text-center space-y-4 max-w-md mx-auto">
             <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center text-muted-foreground">
               <Sparkles className="h-8 w-8" />
             </div>
             <h2 className="text-xl font-bold">Ready to get smart?</h2>
             <p className="text-muted-foreground text-sm">
-              Click the button above to let SpendSmart analyze your history and build a personalized monthly budget plan just for you.
+              {transactions && transactions.length > 0 
+                ? "Click the button above to let SpendSmart analyze your actual transactions and build a personalized monthly budget plan."
+                : "Add some transactions first so the AI has something to analyze!"}
             </p>
           </div>
         )}
 
-        {isLoading && (
+        {isGenerating && (
           <div className="flex flex-col items-center justify-center py-20 text-center space-y-6">
             <div className="relative">
               <div className="h-16 w-16 border-4 border-primary border-t-transparent rounded-full animate-spin" />
@@ -83,7 +104,7 @@ export default function BudgetPlannerPage() {
             <div className="space-y-2">
               <h2 className="text-xl font-bold animate-pulse">Calculating Your Ideal Budget...</h2>
               <p className="text-muted-foreground text-sm max-w-sm mx-auto">
-                Our AI is cross-referencing {transactions.length} transactions with regional benchmarks and your historical trends.
+                Our AI is cross-referencing {transactions?.length} transactions with regional benchmarks and your historical trends.
               </p>
             </div>
           </div>
@@ -145,12 +166,12 @@ export default function BudgetPlannerPage() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="flex justify-between items-end">
-                    <span className="text-xs font-medium">Monthly Savings Goal</span>
+                    <span className="text-xs font-medium">Estimated Monthly Savings</span>
                     <span className="text-lg font-bold text-green-600">₹8,500.00</span>
                   </div>
                   <Progress value={75} className="h-2" />
                   <p className="text-[10px] text-muted-foreground">
-                    Based on these recommendations, you'll be saving 15% more than last month.
+                    Based on these recommendations, you could save significantly more than last month.
                   </p>
                 </CardContent>
               </Card>

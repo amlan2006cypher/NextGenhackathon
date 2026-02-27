@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Plus, Sparkles, Loader2 } from 'lucide-react';
 import { aiCategorizeTransaction } from '@/ai/flows/ai-categorize-transaction-flow';
 import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
-import { collection, serverTimestamp } from 'firebase/firestore';
+import { collection } from 'firebase/firestore';
 
 export function AddTransactionDialog() {
   const { user } = useUser();
@@ -24,17 +24,20 @@ export function AddTransactionDialog() {
   });
 
   const handleCategorize = async () => {
-    if (!formData.description || !formData.amount) return;
+    const amount = parseFloat(formData.amount);
+    if (!formData.description || isNaN(amount)) return;
     
     setIsCategorizing(true);
     try {
       const result = await aiCategorizeTransaction({
         description: formData.description,
-        amount: parseFloat(formData.amount),
+        amount: amount,
         merchant: formData.merchant
       });
       setFormData(prev => ({ ...prev, category: result.category }));
     } catch (error) {
+      // Error handled by global listener if it was a permission issue, 
+      // otherwise we just log it as a flow failure.
       console.error("AI Categorization failed", error);
     } finally {
       setIsCategorizing(false);
@@ -45,17 +48,24 @@ export function AddTransactionDialog() {
     e.preventDefault();
     if (!db || !user) return;
 
+    const amount = parseFloat(formData.amount);
+    if (isNaN(amount)) return;
+
     const transactionsRef = collection(db, 'users', user.uid, 'transactions');
+    const now = new Date().toISOString();
+    
     const newTx = {
       userId: user.uid,
       description: formData.description,
-      amount: parseFloat(formData.amount),
+      amount: amount,
       category: formData.category || 'Miscellaneous',
-      merchant: formData.merchant,
-      date: new Date(formData.date).toISOString(),
+      merchant: formData.merchant || '',
+      date: formData.date, // Format: YYYY-MM-DD
+      type: amount >= 0 ? 'expense' : 'income', // Simple logic for demo
       isManuallyEntered: true,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      categoryId: formData.category || 'misc', // Placeholder for relationship
+      createdAt: now,
+      updatedAt: now
     };
 
     addDocumentNonBlocking(transactionsRef, newTx);
