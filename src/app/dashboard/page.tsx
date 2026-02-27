@@ -205,8 +205,8 @@ export default function Dashboard() {
               </>
             )}
           </div>
-          <div className="space-y-6 sm:space-y-8">
-            <Card className="shadow-sm border-none bg-card overflow-hidden">
+          <div className="flex flex-col gap-6 sm:gap-8 lg:col-span-1">
+            <Card className="shadow-sm border-none bg-card overflow-hidden h-fit">
               <CardHeader className="pb-3 border-b bg-muted/20">
                 <CardTitle className="text-sm font-bold flex items-center gap-2">
                   <Star className="h-4 w-4 text-orange-400 fill-current" />
@@ -214,7 +214,7 @@ export default function Dashboard() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-4">
-                <div className="grid grid-cols-3 gap-2 sm:gap-4">
+                <div className="grid grid-cols-3 gap-3">
                   {[
                     { label: 'Starter', icon: '🌱', active: true },
                     { label: 'Saver', icon: '💰', active: gamifiedStats.totalSpent < gamifiedStats.totalBudget },
@@ -224,10 +224,10 @@ export default function Dashboard() {
                     { label: 'Eagle', icon: '🦅', active: transactions?.length ? transactions.length > 20 : false },
                   ].map((badge, i) => (
                     <div key={i} className={cn(
-                      "flex flex-col items-center justify-center p-2 rounded-xl border transition-all duration-300",
+                      "flex flex-col items-center justify-center p-3 rounded-xl border transition-all duration-300",
                       badge.active ? "bg-primary/5 border-primary/20" : "bg-muted/30 border-transparent grayscale opacity-40"
                     )}>
-                      <span className="text-xl sm:text-2xl mb-1">{badge.icon}</span>
+                      <span className="text-2xl mb-1">{badge.icon}</span>
                       <span className="text-[8px] font-black uppercase text-center truncate w-full">{badge.label}</span>
                     </div>
                   ))}
@@ -235,13 +235,13 @@ export default function Dashboard() {
               </CardContent>
             </Card>
 
-            <Card className="shadow-sm border-none bg-card">
-              <CardHeader className="pb-3">
+            <Card className="shadow-sm border-none bg-card h-full flex flex-col min-h-[400px]">
+              <CardHeader className="pb-3 shrink-0">
                 <CardTitle className="text-lg font-bold tracking-tight">Quest Log</CardTitle>
                 <CardDescription className="text-xs">Latest activity</CardDescription>
               </CardHeader>
-              <CardContent className="p-0">
-                <div className="divide-y divide-border/50">
+              <CardContent className="p-0 flex-1 flex flex-col">
+                <div className="divide-y divide-border/50 flex-1">
                   {(transactions || []).slice(0, 5).map((tx) => (
                     <div key={tx.id} className="flex items-center justify-between p-4 hover:bg-muted/30 transition-colors gap-4">
                       <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -267,9 +267,12 @@ export default function Dashboard() {
                     </div>
                   ))}
                   {(!transactions || transactions.length === 0) && !isDataLoading && (
-                    <div className="py-12 px-6 text-center text-muted-foreground">
+                    <div className="flex-1 flex flex-col items-center justify-center py-20 px-6 text-center text-muted-foreground">
+                      <div className="w-12 h-12 bg-muted/50 rounded-full flex items-center justify-center mb-4 opacity-20">
+                        <Receipt className="h-6 w-6" />
+                      </div>
                       <p className="font-bold text-sm text-foreground">Quest Log Empty</p>
-                      <p className="text-xs opacity-70">Add your first transaction!</p>
+                      <p className="text-xs opacity-70 mt-1 max-w-[200px]">Start your first financial quest by adding a transaction.</p>
                     </div>
                   )}
                 </div>
