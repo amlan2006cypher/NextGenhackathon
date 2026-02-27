@@ -61,10 +61,7 @@ export default function Dashboard() {
     const totalBudget = Object.values(BUDGET_LIMITS).reduce((sum, limit) => sum + limit, 0);
     const budgetUsage = totalBudget > 0 ? (spent / totalBudget) * 100 : 0;
     
-    // Calculate Health Score: Starts at 100, drops as you approach/exceed budget
     const healthScore = Math.max(0, Math.min(100, 100 - (budgetUsage > 100 ? (budgetUsage - 100) * 2 : budgetUsage / 2)));
-    
-    // Calculate Level based on transaction count
     const level = Math.floor(transactions.length / 5) + 1;
     const xp = (transactions.length % 5) * 20;
     
@@ -76,7 +73,7 @@ export default function Dashboard() {
       healthScore,
       level,
       xp,
-      streak: Math.min(7, Math.floor(transactions.length / 2)) // Mock streak logic
+      streak: Math.min(7, Math.floor(transactions.length / 2))
     };
   }, [transactions]);
 
@@ -203,7 +200,7 @@ export default function Dashboard() {
             {isDataLoading && !transactions ? (
               <div className="h-[400px] flex flex-col items-center justify-center bg-card rounded-lg border border-dashed gap-4">
                 <Loader2 className="h-10 w-10 animate-spin text-primary/30" />
-                <p className="text-sm text-muted-foreground font-medium uppercase tracking-widest">Scanning blockchain...</p>
+                <p className="text-sm text-muted-foreground font-medium uppercase tracking-widest">Scanning logs...</p>
               </div>
             ) : (
               <>
@@ -213,7 +210,6 @@ export default function Dashboard() {
             )}
           </div>
           <div className="space-y-8">
-            {/* Achievement Badges Section */}
             <Card className="shadow-sm border-none bg-card overflow-hidden">
               <CardHeader className="pb-3 border-b bg-muted/20">
                 <CardTitle className="text-sm font-bold flex items-center gap-2">
@@ -256,29 +252,35 @@ export default function Dashboard() {
                         <div className="w-10 h-10 rounded-xl bg-accent/10 text-accent flex items-center justify-center font-bold text-xs uppercase border border-accent/20 shrink-0">
                           {(tx.category || '??').substring(0, 2)}
                         </div>
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold truncate text-foreground">{tx.description}</p>
-                          <p className="text-xs text-muted-foreground truncate">{tx.category || 'Miscellaneous'}</p>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-semibold truncate text-foreground leading-tight">{tx.description}</p>
+                          <p className="text-[10px] text-muted-foreground truncate uppercase tracking-wider">{tx.category || 'Miscellaneous'}</p>
                         </div>
                       </div>
                       <div className="text-right shrink-0 flex flex-col items-end">
                         <p className={cn(
-                          "text-sm font-bold",
+                          "text-sm font-bold tabular-nums",
                           tx.amount < 0 ? "text-destructive" : "text-green-600"
                         )}>
                           {tx.amount < 0 ? '-' : '+'}₹{Math.abs(tx.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                         </p>
-                        <p className="text-[10px] text-muted-foreground mt-0.5">
+                        <p className="text-[9px] text-muted-foreground mt-0.5 font-medium">
                           {mounted ? new Date(tx.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : ''}
                         </p>
                       </div>
                     </div>
                   ))}
                   {(!transactions || transactions.length === 0) && !isDataLoading && (
-                    <div className="p-12 text-center text-muted-foreground flex flex-col items-center gap-2">
-                      <Receipt className="h-10 w-10 opacity-20 mb-2" />
-                      <p className="font-bold text-sm">Log your first quest</p>
-                      <p className="text-xs max-w-[150px]">Add a transaction to start earning XP!</p>
+                    <div className="py-16 px-6 text-center text-muted-foreground flex flex-col items-center gap-3">
+                      <div className="w-12 h-12 rounded-full bg-muted/30 flex items-center justify-center mb-1">
+                        <Receipt className="h-6 w-6 opacity-40" />
+                      </div>
+                      <div className="space-y-1">
+                        <p className="font-bold text-sm text-foreground">Your Quest Log is Empty</p>
+                        <p className="text-xs leading-relaxed max-w-[200px] mx-auto opacity-70">
+                          Add your first transaction to start tracking your spending and earning XP rewards.
+                        </p>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -290,4 +292,3 @@ export default function Dashboard() {
     </div>
   );
 }
-
