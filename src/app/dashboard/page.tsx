@@ -7,7 +7,6 @@ import { SpendingSummary } from '@/components/dashboard/spending-summary';
 import { AIInsights } from '@/components/dashboard/ai-insights';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { BUDGET_LIMITS } from '@/lib/mock-data';
 import { Receipt, ArrowDownRight, TrendingUp, Loader2, Trophy, Target, Zap, Star } from 'lucide-react';
 import { AddTransactionDialog } from '@/components/transactions/add-transaction-dialog';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
@@ -34,6 +33,13 @@ export default function Dashboard() {
 
   const { data: transactions, isLoading: isDataLoading } = useCollection(transactionsQuery);
 
+  const budgetsQuery = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return collection(db, 'users', user.uid, 'budgets');
+  }, [db, user]);
+
+  const { data: budgets } = useCollection(budgetsQuery);
+
   const gamifiedStats = useMemo(() => {
     if (!transactions) return { 
       totalSpent: 0, 
@@ -58,7 +64,8 @@ export default function Dashboard() {
       }
     });
 
-    const totalBudget = Object.values(BUDGET_LIMITS).reduce((sum, limit) => sum + limit, 0);
+    // Dynamic budget calculation from Firestore
+    const totalBudget = budgets?.reduce((sum, b) => sum + (b.budgetedAmount || 0), 0) || 0;
     const budgetUsage = totalBudget > 0 ? (spent / totalBudget) * 100 : 0;
     
     const healthScore = Math.max(0, Math.min(100, 100 - (budgetUsage > 100 ? (budgetUsage - 100) * 2 : budgetUsage / 2)));
@@ -75,7 +82,7 @@ export default function Dashboard() {
       xp,
       streak: Math.min(7, Math.floor(transactions.length / 2))
     };
-  }, [transactions]);
+  }, [transactions, budgets]);
 
   if (isAuthLoading) {
     return (

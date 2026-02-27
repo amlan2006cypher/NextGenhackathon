@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
@@ -11,7 +12,6 @@ import { AddTransactionDialog } from '@/components/transactions/add-transaction-
 import { Badge } from '@/components/ui/badge';
 import { useUser, useFirestore, useCollection, useMemoFirebase, deleteDocumentNonBlocking } from '@/firebase';
 import { collection, query, orderBy, doc } from 'firebase/firestore';
-import { BUDGET_LIMITS } from '@/lib/mock-data';
 import { cn } from '@/lib/utils';
 
 export default function TransactionsPage() {
@@ -34,6 +34,13 @@ export default function TransactionsPage() {
 
   const { data: transactions, isLoading } = useCollection(transactionsQuery);
 
+  const budgetsQuery = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return collection(db, 'users', user.uid, 'budgets');
+  }, [db, user]);
+
+  const { data: budgets } = useCollection(budgetsQuery);
+
   const stats = useMemo(() => {
     if (!transactions) return { monthlySpent: 0, remainingBalance: 0, totalBudget: 0 };
 
@@ -50,11 +57,12 @@ export default function TransactionsPage() {
       .filter(tx => tx.amount < 0)
       .reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
 
-    const totalBudget = Object.values(BUDGET_LIMITS).reduce((sum, limit) => sum + limit, 0);
+    // Dynamic budget calculation from Firestore
+    const totalBudget = budgets?.reduce((sum, b) => sum + (b.budgetedAmount || 0), 0) || 0;
     const remainingBalance = totalBudget - monthlySpent;
 
     return { monthlySpent, remainingBalance, totalBudget };
-  }, [transactions]);
+  }, [transactions, budgets]);
 
   const filteredTransactions = (transactions || []).filter(tx => 
     tx.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -78,7 +86,7 @@ export default function TransactionsPage() {
             </div>
             <div>
               <h1 className="text-2xl sm:text-3xl font-bold font-headline tracking-tight text-foreground">Transactions</h1>
-              <p className="text-sm text-muted-foreground">Manage your spending history.</p>
+              <p className="text-sm text-muted-foreground">Manage your spending history and safety margin.</p>
             </div>
           </div>
           <AddTransactionDialog />
@@ -100,7 +108,7 @@ export default function TransactionsPage() {
           <Card className="border-none shadow-sm bg-card overflow-hidden">
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Remaining</CardTitle>
+                <CardTitle className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Remaining Balance</CardTitle>
                 <Target className="h-4 w-4 text-primary" />
               </div>
             </CardHeader>

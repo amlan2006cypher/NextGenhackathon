@@ -6,12 +6,13 @@ import { TopNav } from '@/components/nav/top-nav';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Sparkles, PieChart, TrendingDown, Wand2, Loader2, Info, AlertCircle } from 'lucide-react';
+import { Sparkles, PieChart, TrendingDown, Wand2, Loader2, Info, AlertCircle, Plus } from 'lucide-react';
 import { generateBudgetRecommendation, GenerateBudgetRecommendationOutput } from '@/ai/flows/ai-generate-budget-recommendation';
 import { Badge } from '@/components/ui/badge';
-import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
+import { useUser, useFirestore, useCollection, useMemoFirebase, setDocumentNonBlocking } from '@/firebase';
+import { collection, query, orderBy, doc, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
+import { SetBudgetDialog } from '@/components/budget/set-budget-dialog';
 
 export default function BudgetPlannerPage() {
   const { user } = useUser();
@@ -29,6 +30,13 @@ export default function BudgetPlannerPage() {
   }, [db, user]);
 
   const { data: transactions, isLoading: isDataLoading } = useCollection(transactionsQuery);
+
+  const budgetsQuery = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return collection(db, 'users', user.uid, 'budgets');
+  }, [db, user]);
+
+  const { data: budgets } = useCollection(budgetsQuery);
 
   const handleGenerateRecommendation = async () => {
     if (!transactions || transactions.length === 0) return;
@@ -66,6 +74,35 @@ export default function BudgetPlannerPage() {
     }
   };
 
+  const handleApplyRecommendation = (rec: { category: string; recommendedAmount: number }) => {
+    if (!db || !user) return;
+
+    const budgetId = rec.category.toLowerCase().replace(/\s+/g, '-');
+    const docRef = doc(db, 'users', user.uid, 'budgets', budgetId);
+    
+    const now = new Date();
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
+    const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().split('T')[0];
+
+    const budgetData = {
+      id: budgetId,
+      userId: user.uid,
+      categoryId: budgetId,
+      categoryName: rec.category,
+      budgetedAmount: rec.recommendedAmount,
+      startDate: startOfMonth,
+      endDate: endOfMonth,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+
+    setDocumentNonBlocking(docRef, budgetData, { merge: true });
+    toast({
+      title: "Budget Applied",
+      description: `Set ₹${rec.recommendedAmount} for ${rec.category}.`
+    });
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <TopNav />
@@ -77,17 +114,21 @@ export default function BudgetPlannerPage() {
             </div>
             <div>
               <h1 className="text-3xl font-bold font-headline tracking-tight">AI Budget Planner</h1>
-              <p className="text-muted-foreground">Plan your future spending with smart AI suggestions.</p>
+              <p className="text-muted-foreground">Customize your goals with smart AI suggestions.</p>
             </div>
           </div>
-          <Button 
-            className="gap-2 bg-accent text-accent-foreground hover:bg-accent/90" 
-            onClick={handleGenerateRecommendation}
-            disabled={isGenerating || !transactions || transactions.length === 0}
-          >
-            {isGenerating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
-            Generate Recommendations
-          </Button>
+          <div className="flex gap-2 w-full sm:w-auto">
+            <SetBudgetDialog />
+            <Button 
+              variant="outline"
+              className="gap-2 flex-1 sm:flex-none" 
+              onClick={handleGenerateRecommendation}
+              disabled={isGenerating || !transactions || transactions.length === 0}
+            >
+              {isGenerating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
+              AI Suggestions
+            </Button>
+          </div>
         </div>
 
         {isDataLoading && (
@@ -96,113 +137,102 @@ export default function BudgetPlannerPage() {
           </div>
         )}
 
-        {!recommendations && !isGenerating && !isDataLoading && (
-          <div className="flex flex-col items-center justify-center py-20 text-center space-y-4 max-w-md mx-auto">
-            <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center text-muted-foreground">
-              <Sparkles className="h-8 w-8" />
-            </div>
-            <h2 className="text-xl font-bold">Ready to get smart?</h2>
-            <p className="text-muted-foreground text-sm">
-              {transactions && transactions.length > 0 
-                ? "Click the button above to let SpendSmart analyze your actual transactions and build a personalized monthly budget plan."
-                : "Add some transactions first so the AI has something to analyze!"}
-            </p>
-          </div>
-        )}
-
-        {isGenerating && (
-          <div className="flex flex-col items-center justify-center py-20 text-center space-y-6">
-            <div className="relative">
-              <div className="h-16 w-16 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <Sparkles className="h-6 w-6 text-primary animate-pulse" />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <h2 className="text-xl font-bold animate-pulse">Calculating Your Ideal Budget...</h2>
-              <p className="text-muted-foreground text-sm max-w-sm mx-auto">
-                Our AI is cross-referencing {transactions?.length} transactions with regional benchmarks and your historical trends.
-              </p>
-            </div>
-          </div>
-        )}
-
-        {recommendations && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-2 space-y-6">
-              {recommendations.error && (
-                <Card className="bg-destructive/10 border-destructive/20 shadow-none">
-                  <CardContent className="p-4 flex items-center gap-3">
-                    <AlertCircle className="h-5 w-5 text-destructive" />
-                    <p className="text-sm font-medium text-destructive">{recommendations.error}</p>
-                  </CardContent>
-                </Card>
-              )}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="lg:col-span-2 space-y-6">
+            <h2 className="text-xl font-bold flex items-center gap-2">
+              Current Active Budgets
+              {budgets && <Badge variant="secondary">{budgets.length}</Badge>}
+            </h2>
+            
+            {!budgets || budgets.length === 0 ? (
+              <Card className="border-dashed flex flex-col items-center justify-center p-12 text-center text-muted-foreground">
+                <Info className="h-8 w-8 mb-4 opacity-20" />
+                <p className="text-sm font-medium">No custom budgets set yet.</p>
+                <p className="text-xs">Use AI suggestions or click "Add Custom Goal" above.</p>
+              </Card>
+            ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {recommendations.monthlyBudgetRecommendations.map((rec, idx) => (
-                  <Card key={idx} className="shadow-sm border-none bg-card hover:ring-2 hover:ring-primary/20 transition-all">
+                {budgets.map((b) => (
+                  <Card key={b.id} className="shadow-sm border-none bg-card hover:ring-2 hover:ring-primary/20 transition-all">
                     <CardHeader className="pb-2">
                       <div className="flex justify-between items-start">
-                        <CardTitle className="text-base font-bold">{rec.category}</CardTitle>
+                        <CardTitle className="text-base font-bold">{b.categoryName || b.categoryId}</CardTitle>
                         <Badge variant="outline" className="text-xs font-semibold text-primary">
-                          Rec: ₹{rec.recommendedAmount.toLocaleString('en-IN')}
+                          Limit: ₹{b.budgetedAmount.toLocaleString('en-IN')}
                         </Badge>
                       </div>
                     </CardHeader>
-                    <CardContent className="space-y-3">
-                      <p className="text-xs text-muted-foreground leading-relaxed">
-                        {rec.rationale}
+                    <CardContent>
+                      <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">
+                        Period: {b.startDate} to {b.endDate}
                       </p>
                     </CardContent>
-                    <CardFooter className="pt-0">
-                      <Button variant="ghost" className="w-full text-xs h-8 text-primary font-semibold">Apply Budget</Button>
-                    </CardFooter>
                   </Card>
                 ))}
               </div>
-            </div>
+            )}
 
-            <div className="space-y-6">
-              <Card className="shadow-lg border-primary/20 bg-primary/5">
-                <CardHeader>
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <TrendingDown className="h-5 w-5 text-primary" />
-                    Overall Strategy
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm leading-relaxed text-foreground/80 whitespace-pre-wrap">
-                    {recommendations.overallSummary}
-                  </p>
-                </CardContent>
-                <CardFooter className="border-t pt-4">
-                  <div className="flex items-start gap-2">
-                    <Info className="h-4 w-4 text-muted-foreground mt-0.5" />
-                    <p className="text-[10px] text-muted-foreground italic">
-                      This strategy is updated every time you add a transaction. For best results, use accurate descriptions.
-                    </p>
-                  </div>
-                </CardFooter>
-              </Card>
-
-              <Card className="shadow-sm">
-                <CardHeader>
-                  <CardTitle className="text-sm">Summary Plan</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex justify-between items-end">
-                    <span className="text-xs font-medium">Estimated Monthly Savings</span>
-                    <span className="text-lg font-bold text-green-600">₹8,500.00</span>
-                  </div>
-                  <Progress value={75} className="h-2" />
-                  <p className="text-[10px] text-muted-foreground">
-                    Based on these recommendations, you could save significantly more than last month.
-                  </p>
-                </CardContent>
-              </Card>
-            </div>
+            {recommendations && (
+              <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
+                <div className="flex items-center gap-2 border-b pb-2">
+                  <Sparkles className="h-5 w-5 text-accent" />
+                  <h2 className="text-xl font-bold">AI Recommendations</h2>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {recommendations.monthlyBudgetRecommendations.map((rec, idx) => (
+                    <Card key={idx} className="shadow-sm border-accent/20 bg-accent/5">
+                      <CardHeader className="pb-2">
+                        <div className="flex justify-between items-start">
+                          <CardTitle className="text-base font-bold">{rec.category}</CardTitle>
+                          <Badge className="text-xs font-semibold bg-accent text-accent-foreground">
+                            AI Rec: ₹{rec.recommendedAmount.toLocaleString('en-IN')}
+                          </Badge>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-3">
+                        <p className="text-xs text-muted-foreground leading-relaxed">
+                          {rec.rationale}
+                        </p>
+                      </CardContent>
+                      <CardFooter className="pt-0">
+                        <Button 
+                          className="w-full text-xs h-8 font-semibold bg-accent hover:bg-accent/90 text-accent-foreground"
+                          onClick={() => handleApplyRecommendation(rec)}
+                        >
+                          Apply AI Goal
+                        </Button>
+                      </CardFooter>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
-        )}
+
+          <div className="space-y-6">
+            <Card className="shadow-lg border-primary/20 bg-primary/5">
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <TrendingDown className="h-5 w-5 text-primary" />
+                  Strategy Center
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm leading-relaxed text-foreground/80 whitespace-pre-wrap">
+                  {recommendations?.overallSummary || "Once you generate AI suggestions, we'll provide a high-level strategy to help you hit your goals and increase your safety margin."}
+                </p>
+              </CardContent>
+              <CardFooter className="border-t pt-4">
+                <div className="flex items-start gap-2">
+                  <Info className="h-4 w-4 text-muted-foreground mt-0.5" />
+                  <p className="text-[10px] text-muted-foreground italic">
+                    Your "Safety Margin" on the dashboard is calculated as Total Budget - Total Spent. Customize your goals to increase your margin!
+                  </p>
+                </div>
+              </CardFooter>
+            </Card>
+          </div>
+        </div>
       </main>
     </div>
   );
