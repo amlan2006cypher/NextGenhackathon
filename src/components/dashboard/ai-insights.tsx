@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { BrainCircuit, Loader2, TrendingUp, AlertCircle, CheckCircle2, AlertTriangle, RefreshCw } from 'lucide-react';
+import { BrainCircuit, Loader2, TrendingUp, AlertCircle, CheckCircle2, AlertTriangle, RefreshCw, Trophy } from 'lucide-react';
 import { aiIdentifySpendingPatterns, IdentifySpendingPatternsOutput } from '@/ai/flows/ai-identify-spending-patterns';
 import { Transaction } from '@/lib/mock-data';
 import { Badge } from '@/components/ui/badge';
@@ -78,7 +78,6 @@ export function AIInsights({ transactions }: AIInsightsProps) {
         
         if (isMounted) {
           if (result.error && !insights) {
-            // Only toast if we don't have existing insights to show
             toast({
               variant: "destructive",
               title: "AI Analysis Limited",
@@ -108,14 +107,14 @@ export function AIInsights({ transactions }: AIInsightsProps) {
         <div className="space-y-1">
           <CardTitle className="text-lg flex items-center gap-2 font-bold tracking-tight">
             <BrainCircuit className={cn("h-5 w-5 text-primary", isLoading && "animate-pulse")} />
-            SpendSmart AI Warnings
+            Master Insights
           </CardTitle>
-          <CardDescription className="text-xs">Analyzing behavior vs. history</CardDescription>
+          <CardDescription className="text-xs">Your financial coach feedback</CardDescription>
         </div>
         <div className="flex items-center gap-2">
           {isLoading && <RefreshCw className="h-3 w-3 animate-spin text-muted-foreground" />}
           <Badge variant="secondary" className="bg-primary/10 text-primary text-[10px] font-semibold py-0">
-            {prevSummary.length > 0 ? 'Comparative' : 'Learning'}
+            {prevSummary.length > 0 ? 'Expert Mode' : 'Training Mode'}
           </Badge>
         </div>
       </CardHeader>
@@ -123,7 +122,7 @@ export function AIInsights({ transactions }: AIInsightsProps) {
         {insights?.error && (
           <div className="bg-destructive/10 p-2 rounded text-[10px] text-destructive flex items-center gap-2 mb-2">
             <AlertCircle className="h-3 w-3" />
-            {insights.error}
+            Coach is thinking... {insights.error}
           </div>
         )}
 
@@ -145,7 +144,7 @@ export function AIInsights({ transactions }: AIInsightsProps) {
                   {insight.isWarning ? (
                     <AlertTriangle className="h-4 w-4 text-destructive" />
                   ) : (
-                    <CheckCircle2 className="h-4 w-4 text-green-500" />
+                    <Trophy className="h-4 w-4 text-primary" />
                   )}
                 </div>
                 <div className="space-y-1">
@@ -156,13 +155,8 @@ export function AIInsights({ transactions }: AIInsightsProps) {
                     {insight.patternDescription}
                   </p>
                   <p className="text-[11px] text-muted-foreground italic leading-normal">
-                    💡 {insight.recommendation}
+                    {insight.isWarning ? "⚠️ Quest Alert: " : "✨ Power Up: "} {insight.recommendation}
                   </p>
-                  {insight.category && (
-                    <Badge variant="outline" className="text-[9px] uppercase tracking-tighter mt-1.5 h-4 px-1.5 font-medium border-muted-foreground/20">
-                      {insight.category}
-                    </Badge>
-                  )}
                 </div>
               </div>
             </div>
@@ -175,7 +169,7 @@ export function AIInsights({ transactions }: AIInsightsProps) {
               <Loader2 className="h-8 w-8 animate-spin text-primary/40" />
               <BrainCircuit className="h-4 w-4 absolute inset-0 m-auto text-primary" />
             </div>
-            <p className="text-[10px] font-medium tracking-wide uppercase">Processing patterns...</p>
+            <p className="text-[10px] font-medium tracking-wide uppercase">Calculating EXP rewards...</p>
           </div>
         )}
 
@@ -184,11 +178,12 @@ export function AIInsights({ transactions }: AIInsightsProps) {
             <div className="w-12 h-12 bg-green-500/10 rounded-full flex items-center justify-center mb-3">
               <CheckCircle2 className="h-6 w-6 text-green-500/60" />
             </div>
-            <p className="font-bold text-sm">Finances look healthy</p>
-            <p className="text-[10px] text-muted-foreground max-w-[180px] mx-auto">No overspending warnings detected based on your recent activity.</p>
+            <p className="font-bold text-sm">Perfect Form!</p>
+            <p className="text-[10px] text-muted-foreground max-w-[180px] mx-auto">No overspending penalties detected. Keep up the legendary discipline.</p>
           </div>
         )}
       </CardContent>
     </Card>
   );
 }
+
