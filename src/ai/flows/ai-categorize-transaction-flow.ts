@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview This file implements an AI flow to automatically categorize financial transactions.
@@ -60,7 +61,7 @@ Provide a confidence score (between 0 and 1) for your suggested category and a b
 
 Transaction Details:
 Description: {{{description}}}
-Amount: {{{amount}}}
+Amount: ₹{{{amount}}}
 {{#if date}}Date: {{{date}}}{{/if}}
 {{#if merchant}}Merchant: {{{merchant}}}{{/if}}
 
@@ -74,8 +75,13 @@ const aiCategorizeTransactionFlow = ai.defineFlow(
     outputSchema: AiCategorizeTransactionOutputSchema,
   },
   async (input) => {
-    const { output } = await categorizeTransactionPrompt(input);
-    return output!;
+    try {
+      const { output } = await categorizeTransactionPrompt(input);
+      return output!;
+    } catch (error: any) {
+      // If we hit a quota error or other issues, we throw it to be handled by the client toast
+      throw new Error(error.message || "Failed to categorize transaction");
+    }
   }
 );
 
