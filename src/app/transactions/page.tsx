@@ -1,0 +1,118 @@
+
+"use client";
+
+import { useState } from 'react';
+import { TopNav } from '@/components/nav/top-nav';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Transaction, INITIAL_TRANSACTIONS } from '@/lib/mock-data';
+import { Search, Trash2, Filter, ReceiptText } from 'lucide-react';
+import { AddTransactionDialog } from '@/components/transactions/add-transaction-dialog';
+import { Badge } from '@/components/ui/badge';
+
+export default function TransactionsPage() {
+  const [transactions, setTransactions] = useState<Transaction[]>(INITIAL_TRANSACTIONS);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const filteredTransactions = transactions.filter(tx => 
+    tx.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    tx.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    tx.merchant?.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const handleDelete = (id: string) => {
+    setTransactions(prev => prev.filter(t => t.id !== id));
+  };
+
+  const handleAddTransaction = (newTx: Transaction) => {
+    setTransactions([newTx, ...transactions]);
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <TopNav />
+      <main className="container mx-auto px-4 py-8 space-y-6">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-primary/10 rounded-lg text-primary">
+              <ReceiptText className="h-6 w-6" />
+            </div>
+            <h1 className="text-3xl font-bold font-headline tracking-tight">Transactions</h1>
+          </div>
+          <AddTransactionDialog onAdd={handleAddTransaction} />
+        </div>
+
+        <Card className="shadow-sm overflow-hidden border-none">
+          <CardHeader className="border-b bg-card py-4">
+            <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
+              <div className="relative w-full sm:max-w-xs">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input 
+                  placeholder="Search descriptions, categories..." 
+                  className="pl-9 bg-muted/50 border-none h-10"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
+              <Button variant="outline" size="sm" className="gap-2 h-10">
+                <Filter className="h-4 w-4" /> Filter
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent className="p-0">
+            <div className="relative overflow-x-auto">
+              <Table>
+                <TableHeader className="bg-muted/20">
+                  <TableRow>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Description</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead>Merchant</TableHead>
+                    <TableHead className="text-right">Amount</TableHead>
+                    <TableHead className="text-center">Action</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredTransactions.map((tx) => (
+                    <TableRow key={tx.id} className="group hover:bg-muted/30">
+                      <TableCell className="text-sm">
+                        {new Date(tx.date).toLocaleDateString()}
+                      </TableCell>
+                      <TableCell className="font-medium">{tx.description}</TableCell>
+                      <TableCell>
+                        <Badge variant="secondary" className="font-normal">{tx.category}</Badge>
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">{tx.merchant || '-'}</TableCell>
+                      <TableCell className="text-right font-bold text-destructive">
+                        -${tx.amount.toFixed(2)}
+                      </TableCell>
+                      <TableCell className="text-center">
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="opacity-0 group-hover:opacity-100 transition-opacity text-destructive hover:text-destructive hover:bg-destructive/10"
+                          onClick={() => handleDelete(tx.id)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                  {filteredTransactions.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={6} className="h-48 text-center text-muted-foreground">
+                        No transactions found matching your search.
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+          </CardContent>
+        </Card>
+      </main>
+    </div>
+  );
+}

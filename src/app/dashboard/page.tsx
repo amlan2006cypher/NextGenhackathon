@@ -1,0 +1,145 @@
+
+"use client";
+
+import { useState, useMemo } from 'react';
+import { TopNav } from '@/components/nav/top-nav';
+import { SpendingSummary } from '@/components/dashboard/spending-summary';
+import { AIInsights } from '@/components/dashboard/ai-insights';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { Transaction, INITIAL_TRANSACTIONS, BUDGET_LIMITS } from '@/lib/mock-data';
+import { Receipt, Wallet, ArrowUpRight, ArrowDownRight, TrendingUp } from 'lucide-react';
+import { AddTransactionDialog } from '@/components/transactions/add-transaction-dialog';
+
+export default function Dashboard() {
+  const [transactions, setTransactions] = useState<Transaction[]>(INITIAL_TRANSACTIONS);
+
+  const stats = useMemo(() => {
+    const totalSpent = transactions.reduce((sum, t) => sum + t.amount, 0);
+    const totalBudget = Object.values(BUDGET_LIMITS).reduce((sum, limit) => sum + limit, 0);
+    const budgetUsage = (totalSpent / totalBudget) * 100;
+    
+    // Simplistic monthly diff
+    const prevMonthSpent = totalSpent * 0.95; // Fake comparison
+    const diff = ((totalSpent - prevMonthSpent) / prevMonthSpent) * 100;
+
+    return { totalSpent, totalBudget, budgetUsage, diff };
+  }, [transactions]);
+
+  const handleAddTransaction = (newTx: Transaction) => {
+    setTransactions([newTx, ...transactions]);
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <TopNav />
+      <main className="container mx-auto px-4 py-8 space-y-8 animate-in fade-in duration-500">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-bold font-headline tracking-tight">Financial Overview</h1>
+            <p className="text-muted-foreground">Welcome back! Here's what's happening with your money.</p>
+          </div>
+          <AddTransactionDialog onAdd={handleAddTransaction} />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <Card className="shadow-sm border-none bg-primary text-primary-foreground">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Total Spent</CardTitle>
+              <Receipt className="h-4 w-4 opacity-70" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">${stats.totalSpent.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+              <p className="text-xs opacity-80 mt-1 flex items-center">
+                <ArrowUpRight className="h-3 w-3 mr-1" />
+                {stats.diff.toFixed(1)}% from last month
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="shadow-sm border-none">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Monthly Budget</CardTitle>
+              <Wallet className="h-4 w-4 text-primary" />
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="text-2xl font-bold">${stats.totalBudget.toLocaleString()}</div>
+              <div className="space-y-1">
+                <div className="flex justify-between text-xs text-muted-foreground">
+                  <span>Usage</span>
+                  <span>{stats.budgetUsage.toFixed(1)}%</span>
+                </div>
+                <Progress value={stats.budgetUsage} className="h-1.5" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="shadow-sm border-none">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Remaining</CardTitle>
+              <div className="p-1 bg-green-100 text-green-700 rounded">
+                <ArrowDownRight className="h-4 w-4" />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-green-600">
+                ${(stats.totalBudget - stats.totalSpent).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+              </div>
+              <p className="text-xs text-muted-foreground mt-1 italic">
+                You're on track to save this month.
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="shadow-sm border-none">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Savings Rate</CardTitle>
+              <TrendingUp className="h-4 w-4 text-accent" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">12.4%</div>
+              <p className="text-xs text-muted-foreground mt-1">
+                Top 15% of users in your area.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="lg:col-span-2 space-y-8">
+            <SpendingSummary transactions={transactions} />
+            <AIInsights transactions={transactions} />
+          </div>
+          <div className="space-y-8">
+            <Card className="shadow-sm">
+              <CardHeader>
+                <CardTitle>Recent Activity</CardTitle>
+              </CardHeader>
+              <CardContent className="p-0">
+                <div className="divide-y">
+                  {transactions.slice(0, 5).map((tx) => (
+                    <div key={tx.id} className="flex items-center justify-between p-4 hover:bg-muted/30 transition-colors">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full bg-accent/10 text-accent flex items-center justify-center font-bold text-xs">
+                          {tx.category.substring(0, 2).toUpperCase()}
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium truncate max-w-[120px]">{tx.description}</p>
+                          <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{tx.category}</p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-sm font-bold">-${tx.amount.toFixed(2)}</p>
+                        <p className="text-[10px] text-muted-foreground">{new Date(tx.date).toLocaleDateString()}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}

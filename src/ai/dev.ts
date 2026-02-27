@@ -1,1 +1,6 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/ai-generate-budget-recommendation.ts';
+import '@/ai/flows/ai-categorize-transaction-flow.ts';
+import '@/ai/flows/ai-identify-spending-patterns.ts';

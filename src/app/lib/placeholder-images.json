@@ -1,0 +1,17 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "hero-bg",
+      "description": "Abstract financial growth visualization",
+      "imageUrl": "https://picsum.photos/seed/finance/1200/800",
+      "imageHint": "finance growth"
+    },
+    {
+      "id": "user-avatar",
+      "description": "User profile avatar",
+      "imageUrl": "https://picsum.photos/seed/user123/100/100",
+      "imageHint": "profile avatar"
+    }
+  ]
+}
