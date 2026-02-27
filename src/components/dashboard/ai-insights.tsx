@@ -15,11 +15,11 @@ interface AIInsightsProps {
 
 export function AIInsights({ transactions }: AIInsightsProps) {
   const [insights, setInsights] = useState<IdentifySpendingPatternsOutput | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
 
-  // Group transactions into Current Month and Previous Month
+  // Group transactions into Current Month and Previous Month dynamically based on actual "now"
   const { currentTx, prevSummary } = useMemo(() => {
-    const now = new Date('2024-05-20'); // Using a fixed 'now' for the demo/mock context
+    const now = new Date(); // Use real current date
     const currentMonth = now.getMonth();
     const currentYear = now.getFullYear();
 
@@ -30,15 +30,13 @@ export function AIInsights({ transactions }: AIInsightsProps) {
 
     const previous = transactions.filter(t => {
       const d = new Date(t.date);
-      // Simple logic: check if it's the month before
       const prevMonth = currentMonth === 0 ? 11 : currentMonth - 1;
       const prevYear = currentMonth === 0 ? currentYear - 1 : currentYear;
       return d.getMonth() === prevMonth && d.getFullYear() === prevYear;
     });
 
-    // Create summary for previous month
     const summaryMap = previous.reduce((acc, t) => {
-      acc[t.category] = (acc[t.category] || 0) + t.amount;
+      acc[t.category] = (acc[t.category] || 0) + Math.abs(t.amount);
       return acc;
     }, {} as Record<string, number>);
 
@@ -52,13 +50,18 @@ export function AIInsights({ transactions }: AIInsightsProps) {
 
   useEffect(() => {
     async function fetchInsights() {
+      if (currentTx.length === 0) {
+        setInsights({ insights: [] });
+        return;
+      }
+
       setIsLoading(true);
       try {
         const result = await aiIdentifySpendingPatterns({
           transactions: currentTx.map(t => ({
             id: t.id,
             category: t.category,
-            amount: t.amount,
+            amount: Math.abs(t.amount),
             date: t.date
           })),
           previousSpendingSummary: prevSummary
@@ -71,24 +74,22 @@ export function AIInsights({ transactions }: AIInsightsProps) {
       }
     }
     
-    if (transactions.length > 0) {
-      fetchInsights();
-    }
+    fetchInsights();
   }, [currentTx, prevSummary]);
 
   return (
     <Card className="shadow-sm border-l-4 border-l-primary h-full">
       <CardHeader className="flex flex-row items-center justify-between pb-2">
         <div>
-          <CardTitle className="text-lg flex items-center gap-2">
+          <CardTitle className="text-lg flex items-center gap-2 font-bold">
             <BrainCircuit className="h-5 w-5 text-primary" />
             SpendSmart AI Warnings
           </CardTitle>
-          <CardDescription>Learning from your previous habits</CardDescription>
+          <CardDescription>Analyzing your spending against history</CardDescription>
         </div>
         {!isLoading && (
-          <Badge variant="secondary" className="bg-primary/10 text-primary">
-            {prevSummary.length > 0 ? 'MoM Comparison Active' : 'Initial Learning'}
+          <Badge variant="secondary" className="bg-primary/10 text-primary text-[10px]">
+            {prevSummary.length > 0 ? 'Comparative mode' : 'Learning habits'}
           </Badge>
         )}
       </CardHeader>
@@ -96,7 +97,7 @@ export function AIInsights({ transactions }: AIInsightsProps) {
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-12 gap-2 text-muted-foreground">
             <Loader2 className="h-8 w-8 animate-spin" />
-            <p className="text-sm">Comparing with previous months...</p>
+            <p className="text-xs">Processing patterns...</p>
           </div>
         ) : (
           <div className="space-y-4">
@@ -104,8 +105,8 @@ export function AIInsights({ transactions }: AIInsightsProps) {
               <div 
                 key={idx} 
                 className={cn(
-                  "group p-3 rounded-lg transition-colors",
-                  insight.isWarning ? "bg-destructive/10 border border-destructive/20" : "bg-muted/50 hover:bg-muted"
+                  "group p-3 rounded-lg transition-colors border",
+                  insight.isWarning ? "bg-destructive/5 border-destructive/20" : "bg-muted/30 border-transparent hover:bg-muted/50"
                 )}
               >
                 <div className="flex items-start gap-3">
@@ -127,7 +128,7 @@ export function AIInsights({ transactions }: AIInsightsProps) {
                       💡 {insight.recommendation}
                     </p>
                     {insight.category && (
-                      <Badge variant="outline" className="text-[10px] uppercase tracking-wider mt-2">
+                      <Badge variant="outline" className="text-[10px] uppercase tracking-wider mt-2 font-normal">
                         {insight.category}
                       </Badge>
                     )}
@@ -135,11 +136,11 @@ export function AIInsights({ transactions }: AIInsightsProps) {
                 </div>
               </div>
             ))}
-            {insights?.insights.length === 0 && (
+            {(insights?.insights.length === 0 || !insights) && (
               <div className="flex flex-col items-center justify-center py-8 text-center text-muted-foreground">
-                <CheckCircle2 className="h-10 w-10 text-green-500 mb-2" />
-                <p className="font-medium">Stable Spending</p>
-                <p className="text-xs">You're staying consistent with your history.</p>
+                <CheckCircle2 className="h-10 w-10 text-green-500/50 mb-2" />
+                <p className="font-medium text-sm">Everything looks good</p>
+                <p className="text-[10px]">No overspending warnings for this month.</p>
               </div>
             )}
           </div>

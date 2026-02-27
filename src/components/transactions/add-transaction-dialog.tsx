@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Plus, Sparkles, Loader2 } from 'lucide-react';
+import { Plus, Sparkles, Loader2, AlertCircle } from 'lucide-react';
 import { aiCategorizeTransaction } from '@/ai/flows/ai-categorize-transaction-flow';
 import { useUser, useFirestore, setDocumentNonBlocking } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
@@ -64,7 +64,6 @@ export function AddTransactionDialog() {
         });
       }
     } catch (error: any) {
-      // Fallback for unexpected connection errors
       toast({
         variant: "destructive",
         title: "Categorization failed",
@@ -77,14 +76,21 @@ export function AddTransactionDialog() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!db || !user) return;
+    if (!db || !user) {
+      toast({
+        variant: "destructive",
+        title: "Session Error",
+        description: "Please sign in again to save transactions."
+      });
+      return;
+    }
 
     const rawAmount = parseFloat(formData.amount);
     if (isNaN(rawAmount) || rawAmount === 0) {
       toast({
         variant: "destructive",
-        title: "Invalid amount",
-        description: "Please enter a valid amount greater than 0."
+        title: "Missing Amount",
+        description: "Please enter a valid amount for this transaction."
       });
       return;
     }
@@ -100,7 +106,7 @@ export function AddTransactionDialog() {
 
     setIsSaving(true);
     
-    // Invert positive input to negative (expense) for the database
+    // Expenses are stored as negative numbers internally
     const finalAmount = rawAmount > 0 ? -rawAmount : rawAmount;
 
     const transactionsRef = collection(db, 'users', user.uid, 'transactions');
@@ -126,13 +132,15 @@ export function AddTransactionDialog() {
     };
 
     try {
+      // Non-blocking call updates UI optimistically
       setDocumentNonBlocking(newDocRef, newTx, { merge: true });
       
       toast({
-        title: "Success",
-        description: "Transaction saved successfully."
+        title: "Transaction Saved",
+        description: `Successfully added ₹${rawAmount.toLocaleString('en-IN')} to ${categoryName}.`
       });
 
+      // Clear form and close dialog
       setFormData({
         description: '',
         amount: '',
@@ -145,7 +153,7 @@ export function AddTransactionDialog() {
       toast({
         variant: "destructive",
         title: "Save failed",
-        description: "There was an error saving to the database."
+        description: "An unexpected error occurred while saving."
       });
     } finally {
       setIsSaving(false);
@@ -155,24 +163,24 @@ export function AddTransactionDialog() {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button className="gap-2">
+        <Button className="gap-2 shadow-sm font-semibold">
           <Plus className="h-4 w-4" /> Add Transaction
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>New Transaction</DialogTitle>
+          <DialogTitle className="text-xl font-bold">New Transaction</DialogTitle>
           <DialogDescription>
-            Enter details manually or let AI suggest a category.
+            Record your spending. Use the AI magic to save time!
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4 py-4">
-          <div className="grid gap-4">
+          <div className="grid gap-5">
             <div className="grid gap-2">
-              <Label htmlFor="description">Description</Label>
+              <Label htmlFor="description" className="font-semibold">Description</Label>
               <Input
                 id="description"
-                placeholder="e.g. Lunch at Cafe"
+                placeholder="e.g. Blinkit Groceries"
                 value={formData.description}
                 onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                 required
@@ -180,7 +188,7 @@ export function AddTransactionDialog() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
-                <Label htmlFor="amount">Amount (₹)</Label>
+                <Label htmlFor="amount" className="font-semibold">Amount (₹)</Label>
                 <Input
                   id="amount"
                   type="number"
@@ -192,7 +200,7 @@ export function AddTransactionDialog() {
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="date">Date</Label>
+                <Label htmlFor="date" className="font-semibold">Date</Label>
                 <Input
                   id="date"
                   type="date"
@@ -202,17 +210,8 @@ export function AddTransactionDialog() {
                 />
               </div>
             </div>
-            <div className="grid gap-2">
-              <Label htmlFor="merchant">Merchant (Optional)</Label>
-              <Input
-                id="merchant"
-                placeholder="e.g. Starbucks"
-                value={formData.merchant}
-                onChange={(e) => setFormData(prev => ({ ...prev, merchant: e.target.value }))}
-              />
-            </div>
             <div className="grid gap-2 relative">
-              <Label htmlFor="category">Category</Label>
+              <Label htmlFor="category" className="font-semibold">Category</Label>
               <div className="flex gap-2">
                 <Input
                   id="category"
@@ -228,17 +227,17 @@ export function AddTransactionDialog() {
                   variant="outline"
                   onClick={handleCategorize}
                   disabled={isCategorizing || !formData.description}
-                  className="shrink-0"
+                  className="shrink-0 hover:bg-primary/5 border-primary/20"
                   title="Auto-categorize with AI"
                 >
-                  {isCategorizing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 text-accent" />}
+                  {isCategorizing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 text-primary" />}
                 </Button>
               </div>
             </div>
           </div>
-          <DialogFooter>
-            <Button type="submit" className="w-full" disabled={isSaving}>
-              {isSaving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+          <DialogFooter className="pt-4">
+            <Button type="submit" className="w-full h-11 font-bold text-lg" disabled={isSaving}>
+              {isSaving ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : null}
               {isSaving ? "Saving..." : "Save Transaction"}
             </Button>
           </DialogFooter>
