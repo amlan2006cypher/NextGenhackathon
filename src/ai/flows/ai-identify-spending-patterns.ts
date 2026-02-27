@@ -34,6 +34,7 @@ const SpendingPatternInsightSchema = z.object({
 
 const IdentifySpendingPatternsOutputSchema = z.object({
   insights: z.array(SpendingPatternInsightSchema).describe('A list of detected spending patterns and overspending warnings.'),
+  error: z.string().optional().describe('An error message if pattern detection failed.'),
 });
 export type IdentifySpendingPatternsOutput = z.infer<typeof IdentifySpendingPatternsOutputSchema>;
 
@@ -77,7 +78,17 @@ const identifySpendingPatternsFlow = ai.defineFlow(
     outputSchema: IdentifySpendingPatternsOutputSchema,
   },
   async (input) => {
-    const { output } = await prompt(input);
-    return output!;
+    try {
+      const { output } = await prompt(input);
+      return output!;
+    } catch (error: any) {
+      const isQuotaError = error.message?.includes('429') || error.message?.includes('RESOURCE_EXHAUSTED');
+      return {
+        insights: [],
+        error: isQuotaError 
+          ? "AI service is currently at capacity. Spending patterns will refresh soon." 
+          : (error.message || "Failed to identify spending patterns")
+      };
+    }
   }
 );

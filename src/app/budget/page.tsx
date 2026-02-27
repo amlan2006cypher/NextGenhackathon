@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -5,15 +6,17 @@ import { TopNav } from '@/components/nav/top-nav';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Sparkles, PieChart, TrendingDown, Wand2, Loader2, Info } from 'lucide-react';
+import { Sparkles, PieChart, TrendingDown, Wand2, Loader2, Info, AlertCircle } from 'lucide-react';
 import { generateBudgetRecommendation, GenerateBudgetRecommendationOutput } from '@/ai/flows/ai-generate-budget-recommendation';
 import { Badge } from '@/components/ui/badge';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 export default function BudgetPlannerPage() {
   const { user } = useUser();
   const db = useFirestore();
+  const { toast } = useToast();
   const [recommendations, setRecommendations] = useState<GenerateBudgetRecommendationOutput | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
 
@@ -41,9 +44,23 @@ export default function BudgetPlannerPage() {
           date: new Date(t.date).toISOString()
         }))
       });
-      setRecommendations(result);
+
+      if (result.error) {
+        toast({
+          variant: "destructive",
+          title: "AI Analysis Failed",
+          description: result.error
+        });
+      } else {
+        setRecommendations(result);
+      }
     } catch (error) {
       console.error("Failed to generate recommendations", error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "An unexpected error occurred."
+      });
     } finally {
       setIsGenerating(false);
     }
@@ -113,6 +130,14 @@ export default function BudgetPlannerPage() {
         {recommendations && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2 space-y-6">
+              {recommendations.error && (
+                <Card className="bg-destructive/10 border-destructive/20 shadow-none">
+                  <CardContent className="p-4 flex items-center gap-3">
+                    <AlertCircle className="h-5 w-5 text-destructive" />
+                    <p className="text-sm font-medium text-destructive">{recommendations.error}</p>
+                  </CardContent>
+                </Card>
+              )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {recommendations.monthlyBudgetRecommendations.map((rec, idx) => (
                   <Card key={idx} className="shadow-sm border-none bg-card hover:ring-2 hover:ring-primary/20 transition-all">

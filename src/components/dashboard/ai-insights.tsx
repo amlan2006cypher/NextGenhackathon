@@ -8,17 +8,18 @@ import { aiIdentifySpendingPatterns, IdentifySpendingPatternsOutput } from '@/ai
 import { Transaction } from '@/lib/mock-data';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
 
 interface AIInsightsProps {
   transactions: Transaction[];
 }
 
 export function AIInsights({ transactions }: AIInsightsProps) {
+  const { toast } = useToast();
   const [insights, setInsights] = useState<IdentifySpendingPatternsOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const lastProcessedTxCount = useRef(0);
 
-  // Group transactions into Current Month and Previous Month dynamically
   const { currentTx, prevSummary } = useMemo(() => {
     const now = new Date();
     const currentMonth = now.getMonth();
@@ -53,7 +54,6 @@ export function AIInsights({ transactions }: AIInsightsProps) {
     let isMounted = true;
 
     async function fetchInsights() {
-      // Avoid redundant calls if the transaction count hasn't changed
       if (currentTx.length === lastProcessedTxCount.current && insights !== null) {
         return;
       }
@@ -77,6 +77,14 @@ export function AIInsights({ transactions }: AIInsightsProps) {
         });
         
         if (isMounted) {
+          if (result.error && !insights) {
+            // Only toast if we don't have existing insights to show
+            toast({
+              variant: "destructive",
+              title: "AI Analysis Limited",
+              description: result.error
+            });
+          }
           setInsights(result);
           lastProcessedTxCount.current = currentTx.length;
         }
@@ -87,13 +95,12 @@ export function AIInsights({ transactions }: AIInsightsProps) {
       }
     }
     
-    // Add a slight delay to debounce rapid transaction additions
     const timer = setTimeout(fetchInsights, 800);
     return () => {
       isMounted = false;
       clearTimeout(timer);
     };
-  }, [currentTx, prevSummary, insights]);
+  }, [currentTx, prevSummary, insights, toast]);
 
   return (
     <Card className="shadow-sm border-l-4 border-l-primary h-full overflow-hidden transition-all duration-300">
@@ -113,7 +120,13 @@ export function AIInsights({ transactions }: AIInsightsProps) {
         </div>
       </CardHeader>
       <CardContent className="space-y-3 relative">
-        {/* Semi-transparent overlay during reload to keep UI feeling fast */}
+        {insights?.error && (
+          <div className="bg-destructive/10 p-2 rounded text-[10px] text-destructive flex items-center gap-2 mb-2">
+            <AlertCircle className="h-3 w-3" />
+            {insights.error}
+          </div>
+        )}
+
         <div className={cn(
           "space-y-3 transition-opacity duration-500",
           isLoading && insights ? "opacity-60" : "opacity-100"
@@ -156,7 +169,6 @@ export function AIInsights({ transactions }: AIInsightsProps) {
           ))}
         </div>
 
-        {/* Initial loading state only when no data exists */}
         {isLoading && !insights && (
           <div className="flex flex-col items-center justify-center py-12 gap-3 text-muted-foreground animate-in fade-in duration-300">
             <div className="relative">
@@ -167,8 +179,7 @@ export function AIInsights({ transactions }: AIInsightsProps) {
           </div>
         )}
 
-        {/* Empty state */}
-        {!isLoading && (insights?.insights.length === 0 || !insights) && (
+        {!isLoading && (insights?.insights.length === 0 || !insights) && !insights?.error && (
           <div className="flex flex-col items-center justify-center py-10 text-center animate-in zoom-in-95 duration-500">
             <div className="w-12 h-12 bg-green-500/10 rounded-full flex items-center justify-center mb-3">
               <CheckCircle2 className="h-6 w-6 text-green-500/60" />

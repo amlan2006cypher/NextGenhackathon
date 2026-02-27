@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview An AI agent for generating personalized monthly budget recommendations.
@@ -33,6 +34,7 @@ const GenerateBudgetRecommendationOutputSchema = z.object({
     })
   ).describe('A list of personalized monthly budget recommendations per category.'),
   overallSummary: z.string().describe('An overall summary and actionable advice based on the budget recommendations.'),
+  error: z.string().optional().describe('Error message if recommendation generation failed.'),
 });
 export type GenerateBudgetRecommendationOutput = z.infer<typeof GenerateBudgetRecommendationOutputSchema>;
 
@@ -77,7 +79,18 @@ const aiGenerateBudgetRecommendationFlow = ai.defineFlow(
     outputSchema: GenerateBudgetRecommendationOutputSchema,
   },
   async (input) => {
-    const { output } = await generateBudgetRecommendationPrompt(input);
-    return output!;
+    try {
+      const { output } = await generateBudgetRecommendationPrompt(input);
+      return output!;
+    } catch (error: any) {
+      const isQuotaError = error.message?.includes('429') || error.message?.includes('RESOURCE_EXHAUSTED');
+      return {
+        monthlyBudgetRecommendations: [],
+        overallSummary: "We couldn't generate recommendations right now due to high demand. Please try again in a few minutes.",
+        error: isQuotaError 
+          ? "AI service is currently at capacity. Please try again soon." 
+          : (error.message || "Failed to generate recommendations")
+      };
+    }
   }
 );
