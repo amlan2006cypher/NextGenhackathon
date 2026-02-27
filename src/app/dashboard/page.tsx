@@ -12,6 +12,7 @@ import { Receipt, Wallet, ArrowUpRight, ArrowDownRight, TrendingUp, Loader2 } fr
 import { AddTransactionDialog } from '@/components/transactions/add-transaction-dialog';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
+import { cn } from '@/lib/utils';
 
 export default function Dashboard() {
   const { user, isUserLoading: isAuthLoading } = useUser();
@@ -35,7 +36,6 @@ export default function Dashboard() {
   const stats = useMemo(() => {
     if (!transactions) return { totalSpent: 0, totalIncome: 0, totalBudget: 0, budgetUsage: 0, diff: 0 };
     
-    // Efficiently calculate stats in one pass if possible
     let spent = 0;
     let income = 0;
     
@@ -56,7 +56,7 @@ export default function Dashboard() {
       totalIncome: income, 
       totalBudget, 
       budgetUsage, 
-      diff: 12.5 // Hardcoded for prototype consistency
+      diff: 12.5 
     };
   }, [transactions]);
 
@@ -164,23 +164,26 @@ export default function Dashboard() {
               </CardHeader>
               <CardContent className="p-0">
                 <div className="divide-y divide-border/50">
-                  {(transactions || []).slice(0, 6).map((tx) => (
-                    <div key={tx.id} className="flex items-center justify-between p-4 hover:bg-muted/30 transition-colors duration-200">
-                      <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-xl bg-accent/10 text-accent flex items-center justify-center font-bold text-[10px] uppercase border border-accent/20">
+                  {(transactions || []).slice(0, 8).map((tx) => (
+                    <div key={tx.id} className="flex items-center justify-between p-4 hover:bg-muted/30 transition-colors duration-200 gap-4">
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <div className="w-10 h-10 rounded-xl bg-accent/10 text-accent flex items-center justify-center font-bold text-xs uppercase border border-accent/20 shrink-0">
                           {(tx.category || '??').substring(0, 2)}
                         </div>
-                        <div>
-                          <p className="text-sm font-bold truncate max-w-[130px]">{tx.description}</p>
-                          <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-tighter">{tx.category || 'Miscellaneous'}</p>
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold truncate text-foreground">{tx.description}</p>
+                          <p className="text-xs text-muted-foreground truncate">{tx.category || 'Miscellaneous'}</p>
                         </div>
                       </div>
-                      <div className="text-right">
-                        <p className={`text-sm font-black ${tx.amount < 0 ? 'text-destructive' : 'text-green-600'}`}>
+                      <div className="text-right shrink-0 flex flex-col items-end">
+                        <p className={cn(
+                          "text-sm font-bold",
+                          tx.amount < 0 ? "text-destructive" : "text-green-600"
+                        )}>
                           {tx.amount < 0 ? '-' : '+'}₹{Math.abs(tx.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                         </p>
-                        <p className="text-[9px] text-muted-foreground font-medium">
-                          {mounted ? new Date(tx.date).toLocaleDateString() : ''}
+                        <p className="text-[10px] text-muted-foreground mt-0.5">
+                          {mounted ? new Date(tx.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : ''}
                         </p>
                       </div>
                     </div>
@@ -189,7 +192,7 @@ export default function Dashboard() {
                     <div className="p-12 text-center text-muted-foreground flex flex-col items-center gap-2">
                       <Receipt className="h-10 w-10 opacity-20 mb-2" />
                       <p className="font-bold text-sm">No transactions yet</p>
-                      <p className="text-[10px] max-w-[150px]">Your recent expenses will appear here once you add them.</p>
+                      <p className="text-xs max-w-[150px]">Your recent expenses will appear here once you add them.</p>
                     </div>
                   )}
                 </div>
