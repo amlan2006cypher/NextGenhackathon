@@ -1,9 +1,9 @@
 
 "use client";
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { BrainCircuit, Loader2, TrendingUp, AlertCircle, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { BrainCircuit, Loader2, TrendingUp, AlertCircle, CheckCircle2, AlertTriangle, RefreshCw } from 'lucide-react';
 import { aiIdentifySpendingPatterns, IdentifySpendingPatternsOutput } from '@/ai/flows/ai-identify-spending-patterns';
 import { Transaction } from '@/lib/mock-data';
 import { Badge } from '@/components/ui/badge';
@@ -16,10 +16,11 @@ interface AIInsightsProps {
 export function AIInsights({ transactions }: AIInsightsProps) {
   const [insights, setInsights] = useState<IdentifySpendingPatternsOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const lastProcessedTxCount = useRef(0);
 
-  // Group transactions into Current Month and Previous Month dynamically based on actual "now"
+  // Group transactions into Current Month and Previous Month dynamically
   const { currentTx, prevSummary } = useMemo(() => {
-    const now = new Date(); // Use real current date
+    const now = new Date();
     const currentMonth = now.getMonth();
     const currentYear = now.getFullYear();
 
@@ -49,9 +50,17 @@ export function AIInsights({ transactions }: AIInsightsProps) {
   }, [transactions]);
 
   useEffect(() => {
+    let isMounted = true;
+
     async function fetchInsights() {
+      // Avoid redundant calls if the transaction count hasn't changed
+      if (currentTx.length === lastProcessedTxCount.current && insights !== null) {
+        return;
+      }
+
       if (currentTx.length === 0) {
         setInsights({ insights: [] });
+        lastProcessedTxCount.current = 0;
         return;
       }
 
@@ -66,83 +75,106 @@ export function AIInsights({ transactions }: AIInsightsProps) {
           })),
           previousSpendingSummary: prevSummary
         });
-        setInsights(result);
+        
+        if (isMounted) {
+          setInsights(result);
+          lastProcessedTxCount.current = currentTx.length;
+        }
       } catch (error) {
         console.error("Failed to fetch AI insights", error);
       } finally {
-        setIsLoading(false);
+        if (isMounted) setIsLoading(false);
       }
     }
     
-    fetchInsights();
-  }, [currentTx, prevSummary]);
+    // Add a slight delay to debounce rapid transaction additions
+    const timer = setTimeout(fetchInsights, 800);
+    return () => {
+      isMounted = false;
+      clearTimeout(timer);
+    };
+  }, [currentTx, prevSummary, insights]);
 
   return (
-    <Card className="shadow-sm border-l-4 border-l-primary h-full">
-      <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <div>
-          <CardTitle className="text-lg flex items-center gap-2 font-bold">
-            <BrainCircuit className="h-5 w-5 text-primary" />
+    <Card className="shadow-sm border-l-4 border-l-primary h-full overflow-hidden transition-all duration-300">
+      <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+        <div className="space-y-1">
+          <CardTitle className="text-lg flex items-center gap-2 font-bold tracking-tight">
+            <BrainCircuit className={cn("h-5 w-5 text-primary", isLoading && "animate-pulse")} />
             SpendSmart AI Warnings
           </CardTitle>
-          <CardDescription>Analyzing your spending against history</CardDescription>
+          <CardDescription className="text-xs">Analyzing behavior vs. history</CardDescription>
         </div>
-        {!isLoading && (
-          <Badge variant="secondary" className="bg-primary/10 text-primary text-[10px]">
-            {prevSummary.length > 0 ? 'Comparative mode' : 'Learning habits'}
+        <div className="flex items-center gap-2">
+          {isLoading && <RefreshCw className="h-3 w-3 animate-spin text-muted-foreground" />}
+          <Badge variant="secondary" className="bg-primary/10 text-primary text-[10px] font-semibold py-0">
+            {prevSummary.length > 0 ? 'Comparative' : 'Learning'}
           </Badge>
-        )}
+        </div>
       </CardHeader>
-      <CardContent className="space-y-4">
-        {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-12 gap-2 text-muted-foreground">
-            <Loader2 className="h-8 w-8 animate-spin" />
-            <p className="text-xs">Processing patterns...</p>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {insights?.insights.map((insight, idx) => (
-              <div 
-                key={idx} 
-                className={cn(
-                  "group p-3 rounded-lg transition-colors border",
-                  insight.isWarning ? "bg-destructive/5 border-destructive/20" : "bg-muted/30 border-transparent hover:bg-muted/50"
-                )}
-              >
-                <div className="flex items-start gap-3">
-                  <div className="mt-1">
-                    {insight.isWarning ? (
-                      <AlertTriangle className="h-5 w-5 text-destructive" />
-                    ) : (
-                      <CheckCircle2 className="h-5 w-5 text-green-500" />
-                    )}
-                  </div>
-                  <div className="space-y-1">
-                    <p className={cn(
-                      "font-semibold text-sm leading-tight",
-                      insight.isWarning && "text-destructive"
-                    )}>
-                      {insight.patternDescription}
-                    </p>
-                    <p className="text-xs text-muted-foreground italic leading-relaxed">
-                      💡 {insight.recommendation}
-                    </p>
-                    {insight.category && (
-                      <Badge variant="outline" className="text-[10px] uppercase tracking-wider mt-2 font-normal">
-                        {insight.category}
-                      </Badge>
-                    )}
-                  </div>
+      <CardContent className="space-y-3 relative">
+        {/* Semi-transparent overlay during reload to keep UI feeling fast */}
+        <div className={cn(
+          "space-y-3 transition-opacity duration-500",
+          isLoading && insights ? "opacity-60" : "opacity-100"
+        )}>
+          {insights?.insights.map((insight, idx) => (
+            <div 
+              key={idx} 
+              className={cn(
+                "group p-3 rounded-lg transition-all border animate-in fade-in slide-in-from-bottom-2 duration-300",
+                insight.isWarning ? "bg-destructive/5 border-destructive/10" : "bg-muted/30 border-transparent hover:bg-muted/50"
+              )}
+              style={{ animationDelay: `${idx * 100}ms` }}
+            >
+              <div className="flex items-start gap-3">
+                <div className="mt-1 shrink-0">
+                  {insight.isWarning ? (
+                    <AlertTriangle className="h-4 w-4 text-destructive" />
+                  ) : (
+                    <CheckCircle2 className="h-4 w-4 text-green-500" />
+                  )}
+                </div>
+                <div className="space-y-1">
+                  <p className={cn(
+                    "font-bold text-xs leading-snug",
+                    insight.isWarning ? "text-destructive" : "text-foreground"
+                  )}>
+                    {insight.patternDescription}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground italic leading-normal">
+                    💡 {insight.recommendation}
+                  </p>
+                  {insight.category && (
+                    <Badge variant="outline" className="text-[9px] uppercase tracking-tighter mt-1.5 h-4 px-1.5 font-medium border-muted-foreground/20">
+                      {insight.category}
+                    </Badge>
+                  )}
                 </div>
               </div>
-            ))}
-            {(insights?.insights.length === 0 || !insights) && (
-              <div className="flex flex-col items-center justify-center py-8 text-center text-muted-foreground">
-                <CheckCircle2 className="h-10 w-10 text-green-500/50 mb-2" />
-                <p className="font-medium text-sm">Everything looks good</p>
-                <p className="text-[10px]">No overspending warnings for this month.</p>
-              </div>
-            )}
+            </div>
+          ))}
+        </div>
+
+        {/* Initial loading state only when no data exists */}
+        {isLoading && !insights && (
+          <div className="flex flex-col items-center justify-center py-12 gap-3 text-muted-foreground animate-in fade-in duration-300">
+            <div className="relative">
+              <Loader2 className="h-8 w-8 animate-spin text-primary/40" />
+              <BrainCircuit className="h-4 w-4 absolute inset-0 m-auto text-primary" />
+            </div>
+            <p className="text-[10px] font-medium tracking-wide uppercase">Processing patterns...</p>
+          </div>
+        )}
+
+        {/* Empty state */}
+        {!isLoading && (insights?.insights.length === 0 || !insights) && (
+          <div className="flex flex-col items-center justify-center py-10 text-center animate-in zoom-in-95 duration-500">
+            <div className="w-12 h-12 bg-green-500/10 rounded-full flex items-center justify-center mb-3">
+              <CheckCircle2 className="h-6 w-6 text-green-500/60" />
+            </div>
+            <p className="font-bold text-sm">Finances look healthy</p>
+            <p className="text-[10px] text-muted-foreground max-w-[180px] mx-auto">No overspending warnings detected based on your recent activity.</p>
           </div>
         )}
       </CardContent>
