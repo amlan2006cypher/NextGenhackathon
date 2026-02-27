@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview This file implements a Genkit flow for identifying spending patterns and overspending.
@@ -16,22 +17,23 @@ const IdentifySpendingPatternsInputSchema = z.object({
     category: z.string().describe('The category of the transaction (e.g., Groceries, Entertainment, Utilities).'),
     amount: z.number().describe('The amount of the transaction.'),
     date: z.string().describe('The date of the transaction in YYYY-MM-DD format.'),
-  })).describe('A list of categorized transactions for analysis.'),
+  })).describe('A list of categorized transactions for the current period.'),
   previousSpendingSummary: z.array(z.object({
     category: z.string().describe('The category name.'),
-    amount: z.number().describe('The total spending in this category for a previous period.'),
-  })).optional().describe('Optional: A summary of spending in categories from a previous period for comparison.'),
+    amount: z.number().describe('The total spending in this category for the previous month/period.'),
+  })).optional().describe('A summary of spending in categories from the previous period for historical comparison.'),
 });
 export type IdentifySpendingPatternsInput = z.infer<typeof IdentifySpendingPatternsInputSchema>;
 
 const SpendingPatternInsightSchema = z.object({
-  category: z.string().optional().describe('The category associated with the spending pattern, if applicable.'),
-  patternDescription: z.string().describe('Describe the specific spending behavior (e.g., "Increased spending on dining out", "Frequent small impulse purchases").'),
-  recommendation: z.string().describe('Provide a clear, actionable suggestion (e.g., "Consider meal planning to reduce restaurant visits", "Set a weekly budget for discretionary items").'),
+  category: z.string().optional().describe('The category associated with the spending pattern.'),
+  patternDescription: z.string().describe('Describe the behavior (e.g., "Dining out spend has doubled since last month").'),
+  isWarning: z.boolean().describe('Whether this is a negative overspending warning or just an observation.'),
+  recommendation: z.string().describe('Actionable suggestion to improve financial health.'),
 });
 
 const IdentifySpendingPatternsOutputSchema = z.object({
-  insights: z.array(SpendingPatternInsightSchema).describe('A list of detected spending patterns and recommendations.'),
+  insights: z.array(SpendingPatternInsightSchema).describe('A list of detected spending patterns and overspending warnings.'),
 });
 export type IdentifySpendingPatternsOutput = z.infer<typeof IdentifySpendingPatternsOutputSchema>;
 
@@ -45,28 +47,27 @@ const prompt = ai.definePrompt({
   name: 'identifySpendingPatternsPrompt',
   input: { schema: IdentifySpendingPatternsInputSchema },
   output: { schema: IdentifySpendingPatternsOutputSchema },
-  prompt: `You are an AI financial analyst specializing in expense categorization and budget planning. Your task is to analyze a user's recent transactions and identify any significant spending increases or overspending patterns. For each identified pattern, provide a brief, actionable insight and recommendation.
+  prompt: `You are SpendSmart AI, a proactive financial coach. Your goal is to analyze current spending and compare it to previous month data to detect "overspending warnings".
 
-Consider the following transactions:
+Current Transactions:
 {{#each transactions}}
-- Category: {{{category}}}, Amount: {{{amount}}}, Date: {{{date}}}
+- Category: {{{category}}}, Amount: ${ {{~amount~}} }, Date: {{{date}}}
 {{/each}}
 
 {{#if previousSpendingSummary}}
-Here is a summary of spending in previous periods for comparison:
+Historical Data (Previous Month):
 {{#each previousSpendingSummary}}
-- Category: {{{category}}}, Amount: {{{amount}}}
+- Category: {{{category}}}, Total Spent: ${ {{~amount~}} }
 {{/each}}
 {{/if}}
 
-Based on the provided transactions and optionally the previous spending summary, identify specific categories where spending has significantly increased or where overspending patterns are evident. For each pattern, formulate a concise description and a practical recommendation.
+Your Task:
+1. Identify if the user is spending significantly more in a specific category compared to the previous month.
+2. If spending has increased by more than 20%, flag it as a warning (isWarning: true).
+3. Provide a helpful, slightly firm "warning" message if they are overspending.
+4. If spending is stable or lower, provide a positive reinforcement insight.
 
-Ensure your analysis includes:
-1.  Identification of categories with notable spending spikes or sustained high expenditure.
-2.  Comparison with previous spending (if available) to highlight increases.
-3.  Suggestions for how the user might adjust their spending or habits in those specific areas.
-
-Return your insights in a structured JSON format, as described by the output schema.`,
+Focus on being proactive. Use the "previousSpendingSummary" as the primary training baseline for what 'normal' looks like for this user.`,
 });
 
 const identifySpendingPatternsFlow = ai.defineFlow(
