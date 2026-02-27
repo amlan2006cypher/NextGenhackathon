@@ -7,8 +7,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Plus, Sparkles, Loader2 } from 'lucide-react';
 import { aiCategorizeTransaction } from '@/ai/flows/ai-categorize-transaction-flow';
-import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { useUser, useFirestore, setDocumentNonBlocking } from '@/firebase';
+import { collection, doc } from 'firebase/firestore';
 
 export function AddTransactionDialog() {
   const { user } = useUser();
@@ -36,8 +36,6 @@ export function AddTransactionDialog() {
       });
       setFormData(prev => ({ ...prev, category: result.category }));
     } catch (error) {
-      // Error handled by global listener if it was a permission issue, 
-      // otherwise we just log it as a flow failure.
       console.error("AI Categorization failed", error);
     } finally {
       setIsCategorizing(false);
@@ -48,27 +46,33 @@ export function AddTransactionDialog() {
     e.preventDefault();
     if (!db || !user) return;
 
-    const amount = parseFloat(formData.amount);
-    if (isNaN(amount)) return;
+    const rawAmount = parseFloat(formData.amount);
+    if (isNaN(rawAmount)) return;
+
+    // As per backend.json: positive for income, negative for expenses.
+    // Users usually enter positive numbers for spending, so we invert it.
+    const finalAmount = rawAmount > 0 ? -rawAmount : rawAmount;
 
     const transactionsRef = collection(db, 'users', user.uid, 'transactions');
+    const newDocRef = doc(transactionsRef);
     const now = new Date().toISOString();
     
     const newTx = {
+      id: newDocRef.id,
       userId: user.uid,
       description: formData.description,
-      amount: amount,
+      amount: finalAmount,
       category: formData.category || 'Miscellaneous',
       merchant: formData.merchant || '',
-      date: formData.date, // Format: YYYY-MM-DD
-      type: amount >= 0 ? 'expense' : 'income', // Simple logic for demo
+      date: formData.date,
+      type: finalAmount < 0 ? 'expense' : 'income',
       isManuallyEntered: true,
-      categoryId: formData.category || 'misc', // Placeholder for relationship
+      categoryId: formData.category.toLowerCase().replace(/\s+/g, '-') || 'misc',
       createdAt: now,
       updatedAt: now
     };
 
-    addDocumentNonBlocking(transactionsRef, newTx);
+    setDocumentNonBlocking(newDocRef, newTx, { merge: true });
     
     setFormData({
       description: '',

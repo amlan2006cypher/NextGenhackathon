@@ -16,10 +16,10 @@ export default function TransactionsPage() {
   const { user } = useUser();
   const db = useFirestore();
   const [searchTerm, setSearchTerm] = useState('');
-  const [isClient, setIsClient] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setIsClient(true);
+    setMounted(true);
   }, []);
 
   const transactionsQuery = useMemoFirebase(() => {
@@ -98,7 +98,7 @@ export default function TransactionsPage() {
                   ) : filteredTransactions.map((tx) => (
                     <TableRow key={tx.id} className="group hover:bg-muted/30">
                       <TableCell className="text-sm">
-                        {isClient ? new Date(tx.date).toLocaleDateString() : ''}
+                        {mounted ? new Date(tx.date).toLocaleDateString() : ''}
                       </TableCell>
                       <TableCell className="font-medium">{tx.description}</TableCell>
                       <TableCell>
@@ -106,7 +106,7 @@ export default function TransactionsPage() {
                       </TableCell>
                       <TableCell className="text-muted-foreground">{tx.merchant || '-'}</TableCell>
                       <TableCell className="text-right font-bold text-destructive">
-                        -₹{(tx.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                        -₹{Math.abs(tx.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                       </TableCell>
                       <TableCell className="text-center">
                         <Button 

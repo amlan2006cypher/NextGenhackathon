@@ -10,7 +10,7 @@ import { BUDGET_LIMITS } from '@/lib/mock-data';
 import { Receipt, Wallet, ArrowUpRight, ArrowDownRight, TrendingUp, Loader2 } from 'lucide-react';
 import { AddTransactionDialog } from '@/components/transactions/add-transaction-dialog';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy, limit } from 'firebase/firestore';
+import { collection, query, orderBy } from 'firebase/firestore';
 
 export default function Dashboard() {
   const { user, isUserLoading: isAuthLoading } = useUser();
@@ -29,13 +29,16 @@ export default function Dashboard() {
   const stats = useMemo(() => {
     if (!transactions) return { totalSpent: 0, totalBudget: 0, budgetUsage: 0, diff: 0 };
     
-    const totalSpent = transactions.reduce((sum, t) => sum + (t.amount || 0), 0);
+    // Sum absolute values of negative amounts for expenses
+    const totalSpent = transactions
+      .filter(t => t.amount < 0)
+      .reduce((sum, t) => sum + Math.abs(t.amount || 0), 0);
+      
     const totalBudget = Object.values(BUDGET_LIMITS).reduce((sum, limit) => sum + limit, 0);
     const budgetUsage = totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0;
     
-    // Simplistic monthly diff simulation
-    const prevMonthSpent = totalSpent > 0 ? totalSpent * 0.95 : 0;
-    const diff = prevMonthSpent > 0 ? ((totalSpent - prevMonthSpent) / prevMonthSpent) * 100 : 0;
+    // Simple mock comparison diff
+    const diff = 12.5;
 
     return { totalSpent, totalBudget, budgetUsage, diff };
   }, [transactions]);
@@ -155,7 +158,7 @@ export default function Dashboard() {
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="text-sm font-bold text-destructive">-₹{(tx.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
+                        <p className="text-sm font-bold text-destructive">-₹{Math.abs(tx.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
                         <p className="text-[10px] text-muted-foreground">
                           {new Date(tx.date).toLocaleDateString()}
                         </p>
