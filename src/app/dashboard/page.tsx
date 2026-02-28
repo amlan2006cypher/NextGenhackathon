@@ -5,7 +5,6 @@ import { TopNav } from '@/components/nav/top-nav';
 import { SpendingSummary } from '@/components/dashboard/spending-summary';
 import { MonthlyTrendChart } from '@/components/dashboard/monthly-trend-chart';
 import { DailySpendingChart } from '@/components/dashboard/daily-spending-chart';
-import { AIInsights } from '@/components/dashboard/ai-insights';
 import { LifestyleInsights } from '@/components/dashboard/lifestyle-insights';
 import { SmartInsights } from '@/components/dashboard/smart-insights';
 import { SavingsGauge } from '@/components/dashboard/savings-gauge';
@@ -105,7 +104,7 @@ export default function Dashboard() {
       <TopNav />
       <main className="container mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8 animate-in fade-in duration-1000">
         
-        {/* Hero Savings Panel - Medium Scale */}
+        {/* Hero Savings Panel */}
         <div className="relative overflow-hidden bg-gradient-to-br from-primary via-indigo-600 to-accent text-primary-foreground rounded-2xl sm:rounded-3xl shadow-xl transition-all duration-500 p-6 sm:p-8">
           <div className="absolute top-0 right-0 w-48 h-48 bg-white/10 rounded-full -mr-16 -mt-16 blur-3xl pointer-events-none" />
           <div className="absolute bottom-0 left-0 w-32 h-32 bg-teal-400/10 rounded-full -ml-8 -mb-8 blur-2xl pointer-events-none" />
@@ -239,7 +238,6 @@ export default function Dashboard() {
           
           <div className="space-y-8">
             <LifestyleInsights transactions={transactions || []} />
-            <AIInsights transactions={transactions || []} />
             
             <Card className="soft-shadow border-none bg-card transition-all duration-300">
               <CardHeader className="pb-4">
