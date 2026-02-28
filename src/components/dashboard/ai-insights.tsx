@@ -1,8 +1,9 @@
+
 "use client";
 
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { BrainCircuit, Loader2, TrendingUp, AlertCircle, CheckCircle2, AlertTriangle, RefreshCw, BarChart } from 'lucide-react';
+import { BrainCircuit, Loader2, TrendingUp, AlertCircle, CheckCircle2, AlertTriangle, RefreshCw } from 'lucide-react';
 import { aiIdentifySpendingPatterns, IdentifySpendingPatternsOutput } from '@/ai/flows/ai-identify-spending-patterns';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
@@ -58,6 +59,7 @@ export function AIInsights({ transactions }: AIInsightsProps) {
     let isMounted = true;
 
     async function fetchInsights() {
+      // Don't run if already processed or no data
       if (currentTx.length === lastProcessedTxCount.current && insights !== null) {
         return;
       }
@@ -98,12 +100,13 @@ export function AIInsights({ transactions }: AIInsightsProps) {
       }
     }
     
-    const timer = setTimeout(fetchInsights, 800);
+    // Debounce the fetch to avoid rapid-fire requests
+    const timer = setTimeout(fetchInsights, 1000);
     return () => {
       isMounted = false;
       clearTimeout(timer);
     };
-  }, [currentTx, prevSummary, insights, toast]);
+  }, [currentTx.length, prevSummary, toast]); // Remove state being updated from dependencies
 
   return (
     <Card className="shadow-sm border-l-4 border-l-primary h-full overflow-hidden hover:shadow-lg transition-all duration-300">
@@ -126,7 +129,7 @@ export function AIInsights({ transactions }: AIInsightsProps) {
         {insights?.error && (
           <div className="bg-destructive/10 p-2 rounded text-[10px] text-destructive flex items-center gap-2 mb-2">
             <AlertCircle className="h-3 w-3 shrink-0" />
-            <span className="truncate">AI module is processing... {insights.error}</span>
+            <span className="truncate">AI is currently busy. Updates will resume soon.</span>
           </div>
         )}
 

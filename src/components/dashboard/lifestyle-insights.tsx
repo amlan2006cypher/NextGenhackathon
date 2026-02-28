@@ -18,7 +18,7 @@ export function LifestyleInsights({ transactions }: LifestyleInsightsProps) {
   const [lifestyleData, setLifestyleData] = useState<LifestyleInsightOutput | null>(null);
   const [patternData, setPatternData] = useState<IdentifySpendingPatternsOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const lastTxCount = useRef(0);
+  const lastProcessedTxCount = useRef(0);
 
   const { currentTx, prevSummary } = useMemo(() => {
     if (!transactions) return { currentTx: [], prevSummary: [] };
@@ -56,11 +56,21 @@ export function LifestyleInsights({ transactions }: LifestyleInsightsProps) {
   }, [transactions]);
 
   useEffect(() => {
-    let active = true;
+    let isMounted = true;
 
     async function fetchAllInsights() {
-      if (!transactions || transactions.length === 0) return;
-      if (transactions.length === lastTxCount.current && (lifestyleData !== null || patternData !== null)) return;
+      // Don't run if no transactions
+      if (!transactions || transactions.length === 0) {
+        setLifestyleData(null);
+        setPatternData(null);
+        lastProcessedTxCount.current = 0;
+        return;
+      }
+
+      // Skip if we've already processed this set of transactions
+      if (transactions.length === lastProcessedTxCount.current && (lifestyleData || patternData)) {
+        return;
+      }
 
       setIsLoading(true);
       try {
@@ -84,24 +94,25 @@ export function LifestyleInsights({ transactions }: LifestyleInsightsProps) {
           })
         ]);
         
-        if (active) {
+        if (isMounted) {
           setLifestyleData(lifestyleRes);
           setPatternData(patternRes);
-          lastTxCount.current = transactions.length;
+          lastProcessedTxCount.current = transactions.length;
         }
       } catch (error) {
-        console.error("Analysis Error:", error);
+        console.error("AI Analysis Error:", error);
       } finally {
-        if (active) setIsLoading(false);
+        if (isMounted) setIsLoading(false);
       }
     }
 
+    // Debounce the AI calls
     const timer = setTimeout(fetchAllInsights, 1000);
     return () => {
-      active = false;
+      isMounted = false;
       clearTimeout(timer);
     };
-  }, [transactions, lifestyleData, patternData, currentTx, prevSummary]);
+  }, [transactions.length, currentTx, prevSummary]); // Only depend on things that indicate a data change
 
   const getIcon = (type: string, isWarning?: boolean) => {
     if (isWarning) return <AlertTriangle className="h-4 w-4 text-rose-500" />;
@@ -132,6 +143,14 @@ export function LifestyleInsights({ transactions }: LifestyleInsightsProps) {
           </div>
         ) : (
           <div className="grid gap-3">
+            {/* Errors if any */}
+            {(lifestyleData?.error || patternData?.error) && (
+              <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-[10px] text-destructive flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4 shrink-0" />
+                <span>AI service is busy. Showing available insights.</span>
+              </div>
+            )}
+
             {/* Spending Warnings first */}
             {patternData?.insights.filter(p => p.isWarning).map((insight, idx) => (
               <div 
@@ -199,7 +218,7 @@ export function LifestyleInsights({ transactions }: LifestyleInsightsProps) {
               </div>
             ))}
 
-            {!lifestyleData?.insights.length && !patternData?.insights.length && (
+            {!isLoading && !lifestyleData?.insights.length && !patternData?.insights.length && (
               <div className="flex flex-col items-center justify-center py-10 text-center opacity-40">
                 <Sparkles className="h-10 w-10 mb-2" />
                 <p className="text-[10px] font-bold uppercase tracking-widest">Learning your habits...</p>
