@@ -102,58 +102,58 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-background pb-12 subtle-gradient">
       <TopNav />
-      <main className="container mx-auto px-4 py-6 sm:py-8 space-y-8 animate-in fade-in duration-1000">
+      <main className="container mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8 animate-in fade-in duration-1000">
         
-        {/* Hero Savings Panel */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-blue-700 via-blue-600 to-teal-500 rounded-[2.5rem] text-white shadow-2xl transition-all duration-500 hover:shadow-blue-500/20">
+        {/* Hero Savings Panel - Shrinked Padding and Rounded Corners */}
+        <div className="relative overflow-hidden bg-gradient-to-br from-blue-700 via-blue-600 to-teal-500 rounded-2xl sm:rounded-[2rem] text-white shadow-2xl transition-all duration-500 hover:shadow-blue-500/20">
           {/* Decorative Background Elements */}
-          <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -mr-20 -mt-20 blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-48 h-48 bg-teal-300/10 rounded-full -ml-10 -mb-10 blur-2xl pointer-events-none" />
+          <div className="absolute top-0 right-0 w-48 h-48 bg-white/5 rounded-full -mr-16 -mt-16 blur-3xl pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-32 h-32 bg-teal-300/10 rounded-full -ml-8 -mb-8 blur-2xl pointer-events-none" />
           
-          <div className="relative p-8 sm:p-12">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
-              <div className="space-y-2">
+          <div className="relative p-6 sm:p-8">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 sm:gap-8">
+              <div className="space-y-1">
                 <div className="flex items-center gap-2 opacity-80">
-                  <ShieldCheck className="h-4 w-4" />
-                  <span className="text-xs font-bold uppercase tracking-widest">Available Safety Margin</span>
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  <span className="text-[10px] font-bold uppercase tracking-widest">Available Safety Margin</span>
                 </div>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-4xl sm:text-6xl font-black tracking-tighter">
+                  <span className="text-3xl sm:text-5xl font-black tracking-tighter">
                     ₹<CountUp end={financialStats.safetyMargin} />
                   </span>
-                  <Badge variant="secondary" className="bg-white/20 text-white border-none text-[10px] font-bold py-0.5">
+                  <Badge variant="secondary" className="bg-white/20 text-white border-none text-[9px] font-bold py-0.5">
                     {financialStats.safetyMargin >= financialStats.targetSafetyMargin ? 'Healthy' : 'Low Buffer'}
                   </Badge>
                 </div>
-                <p className="text-sm text-blue-100/70 font-medium">
+                <p className="text-xs text-blue-100/70 font-medium">
                   Remaining from your ₹{financialStats.totalBudget.toLocaleString('en-IN')} goal.
                 </p>
               </div>
 
-              <div className="flex flex-col sm:flex-row items-stretch gap-4 w-full md:w-auto">
-                <div className="flex flex-col justify-center bg-white/10 backdrop-blur-md px-6 py-4 rounded-2xl border border-white/10 soft-shadow min-w-[140px]">
-                  <div className="flex items-center gap-2 mb-1">
-                    <ArrowUpRight className="h-3 w-3 text-teal-300" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-white/60">Income</span>
+              <div className="flex flex-col sm:flex-row items-stretch gap-3 w-full md:w-auto">
+                <div className="flex flex-col justify-center bg-white/10 backdrop-blur-md px-4 py-3 rounded-xl border border-white/10 soft-shadow min-w-[120px]">
+                  <div className="flex items-center gap-2 mb-0.5">
+                    <ArrowUpRight className="h-2.5 w-2.5 text-teal-300" />
+                    <span className="text-[9px] font-bold uppercase tracking-widest text-white/60">Income</span>
                   </div>
-                  <span className="text-xl font-bold">
+                  <span className="text-lg font-bold">
                     ₹<CountUp end={financialStats.totalIncome} />
                   </span>
                 </div>
 
-                <div className="flex flex-col justify-center bg-white/10 backdrop-blur-md px-6 py-4 rounded-2xl border border-white/10 soft-shadow min-w-[140px]">
-                  <div className="flex items-center gap-2 mb-1">
-                    <ArrowDownRight className="h-3 w-3 text-red-300" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-white/60">Expenses</span>
+                <div className="flex flex-col justify-center bg-white/10 backdrop-blur-md px-4 py-3 rounded-xl border border-white/10 soft-shadow min-w-[120px]">
+                  <div className="flex items-center gap-2 mb-0.5">
+                    <ArrowDownRight className="h-2.5 w-2.5 text-red-300" />
+                    <span className="text-[9px] font-bold uppercase tracking-widest text-white/60">Expenses</span>
                   </div>
-                  <span className="text-xl font-bold">
+                  <span className="text-lg font-bold">
                     ₹<CountUp end={financialStats.totalSpent} />
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="mt-10 flex flex-wrap items-center gap-3">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <EditGoalsDialog />
               <AddTransactionDialog />
             </div>
