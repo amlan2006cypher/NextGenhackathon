@@ -121,7 +121,7 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
             ) : insights.mom.percent < 0 ? (
               <ArrowDownRight className="h-4 w-4 text-green-600" />
             ) : (
-              <偏离 className="h-4 w-4 text-muted-foreground" />
+              <Minus className="h-4 w-4 text-muted-foreground" />
             )}
           </div>
           <p className="text-[10px] text-muted-foreground mt-1 uppercase font-bold tracking-tighter">
