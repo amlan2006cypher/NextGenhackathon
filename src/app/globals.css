@@ -1,10 +1,11 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 210 100% 95%;
+    --background: 210 100% 95%; /* Corresponds to #E6F2FF */
     --foreground: 222 47% 11%;
     --card: 0 0% 100%;
     --card-foreground: 222 47% 11%;
@@ -16,7 +17,7 @@
     --secondary-foreground: 240 50% 40%;
     --muted: 240 5% 90%;
     --muted-foreground: 240 15% 45%;
-    --accent: 173 80% 40%; /* Teal #14b8a6 */
+    --accent: 173 80% 40%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
@@ -32,9 +33,9 @@
   }
 
   .dark {
-    --background: 224 45% 5%; /* #050811 - Deeper navy, not black */
+    --background: 224 45% 5%;
     --foreground: 213 27% 84%;
-    --card: 224 45% 8%; /* Slightly lighter than background for layering */
+    --card: 224 45% 8%;
     --card-foreground: 213 27% 84%;
     --popover: 224 45% 8%;
     --popover-foreground: 213 27% 84%;
@@ -44,7 +45,7 @@
     --secondary-foreground: 213 27% 84%;
     --muted: 224 45% 12%;
     --muted-foreground: 215 20% 65%;
-    --accent: 173 80% 50%; /* Brighter Teal for dark mode */
+    --accent: 173 80% 50%;
     --accent-foreground: 222 47% 11%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 213 27% 84%;
