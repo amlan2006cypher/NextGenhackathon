@@ -157,6 +157,12 @@ export default function BudgetPlannerPage() {
     });
   };
 
+  const getProgressColor = (percent: number) => {
+    if (percent < 60) return "bg-green-500";
+    if (percent <= 85) return "bg-orange-500";
+    return "bg-red-500";
+  };
+
   return (
     <div className="min-h-screen bg-background pb-12 subtle-gradient">
       <TopNav />
@@ -244,7 +250,7 @@ export default function BudgetPlannerPage() {
                 {budgets.map((b) => {
                   const spent = categorySpending[b.id] || 0;
                   const percent = b.budgetedAmount > 0 ? (spent / b.budgetedAmount) * 100 : 0;
-                  const isNearLimit = percent > 90;
+                  const progressColor = getProgressColor(percent);
 
                   return (
                     <Card key={b.id} className="soft-shadow border-none bg-card hover:shadow-xl hover:-translate-y-1 transition-all overflow-hidden">
@@ -252,13 +258,15 @@ export default function BudgetPlannerPage() {
                         <div className="flex justify-between items-start">
                           <div className="min-w-0 flex-1 pr-2">
                             <CardTitle className="text-base font-bold truncate">{b.categoryName || b.categoryId}</CardTitle>
-                            <CardDescription className="text-[10px] uppercase font-bold tracking-tight">
+                            <CardDescription className="text-[10px] uppercase font-bold tracking-tight text-muted-foreground">
                               Limit: ₹{b.budgetedAmount.toLocaleString('en-IN')}
                             </CardDescription>
                           </div>
                           <Badge variant="outline" className={cn(
                             "text-[10px] font-black tabular-nums soft-shadow",
-                            isNearLimit ? "text-destructive border-destructive/20 bg-destructive/5" : "text-primary"
+                            percent > 85 ? "text-red-600 border-red-200 bg-red-50" : 
+                            percent >= 60 ? "text-orange-600 border-orange-200 bg-orange-50" :
+                            "text-green-600 border-green-200 bg-green-50"
                           )}>
                             <CountUp end={percent} decimals={0} suffix="%" />
                           </Badge>
@@ -266,14 +274,17 @@ export default function BudgetPlannerPage() {
                       </CardHeader>
                       <CardContent className="space-y-4">
                         <div className="space-y-1.5">
-                          <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                            <span>Spent: ₹{spent.toLocaleString('en-IN')}</span>
-                            <span>Remaining: ₹{Math.max(0, b.budgetedAmount - spent).toLocaleString('en-IN')}</span>
+                          <div className="flex justify-between text-[11px] font-bold tracking-tight">
+                            <span className="text-foreground">₹{Math.round(spent).toLocaleString('en-IN')} / ₹{Math.round(b.budgetedAmount).toLocaleString('en-IN')}</span>
+                            <span className="text-muted-foreground uppercase text-[9px] tracking-widest">
+                              {percent >= 100 ? 'Limit Exceeded' : `${Math.round(100 - percent)}% Left`}
+                            </span>
                           </div>
-                          <Progress value={Math.min(100, percent)} className={cn(
-                            "h-2",
-                            isNearLimit && "[&>div]:bg-destructive"
-                          )} />
+                          <Progress 
+                            value={Math.min(100, percent)} 
+                            className="h-2"
+                            indicatorClassName={progressColor}
+                          />
                         </div>
                       </CardContent>
                     </Card>
