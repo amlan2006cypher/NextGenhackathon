@@ -120,58 +120,54 @@ export default function Dashboard() {
           </p>
         </div>
 
-        {/* Hero Savings Panel */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-primary via-indigo-600 to-accent text-primary-foreground rounded-[2rem] shadow-2xl transition-all duration-500 p-8 sm:p-10">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-16 -mt-16 blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-48 h-48 bg-teal-400/10 rounded-full -ml-8 -mb-8 blur-2xl pointer-events-none" />
+        {/* Hero Savings Panel - Resized to Medium */}
+        <div className="relative overflow-hidden bg-gradient-to-br from-primary via-indigo-600 to-accent text-primary-foreground rounded-[1.5rem] shadow-xl transition-all duration-500 p-6 sm:p-8">
+          <div className="absolute top-0 right-0 w-48 h-48 bg-white/10 rounded-full -mr-12 -mt-12 blur-3xl pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-32 h-32 bg-teal-400/10 rounded-full -ml-4 -mb-4 blur-2xl pointer-events-none" />
           
-          <div className="relative flex flex-col gap-8">
-            <div className="space-y-2">
+          <div className="relative flex flex-col gap-6">
+            <div className="space-y-1">
               <div className="flex items-center gap-2 opacity-90">
-                <ShieldCheck className="h-4 w-4" />
-                <span className="text-xs font-bold uppercase tracking-[0.2em]">Monthly Safety Margin</span>
+                <ShieldCheck className="h-3.5 w-3.5" />
+                <span className="text-[10px] font-bold uppercase tracking-[0.2em]">Monthly Safety Margin</span>
               </div>
-              <div className="flex items-baseline gap-4">
-                <span className="text-5xl sm:text-7xl font-black tracking-tighter">
+              <div className="flex items-baseline gap-3">
+                <span className="text-4xl sm:text-6xl font-black tracking-tighter">
                   ₹<CountUp end={financialStats.safetyMargin} duration={500} />
                 </span>
-                <Badge variant="secondary" className="bg-white/20 text-white border-none text-xs font-bold px-3 py-1">
-                  {financialStats.safetyMargin >= financialStats.targetSafetyMargin ? 'Optimal Status' : 'Attention Required'}
+                <Badge variant="secondary" className="bg-white/20 text-white border-none text-[10px] font-bold px-2 py-0.5">
+                  {financialStats.safetyMargin >= financialStats.targetSafetyMargin ? 'Optimal' : 'Low Buffer'}
                 </Badge>
               </div>
-              <p className="text-sm opacity-80 font-medium max-w-md">
-                You have ₹{financialStats.safetyMargin.toLocaleString('en-IN')} left before hitting your ₹{financialStats.totalBudget.toLocaleString('en-IN')} threshold.
+              <p className="text-xs opacity-80 font-medium max-w-md">
+                You have ₹{financialStats.safetyMargin.toLocaleString('en-IN')} remaining of your ₹{financialStats.totalBudget.toLocaleString('en-IN')} ceiling.
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="flex flex-col justify-center bg-white/10 backdrop-blur-xl p-5 rounded-2xl border border-white/10 soft-shadow group hover:bg-white/15 transition-all">
-                <div className="flex items-center gap-2 mb-2">
-                  <div className="p-1.5 bg-accent/20 rounded-lg">
-                    <ArrowUpRight className="h-3 w-3 text-accent" />
-                  </div>
-                  <span className="text-[10px] font-bold uppercase tracking-widest opacity-80">Total Inflow</span>
+              <div className="flex flex-col justify-center bg-white/10 backdrop-blur-xl p-4 rounded-xl border border-white/10 soft-shadow group hover:bg-white/15 transition-all">
+                <div className="flex items-center gap-2 mb-1">
+                  <ArrowUpRight className="h-3 w-3 text-accent" />
+                  <span className="text-[9px] font-bold uppercase tracking-widest opacity-80">Total Inflow</span>
                 </div>
-                <span className="text-2xl font-black tabular-nums">
+                <span className="text-xl font-black tabular-nums">
                   ₹<CountUp end={financialStats.totalIncome} duration={500} />
                 </span>
               </div>
 
-              <div className="flex flex-col justify-center bg-white/10 backdrop-blur-xl p-5 rounded-2xl border border-white/10 soft-shadow group hover:bg-white/15 transition-all">
-                <div className="flex items-center gap-2 mb-2">
-                  <div className="p-1.5 bg-rose-400/20 rounded-lg">
-                    <ArrowDownRight className="h-3 w-3 text-rose-300" />
-                  </div>
-                  <span className="text-[10px] font-bold uppercase tracking-widest opacity-80">Total Outflow</span>
+              <div className="flex flex-col justify-center bg-white/10 backdrop-blur-xl p-4 rounded-xl border border-white/10 soft-shadow group hover:bg-white/15 transition-all">
+                <div className="flex items-center gap-2 mb-1">
+                  <ArrowDownRight className="h-3 w-3 text-rose-300" />
+                  <span className="text-[9px] font-bold uppercase tracking-widest opacity-80">Total Outflow</span>
                 </div>
-                <span className="text-2xl font-black tabular-nums">
+                <span className="text-xl font-black tabular-nums">
                   ₹<CountUp end={financialStats.totalSpent} duration={500} />
                 </span>
               </div>
               
               <div className="lg:col-span-2 flex items-center gap-3">
-                <EditGoalsDialog triggerClassName="flex-1 bg-white text-primary border-none hover:bg-white/90 soft-shadow h-12 font-bold text-xs rounded-xl" />
-                <AddTransactionDialog triggerClassName="flex-1 bg-white text-primary border-none hover:bg-white/90 soft-shadow h-12 font-bold text-xs rounded-xl" />
+                <EditGoalsDialog triggerClassName="flex-1 bg-white text-primary border-none hover:bg-white/90 soft-shadow h-10 font-bold text-[10px] rounded-xl" />
+                <AddTransactionDialog triggerClassName="flex-1 bg-white text-primary border-none hover:bg-white/90 soft-shadow h-10 font-bold text-[10px] rounded-xl" />
               </div>
             </div>
           </div>

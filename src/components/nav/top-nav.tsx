@@ -22,7 +22,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { signOut } from 'firebase/auth';
 import { useAuth, useUser } from '@/firebase';
@@ -49,14 +49,16 @@ export function TopNav() {
     }
   };
 
-  const rawName = user?.displayName || user?.email?.split('@')[0] || 'User';
-  const displayName = rawName.toLowerCase().split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+  const displayName = useMemo(() => {
+    const rawName = user?.displayName || user?.email?.split('@')[0] || 'User';
+    return rawName.toLowerCase().split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+  }, [user]);
 
   return (
     <div className="w-full px-4 pt-4">
-      <header className="container mx-auto h-16 bg-card/70 backdrop-blur-xl border border-border/40 rounded-2xl shadow-xl flex items-center justify-between px-6 transition-all duration-500">
+      <header className="container mx-auto h-16 bg-card/80 backdrop-blur-md border border-border/40 rounded-2xl shadow-xl flex items-center justify-between px-6 transition-all duration-500">
         {/* Left: Logo */}
-        <div className="flex items-center gap-8">
+        <div className="flex items-center gap-8 min-w-[150px]">
           <Link href="/dashboard" className="flex items-center gap-2 group">
             <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center soft-shadow group-hover:scale-110 transition-transform duration-500">
               <Wallet className="text-primary-foreground h-5 w-5" />
@@ -102,7 +104,7 @@ export function TopNav() {
         </div>
 
         {/* Center: Navigation Tabs */}
-        <nav className="hidden md:flex items-center bg-muted/40 p-1 rounded-xl border border-border/20">
+        <nav className="hidden md:flex items-center gap-1">
           {NAV_ITEMS.map((item) => {
             const isActive = pathname === item.href;
             return (
@@ -110,13 +112,10 @@ export function TopNav() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "relative group flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-widest rounded-lg transition-all duration-500",
+                  "relative group flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-widest transition-all duration-500",
                   isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                {isActive && (
-                  <div className="absolute inset-0 bg-background rounded-lg shadow-sm animate-in fade-in zoom-in-95 duration-500" />
-                )}
                 <span className="relative z-10 flex items-center gap-2">
                   <item.icon className="h-3.5 w-3.5" />
                   {item.label}
@@ -127,8 +126,8 @@ export function TopNav() {
                   className={cn(
                     "absolute bottom-0 h-0.5 bg-primary rounded-full transition-all duration-500 ease-out",
                     isActive 
-                      ? "left-4 right-4" 
-                      : "left-1/2 right-1/2 group-hover:left-4 group-hover:right-4 opacity-0 group-hover:opacity-100"
+                      ? "left-4 right-4 opacity-100" 
+                      : "left-1/2 right-1/2 opacity-0 group-hover:left-4 group-hover:right-4 group-hover:opacity-100"
                   )} 
                 />
               </Link>
@@ -137,10 +136,10 @@ export function TopNav() {
         </nav>
 
         {/* Right: Personalization & Profile */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 min-w-[150px] justify-end">
           <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 bg-primary/5 rounded-full border border-primary/10 transition-all duration-500 hover:bg-primary/10">
-            <span className="text-[11px] font-medium text-muted-foreground">Hi,</span>
-            <span className="text-sm font-bold text-primary tracking-tight">{displayName} 👋</span>
+            <span className="text-[10px] font-medium text-muted-foreground">Hi,</span>
+            <span className="text-xs font-bold text-primary tracking-tight">{displayName} 👋</span>
           </div>
           
           <div className="hidden sm:block">
