@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Wallet, LayoutDashboard, ReceiptText, PieChart, LogOut, User, Menu } from 'lucide-react';
+import { Wallet, LayoutDashboard, ReceiptText, PieChart, LogOut, User, Menu, HelpCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -10,7 +10,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
@@ -147,31 +146,33 @@ export function TopNav() {
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="relative h-10 w-10 rounded-full soft-shadow hover:scale-105 transition-transform">
-                <Avatar className="h-10 w-10 border-2 border-background">
+              <Button variant="ghost" className="relative h-10 w-10 rounded-full soft-shadow hover:scale-105 transition-transform p-0 border-none">
+                <Avatar className="h-10 w-10 border-2 border-background shadow-sm hover:border-primary/20 transition-colors">
                   <AvatarImage src={`https://picsum.photos/seed/${user?.uid}/100/100`} />
                   <AvatarFallback><User className="h-5 w-5" /></AvatarFallback>
                 </Avatar>
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-56 mt-2 rounded-2xl border-border/40 bg-card/90 backdrop-blur-xl" align="end">
-              <DropdownMenuLabel className="font-normal p-4">
-                <div className="flex flex-col space-y-1">
-                  <p className="text-sm font-bold leading-none">{displayName}</p>
-                  <p className="text-[10px] leading-none text-muted-foreground mt-1 uppercase tracking-widest">{user?.email}</p>
-                </div>
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem asChild className="rounded-lg m-1 cursor-pointer">
-                <Link href="/dashboard" className="w-full">Dashboard</Link>
+            <DropdownMenuContent className="w-48 mt-2 rounded-xl border border-border/50 bg-card shadow-lg p-1 animate-in fade-in zoom-in-95 duration-200" align="end" sideOffset={8}>
+              <DropdownMenuItem asChild className="rounded-lg cursor-pointer hover:bg-muted focus:bg-muted transition-colors">
+                <Link href="/profile" className="flex items-center gap-2 w-full px-3 py-2 text-sm font-medium">
+                  <User className="h-4 w-4 text-muted-foreground" />
+                  <span>Profile</span>
+                </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem asChild className="rounded-lg m-1 cursor-pointer">
-                <Link href="/transactions" className="w-full">Transactions</Link>
+              <DropdownMenuItem asChild className="rounded-lg cursor-pointer hover:bg-muted focus:bg-muted transition-colors">
+                <Link href="/support" className="flex items-center gap-2 w-full px-3 py-2 text-sm font-medium">
+                  <HelpCircle className="h-4 w-4 text-muted-foreground" />
+                  <span>Support</span>
+                </Link>
               </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem className="text-destructive rounded-lg m-1 cursor-pointer" onClick={handleLogout}>
-                <LogOut className="mr-2 h-4 w-4" />
-                <span>Log out</span>
+              <DropdownMenuSeparator className="my-1 bg-border/50" />
+              <DropdownMenuItem 
+                className="rounded-lg cursor-pointer text-destructive flex items-center gap-2 px-3 py-2 text-sm font-medium focus:text-destructive focus:bg-destructive/5 transition-colors"
+                onClick={handleLogout}
+              >
+                <LogOut className="h-4 w-4" />
+                <span>Logout</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
