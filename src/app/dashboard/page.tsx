@@ -103,10 +103,10 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-background pb-12 subtle-gradient">
       <TopNav />
-      <main className="container mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8 animate-in fade-in duration-500">
+      <main className="container mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8 animate-in fade-in duration-300">
         
         {/* Hero Savings Panel */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-primary via-indigo-600 to-accent text-primary-foreground rounded-2xl sm:rounded-3xl shadow-xl transition-all duration-500 p-6 sm:p-8">
+        <div className="relative overflow-hidden bg-gradient-to-br from-primary via-indigo-600 to-accent text-primary-foreground rounded-2xl sm:rounded-3xl shadow-xl transition-all duration-300 p-6 sm:p-8">
           <div className="absolute top-0 right-0 w-48 h-48 bg-white/10 rounded-full -mr-16 -mt-16 blur-3xl pointer-events-none" />
           <div className="absolute bottom-0 left-0 w-32 h-32 bg-teal-400/10 rounded-full -ml-8 -mb-8 blur-2xl pointer-events-none" />
           

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useMemo, useState, useEffect } from 'react';
@@ -189,7 +190,7 @@ export function DailySpendingChart({ transactions }: DailySpendingChartProps) {
                   strokeWidth={3}
                   dot={{ r: 0 }}
                   activeDot={{ r: 6, strokeWidth: 0, fill: 'hsl(var(--primary))' }}
-                  animationDuration={600}
+                  animationDuration={400}
                 />
               </LineChart>
             ) : (
@@ -226,7 +227,7 @@ export function DailySpendingChart({ transactions }: DailySpendingChartProps) {
                 <Bar 
                   dataKey="amount" 
                   radius={[4, 4, 0, 0]}
-                  animationDuration={600}
+                  animationDuration={400}
                 >
                   {barData.map((entry, index) => (
                     <Cell 

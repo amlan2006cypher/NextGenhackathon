@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useRef, useMemo } from 'react';
@@ -95,7 +96,7 @@ export function LifestyleInsights({ transactions }: LifestyleInsightsProps) {
       }
     }
 
-    const timer = setTimeout(fetchAllInsights, 1500);
+    const timer = setTimeout(fetchAllInsights, 1000);
     return () => {
       active = false;
       clearTimeout(timer);
@@ -135,7 +136,7 @@ export function LifestyleInsights({ transactions }: LifestyleInsightsProps) {
             {patternData?.insights.filter(p => p.isWarning).map((insight, idx) => (
               <div 
                 key={`warning-${idx}`} 
-                className="group relative p-4 rounded-xl bg-rose-500/5 border border-rose-500/10 hover:bg-rose-500/10 transition-colors animate-in fade-in slide-in-from-right-4 duration-500"
+                className="group relative p-4 rounded-xl bg-rose-500/5 border border-rose-500/10 hover:bg-rose-500/10 transition-colors animate-in fade-in slide-in-from-right-4 duration-300"
               >
                 <div className="flex gap-4">
                   <div className="mt-1 flex-shrink-0 w-8 h-8 rounded-lg bg-background flex items-center justify-center border border-rose-500/20 soft-shadow">
@@ -157,8 +158,8 @@ export function LifestyleInsights({ transactions }: LifestyleInsightsProps) {
             {lifestyleData?.insights.map((insight, idx) => (
               <div 
                 key={`lifestyle-${idx}`} 
-                className="group relative p-4 rounded-xl bg-accent/5 border border-accent/10 hover:bg-accent/10 transition-colors animate-in fade-in slide-in-from-right-4 duration-500"
-                style={{ animationDelay: `${idx * 150}ms` }}
+                className="group relative p-4 rounded-xl bg-accent/5 border border-accent/10 hover:bg-accent/10 transition-colors animate-in fade-in slide-in-from-right-4 duration-300"
+                style={{ animationDelay: `${idx * 100}ms` }}
               >
                 <div className="flex gap-4">
                   <div className="mt-1 flex-shrink-0 w-8 h-8 rounded-lg bg-background flex items-center justify-center border border-accent/20 soft-shadow">
@@ -180,7 +181,7 @@ export function LifestyleInsights({ transactions }: LifestyleInsightsProps) {
             {patternData?.insights.filter(p => !p.isWarning).map((insight, idx) => (
               <div 
                 key={`pattern-${idx}`} 
-                className="group relative p-4 rounded-xl bg-emerald-500/5 border border-emerald-500/10 hover:bg-emerald-500/10 transition-colors animate-in fade-in slide-in-from-right-4 duration-500"
+                className="group relative p-4 rounded-xl bg-emerald-500/5 border border-emerald-500/10 hover:bg-emerald-500/10 transition-colors animate-in fade-in slide-in-from-right-4 duration-300"
               >
                 <div className="flex gap-4">
                   <div className="mt-1 flex-shrink-0 w-8 h-8 rounded-lg bg-background flex items-center justify-center border border-emerald-500/20 soft-shadow">

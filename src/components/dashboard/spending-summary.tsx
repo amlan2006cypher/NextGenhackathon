@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
@@ -71,7 +72,7 @@ export function SpendingSummary({ transactions }: SpendingSummaryProps) {
                     paddingAngle={5}
                     dataKey="value"
                     animationBegin={0}
-                    animationDuration={800}
+                    animationDuration={400}
                   >
                     {categoryData.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />

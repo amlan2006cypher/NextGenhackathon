@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useMemo } from 'react';
@@ -87,7 +88,7 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full">
       {/* Highest Spending Category */}
-      <Card className="animate-in fade-in slide-in-from-bottom-2 duration-500 delay-100 shadow-sm border-none bg-primary/5 hover:bg-primary/10 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+      <Card className="animate-in fade-in slide-in-from-bottom-2 duration-300 delay-75 shadow-sm border-none bg-primary/5 hover:bg-primary/10 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
         <CardHeader className="pb-2">
           <CardTitle className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
             <Tag className="h-3 w-3 text-primary" /> Top Outflow
@@ -102,7 +103,7 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
       </Card>
 
       {/* Month-over-month Increase */}
-      <Card className="animate-in fade-in slide-in-from-bottom-2 duration-500 delay-200 shadow-sm border-none bg-primary/5 hover:bg-primary/10 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+      <Card className="animate-in fade-in slide-in-from-bottom-2 duration-300 delay-100 shadow-sm border-none bg-primary/5 hover:bg-primary/10 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
         <CardHeader className="pb-2">
           <CardTitle className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
             <TrendingUp className="h-3 w-3 text-primary" /> Monthly Trend
@@ -131,7 +132,7 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
       </Card>
 
       {/* Most Frequent Spending Day */}
-      <Card className="animate-in fade-in slide-in-from-bottom-2 duration-500 delay-300 shadow-sm border-none bg-primary/5 hover:bg-primary/10 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+      <Card className="animate-in fade-in slide-in-from-bottom-2 duration-300 delay-150 shadow-sm border-none bg-primary/5 hover:bg-primary/10 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
         <CardHeader className="pb-2">
           <CardTitle className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
             <Calendar className="h-3 w-3 text-primary" /> Peak Activity

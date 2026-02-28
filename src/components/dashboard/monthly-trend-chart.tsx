@@ -138,7 +138,7 @@ export function MonthlyTrendChart({ transactions }: MonthlyTrendChartProps) {
                 strokeWidth={3}
                 fillOpacity={1}
                 fill="url(#colorAmountTrend)"
-                animationDuration={1000}
+                animationDuration={400}
               />
             </AreaChart>
           </ResponsiveContainer>
