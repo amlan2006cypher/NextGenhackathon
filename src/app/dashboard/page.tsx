@@ -6,6 +6,7 @@ import { SpendingSummary } from '@/components/dashboard/spending-summary';
 import { MonthlyTrendChart } from '@/components/dashboard/monthly-trend-chart';
 import { DailySpendingChart } from '@/components/dashboard/daily-spending-chart';
 import { AIInsights } from '@/components/dashboard/ai-insights';
+import { LifestyleInsights } from '@/components/dashboard/lifestyle-insights';
 import { SmartInsights } from '@/components/dashboard/smart-insights';
 import { SavingsGauge } from '@/components/dashboard/savings-gauge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -161,11 +162,11 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Smart Insights Section */}
+        {/* Smart Indicators Section */}
         <section className="space-y-4">
           <div className="flex items-center gap-2">
             <Activity className="h-4 w-4 text-primary" />
-            <h2 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Financial Indicators</h2>
+            <h2 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Financial Flow Indicators</h2>
           </div>
           <SmartInsights transactions={transactions || []} />
         </section>
@@ -237,6 +238,7 @@ export default function Dashboard() {
           </div>
           
           <div className="space-y-8">
+            <LifestyleInsights transactions={transactions || []} />
             <AIInsights transactions={transactions || []} />
             
             <Card className="soft-shadow border-none bg-card transition-all duration-300">
