@@ -104,57 +104,59 @@ export default function Dashboard() {
       <TopNav />
       <main className="container mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8 animate-in fade-in duration-1000">
         
-        {/* Hero Financial Summary Panel */}
-        <div className="relative overflow-hidden bg-primary text-primary-foreground rounded-2xl sm:rounded-3xl shadow-xl transition-all duration-500">
-          <div className="absolute top-0 right-0 w-48 h-48 bg-white/5 rounded-full -mr-16 -mt-16 blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-32 h-32 bg-accent/10 rounded-full -ml-8 -mb-8 blur-2xl pointer-events-none" />
+        {/* Hero Savings Panel */}
+        <div className="relative overflow-hidden bg-gradient-to-br from-primary via-indigo-600 to-accent text-primary-foreground rounded-2xl sm:rounded-3xl shadow-2xl transition-all duration-500 p-6 sm:p-10">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-24 -mt-24 blur-3xl pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-48 h-48 bg-teal-400/10 rounded-full -ml-16 -mb-16 blur-2xl pointer-events-none" />
           
-          <div className="relative p-6 sm:p-8">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 sm:gap-8">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2 opacity-80">
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  <span className="text-[10px] font-bold uppercase tracking-widest">Monthly Safety Margin</span>
-                </div>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-3xl sm:text-4xl font-black tracking-tighter">
-                    ₹<CountUp end={financialStats.safetyMargin} />
-                  </span>
-                  <Badge variant="secondary" className="bg-white/20 text-white border-none text-[9px] font-bold py-0.5">
-                    {financialStats.safetyMargin >= financialStats.targetSafetyMargin ? 'Healthy' : 'Below Target'}
-                  </Badge>
-                </div>
-                <p className="text-xs opacity-70 font-medium">
-                  Remaining of your ₹{financialStats.totalBudget.toLocaleString('en-IN')} monthly budget limit.
-                </p>
+          <div className="relative flex flex-col gap-8">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 opacity-90">
+                <ShieldCheck className="h-4 w-4" />
+                <span className="text-xs font-bold uppercase tracking-widest">Monthly Safety Margin</span>
               </div>
-
-              <div className="flex flex-col sm:flex-row items-stretch gap-3 w-full md:w-auto">
-                <div className="flex flex-col justify-center bg-white/10 backdrop-blur-md px-4 py-2.5 rounded-xl border border-white/10 soft-shadow min-w-[120px]">
-                  <div className="flex items-center gap-2 mb-0.5">
-                    <ArrowUpRight className="h-2.5 w-2.5 text-accent" />
-                    <span className="text-[9px] font-bold uppercase tracking-widest opacity-60">Total Income</span>
-                  </div>
-                  <span className="text-lg font-bold">
-                    ₹<CountUp end={financialStats.totalIncome} />
-                  </span>
-                </div>
-
-                <div className="flex flex-col justify-center bg-white/10 backdrop-blur-md px-4 py-2.5 rounded-xl border border-white/10 soft-shadow min-w-[120px]">
-                  <div className="flex items-center gap-2 mb-0.5">
-                    <ArrowDownRight className="h-2.5 w-2.5 text-rose-300" />
-                    <span className="text-[9px] font-bold uppercase tracking-widest opacity-60">Total Expenses</span>
-                  </div>
-                  <span className="text-lg font-bold">
-                    ₹<CountUp end={financialStats.totalSpent} />
-                  </span>
-                </div>
+              <div className="flex items-baseline gap-4">
+                <span className="text-5xl sm:text-7xl font-black tracking-tighter">
+                  ₹<CountUp end={financialStats.safetyMargin} />
+                </span>
+                <Badge variant="secondary" className="bg-white/20 text-white border-none text-xs font-bold px-3 py-1">
+                  {financialStats.safetyMargin >= financialStats.targetSafetyMargin ? 'Healthy' : 'Below Target'}
+                </Badge>
               </div>
+              <p className="text-sm opacity-80 font-medium max-w-md">
+                Your remaining liquidity based on your ₹{financialStats.totalBudget.toLocaleString('en-IN')} monthly spending limit.
+              </p>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <EditGoalsDialog triggerClassName="bg-white text-primary border-none hover:bg-white/90 soft-shadow h-9" />
-              <AddTransactionDialog triggerClassName="bg-white text-primary border-none hover:bg-white/90 soft-shadow h-9" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="flex flex-col justify-center bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/10 soft-shadow group hover:bg-white/15 transition-all">
+                <div className="flex items-center gap-2 mb-1">
+                  <div className="p-1.5 bg-accent/20 rounded-lg">
+                    <ArrowUpRight className="h-3 w-3 text-accent" />
+                  </div>
+                  <span className="text-[10px] font-bold uppercase tracking-widest opacity-80">Total Income</span>
+                </div>
+                <span className="text-xl font-bold tabular-nums">
+                  ₹<CountUp end={financialStats.totalIncome} />
+                </span>
+              </div>
+
+              <div className="flex flex-col justify-center bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/10 soft-shadow group hover:bg-white/15 transition-all">
+                <div className="flex items-center gap-2 mb-1">
+                  <div className="p-1.5 bg-rose-400/20 rounded-lg">
+                    <ArrowDownRight className="h-3 w-3 text-rose-300" />
+                  </div>
+                  <span className="text-[10px] font-bold uppercase tracking-widest opacity-80">Total Expenses</span>
+                </div>
+                <span className="text-xl font-bold tabular-nums">
+                  ₹<CountUp end={financialStats.totalSpent} />
+                </span>
+              </div>
+              
+              <div className="lg:col-span-2 flex items-center gap-3">
+                <EditGoalsDialog triggerClassName="flex-1 bg-white text-primary border-none hover:bg-white/90 soft-shadow h-11 font-bold text-xs" />
+                <AddTransactionDialog triggerClassName="flex-1 bg-white text-primary border-none hover:bg-white/90 soft-shadow h-11 font-bold text-xs" />
+              </div>
             </div>
           </div>
         </div>
