@@ -1,11 +1,10 @@
-
 import type {Metadata} from 'next';
 import './globals.css';
 import { FirebaseClientProvider } from '@/firebase';
 import { ThemeProvider } from '@/components/theme-provider';
 
 export const metadata: Metadata = {
-  title: 'BeKanjus - AI Powered Budgeting',
+  title: 'BeKanjoos - AI Powered Budgeting',
   description: 'Automatically categorize transactions and get smart budget recommendations with AI.',
 };
 
@@ -25,7 +24,7 @@ export default function RootLayout({
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
-          enableSystem
+          enableTheme={true}
           disableTransitionOnChange
         >
           <FirebaseClientProvider>

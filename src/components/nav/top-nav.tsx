@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from 'next/link';
@@ -26,7 +25,6 @@ import { useState } from 'react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { signOut } from 'firebase/auth';
 import { useAuth, useUser } from '@/firebase';
-import { LiveClock } from '@/components/nav/live-clock';
 
 const NAV_ITEMS = [
   { label: 'Overview', href: '/dashboard', icon: LayoutDashboard },
@@ -54,7 +52,7 @@ export function TopNav() {
   const displayName = rawName.toLowerCase().split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
 
   return (
-    <div className="sticky top-0 z-50 w-full px-4 pt-4">
+    <div className="w-full px-4 pt-4">
       <header className="container mx-auto h-16 bg-card/70 backdrop-blur-xl border border-border/40 rounded-2xl shadow-xl flex items-center justify-between px-6 transition-all duration-300">
         {/* Left: Logo */}
         <div className="flex items-center gap-8">
@@ -64,7 +62,7 @@ export function TopNav() {
             </div>
             <span className="text-xl font-bold tracking-tight hidden md:inline-block">
               <span className="text-primary">Be</span>
-              <span className="text-accent">Kanjus</span>
+              <span className="text-accent">Kanjoos</span>
             </span>
           </Link>
 
@@ -79,7 +77,7 @@ export function TopNav() {
               <SheetHeader className="text-left mb-8">
                 <SheetTitle className="flex items-center gap-2">
                    <span className="text-primary">Be</span>
-                   <span className="text-accent">Kanjus</span>
+                   <span className="text-accent">Kanjoos</span>
                 </SheetTitle>
               </SheetHeader>
               <nav className="flex flex-col gap-4">
@@ -111,7 +109,7 @@ export function TopNav() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "relative flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-widest rounded-lg transition-all duration-300",
+                  "relative group flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-widest rounded-lg transition-all duration-300",
                   isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
                 )}
               >
@@ -122,8 +120,13 @@ export function TopNav() {
                   <item.icon className="h-3.5 w-3.5" />
                   {item.label}
                 </span>
+                {/* Active Underline */}
                 {isActive && (
-                  <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-primary rounded-full" />
+                  <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-primary rounded-full transition-all duration-300" />
+                )}
+                {/* Hover Underline */}
+                {!isActive && (
+                  <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-primary/40 rounded-full group-hover:w-4 transition-all duration-300" />
                 )}
               </Link>
             );
