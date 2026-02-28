@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from 'next/link';
@@ -146,14 +147,18 @@ export function TopNav() {
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="relative h-10 w-10 rounded-full soft-shadow hover:scale-105 transition-transform p-0 border-none">
+              <Button variant="ghost" className="relative h-10 w-10 rounded-full soft-shadow hover:scale-105 transition-transform p-0 border-none outline-none focus:ring-0">
                 <Avatar className="h-10 w-10 border-2 border-background shadow-sm hover:border-primary/20 transition-colors">
                   <AvatarImage src={`https://picsum.photos/seed/${user?.uid}/100/100`} />
                   <AvatarFallback><User className="h-5 w-5" /></AvatarFallback>
                 </Avatar>
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-48 mt-2 rounded-xl border border-border/50 bg-card shadow-lg p-1 animate-in fade-in zoom-in-95 duration-200" align="end" sideOffset={8}>
+            <DropdownMenuContent 
+              className="w-48 mt-2 rounded-xl border border-border/50 bg-card shadow-lg p-1 animate-in fade-in zoom-in-95 duration-300 ease-out origin-top-right" 
+              align="end" 
+              sideOffset={8}
+            >
               <DropdownMenuItem asChild className="rounded-lg cursor-pointer hover:bg-muted focus:bg-muted transition-colors">
                 <Link href="/profile" className="flex items-center gap-2 w-full px-3 py-2 text-sm font-medium">
                   <User className="h-4 w-4 text-muted-foreground" />

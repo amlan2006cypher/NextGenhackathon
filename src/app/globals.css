@@ -5,7 +5,7 @@
 
 @layer base {
   :root {
-    --background: 211 100% 95%; /* Corresponds to #E6F2FF */
+    --background: 211 100% 95%; /* Hex #E6F2FF */
     --foreground: 222 47% 11%;
     --card: 0 0% 100%;
     --card-foreground: 222 47% 11%;
