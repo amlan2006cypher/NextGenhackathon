@@ -45,21 +45,21 @@ export default function LandingPage() {
 
   if (isUserLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f8f6f2]">
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#f0eee9] p-4 sm:p-6 lg:p-8 font-body">
-      <div className="max-w-5xl w-full bg-white rounded-[20px] overflow-hidden shadow-2xl flex flex-col md:flex-row min-h-[600px] animate-in fade-in zoom-in-95 duration-700">
+    <div className="min-h-screen flex items-center justify-center bg-slate-100 p-4 sm:p-6 lg:p-8 font-body">
+      <div className="max-w-5xl w-full bg-white rounded-[24px] overflow-hidden shadow-2xl flex flex-col md:flex-row min-h-[600px] animate-in fade-in zoom-in-95 duration-700 border border-white/20">
         
         {/* Left Side: Brand Panel */}
-        <div className="w-full md:w-1/2 bg-gradient-to-br from-indigo-700 via-indigo-800 to-purple-900 p-8 lg:p-12 flex flex-col justify-between text-white relative overflow-hidden">
+        <div className="w-full md:w-1/2 bg-gradient-to-br from-blue-600 via-blue-700 to-teal-500 p-8 lg:p-12 flex flex-col justify-between text-white relative overflow-hidden">
           {/* Subtle Glow Effects */}
-          <div className="absolute top-0 left-0 w-64 h-64 bg-white/5 rounded-full -translate-x-1/2 -translate-y-1/2 blur-3xl" />
-          <div className="absolute bottom-0 right-0 w-64 h-64 bg-indigo-500/20 rounded-full translate-x-1/2 translate-y-1/2 blur-3xl" />
+          <div className="absolute top-0 left-0 w-64 h-64 bg-white/10 rounded-full -translate-x-1/2 -translate-y-1/2 blur-3xl" />
+          <div className="absolute bottom-0 right-0 w-64 h-64 bg-teal-300/20 rounded-full translate-x-1/2 translate-y-1/2 blur-3xl" />
           
           <div className="relative z-10 space-y-8">
             <div className="flex items-center gap-2">
@@ -74,7 +74,7 @@ export default function LandingPage() {
                 Build Financial <br />
                 Momentum.
               </h1>
-              <p className="text-lg text-indigo-100/80 font-medium max-w-xs leading-relaxed">
+              <p className="text-lg text-blue-50/80 font-medium max-w-xs leading-relaxed">
                 Smart budgeting. Real insights. Total control.
               </p>
             </div>
@@ -84,7 +84,7 @@ export default function LandingPage() {
              <div className="flex -space-x-3">
                {[CreditCard, Smartphone, TrendingUp].map((Icon, i) => (
                  <div key={i} className="w-12 h-12 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-lg transform hover:-translate-y-1 transition-transform">
-                   <Icon className="h-5 w-5 text-indigo-200" />
+                   <Icon className="h-5 w-5 text-blue-100" />
                  </div>
                ))}
              </div>
@@ -93,7 +93,7 @@ export default function LandingPage() {
         </div>
 
         {/* Right Side: Form Panel */}
-        <div className="w-full md:w-1/2 bg-[#f8f6f2] p-8 lg:p-12 flex flex-col justify-center relative">
+        <div className="w-full md:w-1/2 bg-white p-8 lg:p-12 flex flex-col justify-center relative">
           <div className="max-w-sm mx-auto w-full space-y-8 animate-in slide-in-from-right-4 duration-1000">
             <div className="space-y-2 text-center md:text-left">
               <h2 className="text-3xl font-bold text-slate-900 tracking-tight">
@@ -108,12 +108,12 @@ export default function LandingPage() {
 
             <form onSubmit={handleAuth} className="space-y-5">
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">Email Address</Label>
+                <Label htmlFor="email" className="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1">Email Address</Label>
                 <Input 
                   id="email" 
                   type="email" 
                   placeholder="name@company.com" 
-                  className="bg-white border-slate-200 focus:border-indigo-500 h-12 rounded-xl text-sm transition-all shadow-sm"
+                  className="bg-slate-50 border-slate-200 focus:border-blue-500 h-12 rounded-xl text-sm transition-all shadow-sm"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required 
@@ -121,9 +121,9 @@ export default function LandingPage() {
               </div>
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <Label htmlFor="password" className="text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">Password</Label>
+                  <Label htmlFor="password" className="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1">Password</Label>
                   {authMode === 'login' && (
-                    <button type="button" className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 transition-colors tracking-tight">
+                    <button type="button" className="text-[11px] font-bold text-blue-600 hover:text-blue-800 transition-colors tracking-tight">
                       Forgot password?
                     </button>
                   )}
@@ -132,7 +132,7 @@ export default function LandingPage() {
                   id="password" 
                   type="password" 
                   placeholder="••••••••"
-                  className="bg-white border-slate-200 focus:border-indigo-500 h-12 rounded-xl text-sm transition-all shadow-sm"
+                  className="bg-slate-50 border-slate-200 focus:border-blue-500 h-12 rounded-xl text-sm transition-all shadow-sm"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required 
@@ -140,7 +140,7 @@ export default function LandingPage() {
               </div>
 
               <Button 
-                className="w-full h-12 font-bold text-sm bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-[0_10px_15px_-3px_rgba(79,70,229,0.3)] transition-all group mt-2" 
+                className="w-full h-12 font-bold text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-lg shadow-blue-500/20 transition-all group mt-2" 
                 type="submit" 
                 disabled={isProcessing}
               >
@@ -156,7 +156,7 @@ export default function LandingPage() {
                 </span>
                 <button 
                   onClick={() => setAuthMode(authMode === 'login' ? 'signup' : 'login')}
-                  className="text-sm font-bold text-indigo-600 hover:underline"
+                  className="text-sm font-bold text-blue-600 hover:underline"
                   type="button"
                 >
                   {authMode === 'login' ? 'Create account' : 'Log in'}
@@ -165,16 +165,16 @@ export default function LandingPage() {
 
               <div className="relative">
                 <div className="absolute inset-0 flex items-center">
-                  <span className="w-full border-t border-slate-200" />
+                  <span className="w-full border-t border-slate-100" />
                 </div>
-                <div className="relative flex justify-center text-[10px] uppercase font-bold tracking-[0.2em] text-slate-400">
-                  <span className="bg-[#f8f6f2] px-4">OR</span>
+                <div className="relative flex justify-center text-[10px] uppercase font-bold tracking-[0.2em] text-slate-300">
+                  <span className="bg-white px-4">OR</span>
                 </div>
               </div>
 
               <Button 
                 variant="ghost" 
-                className="w-full h-12 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 font-bold text-xs tracking-tight rounded-xl border border-transparent hover:border-indigo-100 transition-all"
+                className="w-full h-12 text-slate-500 hover:text-blue-600 hover:bg-blue-50 font-bold text-xs tracking-tight rounded-xl border border-transparent hover:border-blue-100 transition-all"
                 onClick={handleAnonymousSignIn}
                 disabled={isProcessing}
                 type="button"
@@ -188,7 +188,7 @@ export default function LandingPage() {
       
       <div className="fixed bottom-6 text-center text-[10px] font-medium tracking-tight text-slate-400 w-full left-0 px-4">
         <div className="flex items-center justify-center gap-2 mb-1">
-          <ShieldCheck className="h-3 w-3 text-indigo-400/60" />
+          <ShieldCheck className="h-3 w-3 text-teal-400/60" />
           <span>Secured by SpendSmart Enterprise Grade Network</span>
         </div>
         <p>&copy; 2024 SpendSmart Terminal. All rights reserved.</p>
