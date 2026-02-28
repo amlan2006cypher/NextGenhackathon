@@ -115,10 +115,10 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-background pb-12">
       <TopNav />
-      <main className="container mx-auto px-4 py-6 sm:py-8 space-y-8 animate-in fade-in duration-700">
+      <main className="container mx-auto px-4 py-6 sm:py-8 space-y-8 animate-in fade-in duration-1000">
         
         {/* Hero Section */}
-        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-6 bg-card p-6 rounded-2xl border shadow-sm">
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-6 bg-card p-6 rounded-2xl border shadow-sm hover:shadow-md transition-all duration-300">
           <div className="flex items-center gap-5">
             <div className="relative shrink-0">
               <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-primary/10 flex items-center justify-center border-2 border-primary/20">
@@ -170,7 +170,7 @@ export default function Dashboard() {
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <Card className="shadow-sm border-none bg-primary text-primary-foreground">
+          <Card className="shadow-sm border-none bg-primary text-primary-foreground hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-2">
                 <p className="text-xs font-bold uppercase tracking-wider opacity-80">Monthly Outflow</p>
@@ -180,7 +180,7 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="shadow-sm border-none bg-card">
+          <Card className="shadow-sm border-none bg-card hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-2">
                 <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Budget Goal</p>
@@ -199,7 +199,7 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="shadow-sm border-none bg-card">
+          <Card className="shadow-sm border-none bg-card hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-2">
                 <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Safety Margin</p>
@@ -224,7 +224,7 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="shadow-sm border-none bg-card">
+          <Card className="shadow-sm border-none bg-card hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-2">
                 <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Earnings Power</p>
@@ -248,7 +248,7 @@ export default function Dashboard() {
           <div className="space-y-8">
             <AIInsights transactions={transactions || []} />
             
-            <Card className="shadow-sm border-none bg-card overflow-hidden">
+            <Card className="shadow-sm border-none bg-card overflow-hidden hover:shadow-md transition-all duration-300">
               <CardHeader className="pb-4 border-b bg-muted/20">
                 <CardTitle className="text-sm font-bold flex items-center gap-2">
                   <Star className="h-4 w-4 text-orange-400 fill-current" />
@@ -277,7 +277,7 @@ export default function Dashboard() {
               </CardContent>
             </Card>
 
-            <Card className="shadow-sm border-none bg-card">
+            <Card className="shadow-sm border-none bg-card hover:shadow-md transition-all duration-300">
               <CardHeader className="pb-4">
                 <CardTitle className="text-lg font-bold tracking-tight">Recent Quests</CardTitle>
               </CardHeader>

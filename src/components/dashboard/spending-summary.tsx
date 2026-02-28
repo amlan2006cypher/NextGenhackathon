@@ -51,7 +51,7 @@ export function SpendingSummary({ transactions }: SpendingSummaryProps) {
   if (!isMounted) return null;
 
   return (
-    <Card className="col-span-1 shadow-sm border-none bg-card">
+    <Card className="col-span-1 shadow-sm border-none bg-card hover:shadow-lg transition-all duration-300">
       <CardHeader>
         <CardTitle className="text-lg font-bold">Category Distribution</CardTitle>
         <CardDescription>Breakdown for {new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</CardDescription>

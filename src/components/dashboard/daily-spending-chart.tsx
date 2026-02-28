@@ -54,7 +54,7 @@ export function DailySpendingChart({ transactions }: DailySpendingChartProps) {
   if (!isMounted) return null;
 
   return (
-    <Card className="shadow-sm border-none bg-card">
+    <Card className="shadow-sm border-none bg-card hover:shadow-lg transition-all duration-300">
       <CardHeader>
         <CardTitle className="text-lg font-bold flex items-center gap-2">
           Daily Spending Velocity

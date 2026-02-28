@@ -50,7 +50,7 @@ export function MonthlyTrendChart({ transactions }: MonthlyTrendChartProps) {
   if (!isMounted) return null;
 
   return (
-    <Card className="shadow-sm border-none bg-card">
+    <Card className="shadow-sm border-none bg-card hover:shadow-lg transition-all duration-300">
       <CardHeader>
         <CardTitle className="text-lg font-bold">Spending Trend</CardTitle>
         <CardDescription>Overall outflow over the last 6 months</CardDescription>

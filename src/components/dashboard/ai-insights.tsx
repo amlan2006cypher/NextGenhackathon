@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useMemo, useRef } from 'react';
@@ -107,7 +106,7 @@ export function AIInsights({ transactions }: AIInsightsProps) {
   }, [currentTx, prevSummary, insights, toast]);
 
   return (
-    <Card className="shadow-sm border-l-4 border-l-primary h-full overflow-hidden transition-all duration-300">
+    <Card className="shadow-sm border-l-4 border-l-primary h-full overflow-hidden hover:shadow-lg transition-all duration-300">
       <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
         <div className="space-y-1 min-w-0 flex-1 mr-2">
           <CardTitle className="text-lg flex items-center gap-2 font-bold tracking-tight truncate">
