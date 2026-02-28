@@ -50,7 +50,9 @@ export function TopNav() {
     }
   };
 
-  const displayName = user?.displayName || user?.email?.split('@')[0] || 'User';
+  const rawName = user?.displayName || user?.email?.split('@')[0] || 'User';
+  // Ensure name is Title Case
+  const displayName = rawName.toLowerCase().split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
 
   return (
     <div className="flex flex-col w-full">
@@ -72,7 +74,10 @@ export function TopNav() {
                     <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
                       <Wallet className="text-primary-foreground h-5 w-5" />
                     </div>
-                    <span className="text-xl font-bold font-headline tracking-tight">BeKanjus</span>
+                    <span className="text-xl font-bold font-headline tracking-tight">
+                      <span className="text-primary">Be</span>
+                      <span className="text-accent">Kanjus</span>
+                    </span>
                   </SheetTitle>
                 </SheetHeader>
                 <nav className="flex flex-col gap-2">
@@ -108,18 +113,23 @@ export function TopNav() {
               </SheetContent>
             </Sheet>
 
-            <Link href="/dashboard" className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+            <Link href="/dashboard" className="flex items-center gap-2 group">
+              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center soft-shadow group-hover:scale-110 transition-transform">
                 <Wallet className="text-primary-foreground h-5 w-5" />
               </div>
-              <span className="text-xl font-bold font-headline tracking-tight hidden sm:inline-block">BeKanjus</span>
+              <span className="text-xl font-bold font-headline tracking-tight hidden sm:inline-block">
+                <span className="text-primary">Be</span>
+                <span className="text-accent">Kanjus</span>
+              </span>
             </Link>
 
-            {/* Personalized Greeting */}
-            <div className="hidden md:flex items-center">
-              <span className="text-sm font-bold text-muted-foreground/80 tracking-tight">
-                Hi, <span className="text-foreground">{displayName}</span> 👋
-              </span>
+            {/* Personalized Greeting - Decorative & Title Case */}
+            <div className="hidden md:flex items-center gap-3">
+              <div className="flex items-center gap-2 px-3 py-1.5 bg-primary/5 rounded-full border border-primary/10 soft-shadow animate-in slide-in-from-left-4 duration-500">
+                <span className="text-[11px] font-medium text-muted-foreground">Hi,</span>
+                <span className="text-sm font-bold text-primary tracking-tight">{displayName}</span>
+                <span className="text-sm">👋</span>
+              </div>
             </div>
           </div>
 

@@ -67,7 +67,10 @@ export default function LandingPage() {
               <div className="w-10 h-10 bg-white/20 backdrop-blur-md rounded-xl flex items-center justify-center border border-white/20">
                 <Wallet className="h-5 w-5" />
               </div>
-              <span className="text-xl font-bold tracking-tight">BeKanjus</span>
+              <span className="text-xl font-bold tracking-tight">
+                <span className="text-white">Be</span>
+                <span className="text-teal-200">Kanjus</span>
+              </span>
             </div>
             
             <div className="space-y-4 pt-12">
