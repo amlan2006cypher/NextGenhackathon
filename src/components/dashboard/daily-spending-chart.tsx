@@ -23,6 +23,18 @@ interface DailySpendingChartProps {
   transactions: any[];
 }
 
+const COLORS = [
+  'hsl(var(--primary))',
+  'hsl(var(--accent))',
+  '#4ade80',
+  '#f87171',
+  '#fbbf24',
+  '#818cf8',
+  '#c084fc',
+  '#2dd4bf',
+  '#f472b6',
+];
+
 export function DailySpendingChart({ transactions }: DailySpendingChartProps) {
   const [isMounted, setIsMounted] = useState(false);
   const [selectedMonthDate, setSelectedMonthDate] = useState<string>(format(new Date(), 'yyyy-MM'));
@@ -177,7 +189,7 @@ export function DailySpendingChart({ transactions }: DailySpendingChartProps) {
                   strokeWidth={3}
                   dot={{ r: 0 }}
                   activeDot={{ r: 6, strokeWidth: 0, fill: 'hsl(var(--primary))' }}
-                  animationDuration={1000}
+                  animationDuration={600}
                 />
               </LineChart>
             ) : (
@@ -214,12 +226,12 @@ export function DailySpendingChart({ transactions }: DailySpendingChartProps) {
                 <Bar 
                   dataKey="amount" 
                   radius={[4, 4, 0, 0]}
-                  animationDuration={1000}
+                  animationDuration={600}
                 >
                   {barData.map((entry, index) => (
                     <Cell 
                       key={`cell-${index}`} 
-                      fill={index === 0 ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.6)'} 
+                      fill={COLORS[index % COLORS.length]} 
                     />
                   ))}
                 </Bar>
