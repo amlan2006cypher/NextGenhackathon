@@ -112,62 +112,62 @@ export default function Dashboard() {
         
         {/* Personalized Greeting Section */}
         <div className="space-y-1">
-          <h1 className="text-4xl font-black tracking-tight text-foreground">
+          <h1 className="text-3xl font-black tracking-tight text-foreground">
             Hello, {displayName}
           </h1>
-          <p className="text-muted-foreground text-sm font-medium">
+          <p className="text-muted-foreground text-[13px] font-medium">
             Here&apos;s your financial overview today.
           </p>
         </div>
 
-        {/* Hero Savings Panel - Resized to Medium */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-primary via-indigo-600 to-accent text-primary-foreground rounded-[1.5rem] shadow-xl transition-all duration-500 p-6 sm:p-8">
-          <div className="absolute top-0 right-0 w-48 h-48 bg-white/10 rounded-full -mr-12 -mt-12 blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-32 h-32 bg-teal-400/10 rounded-full -ml-4 -mb-4 blur-2xl pointer-events-none" />
+        {/* Hero Savings Panel - Compact Size */}
+        <div className="relative overflow-hidden bg-gradient-to-br from-primary via-indigo-600 to-accent text-primary-foreground rounded-[1.25rem] shadow-xl transition-all duration-500 p-4 sm:p-6">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-8 -mt-8 blur-3xl pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-24 h-24 bg-teal-400/10 rounded-full -ml-4 -mb-4 blur-2xl pointer-events-none" />
           
-          <div className="relative flex flex-col gap-6">
-            <div className="space-y-1">
+          <div className="relative flex flex-col gap-4">
+            <div className="space-y-0.5">
               <div className="flex items-center gap-2 opacity-90">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                <span className="text-[10px] font-bold uppercase tracking-[0.2em]">Monthly Safety Margin</span>
+                <ShieldCheck className="h-3 w-3" />
+                <span className="text-[9px] font-bold uppercase tracking-[0.2em]">Monthly Safety Margin</span>
               </div>
-              <div className="flex items-baseline gap-3">
-                <span className="text-4xl sm:text-6xl font-black tracking-tighter">
+              <div className="flex items-baseline gap-2">
+                <span className="text-3xl sm:text-4xl font-black tracking-tighter">
                   ₹<CountUp end={financialStats.safetyMargin} duration={500} />
                 </span>
-                <Badge variant="secondary" className="bg-white/20 text-white border-none text-[10px] font-bold px-2 py-0.5">
+                <Badge variant="secondary" className="bg-white/20 text-white border-none text-[9px] font-bold px-1.5 py-0">
                   {financialStats.safetyMargin >= financialStats.targetSafetyMargin ? 'Optimal' : 'Low Buffer'}
                 </Badge>
               </div>
-              <p className="text-xs opacity-80 font-medium max-w-md">
+              <p className="text-[10px] opacity-80 font-medium max-w-xs">
                 You have ₹{financialStats.safetyMargin.toLocaleString('en-IN')} remaining of your ₹{financialStats.totalBudget.toLocaleString('en-IN')} ceiling.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="flex flex-col justify-center bg-white/10 backdrop-blur-xl p-4 rounded-xl border border-white/10 soft-shadow group hover:bg-white/15 transition-all">
-                <div className="flex items-center gap-2 mb-1">
-                  <ArrowUpRight className="h-3 w-3 text-accent" />
-                  <span className="text-[9px] font-bold uppercase tracking-widest opacity-80">Total Inflow</span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="flex flex-col justify-center bg-white/10 backdrop-blur-xl p-3 rounded-xl border border-white/10 soft-shadow group hover:bg-white/15 transition-all">
+                <div className="flex items-center gap-1.5 mb-0.5">
+                  <ArrowUpRight className="h-2.5 w-2.5 text-accent" />
+                  <span className="text-[8px] font-bold uppercase tracking-widest opacity-80">Total Inflow</span>
                 </div>
-                <span className="text-xl font-black tabular-nums">
+                <span className="text-lg font-black tabular-nums">
                   ₹<CountUp end={financialStats.totalIncome} duration={500} />
                 </span>
               </div>
 
-              <div className="flex flex-col justify-center bg-white/10 backdrop-blur-xl p-4 rounded-xl border border-white/10 soft-shadow group hover:bg-white/15 transition-all">
-                <div className="flex items-center gap-2 mb-1">
-                  <ArrowDownRight className="h-3 w-3 text-rose-300" />
-                  <span className="text-[9px] font-bold uppercase tracking-widest opacity-80">Total Outflow</span>
+              <div className="flex flex-col justify-center bg-white/10 backdrop-blur-xl p-3 rounded-xl border border-white/10 soft-shadow group hover:bg-white/15 transition-all">
+                <div className="flex items-center gap-1.5 mb-0.5">
+                  <ArrowDownRight className="h-2.5 w-2.5 text-rose-300" />
+                  <span className="text-[8px] font-bold uppercase tracking-widest opacity-80">Total Outflow</span>
                 </div>
-                <span className="text-xl font-black tabular-nums">
+                <span className="text-lg font-black tabular-nums">
                   ₹<CountUp end={financialStats.totalSpent} duration={500} />
                 </span>
               </div>
               
-              <div className="lg:col-span-2 flex items-center gap-3">
-                <EditGoalsDialog triggerClassName="flex-1 bg-white text-primary border-none hover:bg-white/90 soft-shadow h-10 font-bold text-[10px] rounded-xl" />
-                <AddTransactionDialog triggerClassName="flex-1 bg-white text-primary border-none hover:bg-white/90 soft-shadow h-10 font-bold text-[10px] rounded-xl" />
+              <div className="lg:col-span-2 flex items-center gap-2">
+                <EditGoalsDialog triggerClassName="flex-1 bg-white text-primary border-none hover:bg-white/90 soft-shadow h-9 font-bold text-[10px] rounded-xl" />
+                <AddTransactionDialog triggerClassName="flex-1 bg-white text-primary border-none hover:bg-white/90 soft-shadow h-9 font-bold text-[10px] rounded-xl" />
               </div>
             </div>
           </div>
@@ -185,12 +185,12 @@ export default function Dashboard() {
         {/* Stats Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <Card className="soft-shadow border-none bg-card hover:translate-y-[-2px] transition-all duration-500 rounded-[1.5rem]">
-            <CardContent className="p-8">
+            <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Budget Velocity</p>
                 <Target className="h-4 w-4 text-primary" />
               </div>
-              <div className="text-3xl font-black">
+              <div className="text-2xl font-black">
                 ₹<CountUp end={financialStats.totalBudget} duration={500} />
               </div>
               <div className="mt-6 space-y-2">
@@ -208,12 +208,12 @@ export default function Dashboard() {
           <SavingsGauge current={financialStats.safetyMargin} goal={financialStats.targetSafetyMargin} />
 
           <Card className="soft-shadow border-none bg-card hover:translate-y-[-2px] transition-all duration-500 rounded-[1.5rem]">
-            <CardContent className="p-8">
+            <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Liquid Target</p>
                 <ShieldCheck className="h-4 w-4 text-green-500" />
               </div>
-              <div className="text-3xl font-black">
+              <div className="text-2xl font-black">
                 ₹<CountUp end={financialStats.targetSafetyMargin} duration={500} />
               </div>
               <p className="text-[10px] text-muted-foreground mt-4 uppercase font-bold tracking-tighter">
@@ -223,12 +223,12 @@ export default function Dashboard() {
           </Card>
 
           <Card className="soft-shadow border-none bg-primary text-primary-foreground hover:translate-y-[-2px] transition-all duration-500 rounded-[1.5rem]">
-            <CardContent className="p-8">
+            <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <p className="text-[10px] font-bold uppercase tracking-widest opacity-80">Health Index</p>
                 <Activity className="h-4 w-4 opacity-70" />
               </div>
-              <div className="text-5xl font-black">
+              <div className="text-4xl font-black">
                 <CountUp end={Math.round(financialStats.healthScore)} duration={500} />
               </div>
               <p className="text-[10px] opacity-70 mt-4 uppercase font-bold tracking-[0.2em]">
