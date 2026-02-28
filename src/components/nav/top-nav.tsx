@@ -51,157 +51,128 @@ export function TopNav() {
   };
 
   const rawName = user?.displayName || user?.email?.split('@')[0] || 'User';
-  // Ensure name is Title Case
   const displayName = rawName.toLowerCase().split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
 
   return (
-    <div className="flex flex-col w-full">
-      {/* Main Header */}
-      <header className="w-full border-b bg-card/80 backdrop-blur-md">
-        <div className="container mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-4 md:gap-12">
-            {/* Mobile Menu Trigger */}
-            <Sheet open={isOpen} onOpenChange={setIsOpen}>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="md:hidden">
-                  <Menu className="h-5 w-5" />
-                  <span className="sr-only">Toggle menu</span>
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="left" className="w-[280px] sm:w-[350px]">
-                <SheetHeader className="text-left mb-6">
-                  <SheetTitle className="flex items-center gap-2">
-                    <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-                      <Wallet className="text-primary-foreground h-5 w-5" />
-                    </div>
-                    <span className="text-xl font-bold font-headline tracking-tight">
-                      <span className="text-primary">Be</span>
-                      <span className="text-accent">Kanjus</span>
-                    </span>
-                  </SheetTitle>
-                </SheetHeader>
-                <nav className="flex flex-col gap-2">
-                  {NAV_ITEMS.map((item) => {
-                    const Icon = item.icon;
-                    const isActive = pathname === item.href;
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        onClick={() => setIsOpen(false)}
-                        className={cn(
-                          "group relative flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors",
-                          isActive ? "text-primary bg-primary/5" : "text-muted-foreground hover:text-primary"
-                        )}
-                      >
-                        <Icon className="h-5 w-5" />
-                        {item.label}
-                      </Link>
-                    );
-                  })}
-                </nav>
-                <div className="absolute bottom-8 left-4 right-4 flex flex-col gap-4">
-                  <div className="flex items-center justify-between px-4 py-2 border rounded-lg">
-                    <span className="text-sm font-medium">Appearance</span>
-                    <ThemeToggle />
-                  </div>
-                  <Button variant="outline" className="w-full justify-start gap-3 text-destructive" onClick={handleLogout}>
-                    <LogOut className="h-5 w-5" />
-                    Log Out
-                  </Button>
-                </div>
-              </SheetContent>
-            </Sheet>
-
-            <Link href="/dashboard" className="flex items-center gap-2 group">
-              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center soft-shadow group-hover:scale-110 transition-transform">
-                <Wallet className="text-primary-foreground h-5 w-5" />
-              </div>
-              <span className="text-xl font-bold font-headline tracking-tight hidden sm:inline-block">
-                <span className="text-primary">Be</span>
-                <span className="text-accent">Kanjus</span>
-              </span>
-            </Link>
-
-            {/* Personalized Greeting - Decorative & Title Case */}
-            <div className="hidden md:flex items-center gap-3">
-              <div className="flex items-center gap-2 px-3 py-1.5 bg-primary/5 rounded-full border border-primary/10 soft-shadow animate-in slide-in-from-left-4 duration-300">
-                <span className="text-[11px] font-medium text-muted-foreground">Hi,</span>
-                <span className="text-sm font-bold text-primary tracking-tight">{displayName}</span>
-                <span className="text-sm">👋</span>
-              </div>
+    <div className="sticky top-0 z-50 w-full px-4 pt-4">
+      <header className="container mx-auto h-16 bg-card/70 backdrop-blur-xl border border-border/40 rounded-2xl shadow-xl flex items-center justify-between px-6 transition-all duration-300">
+        {/* Left: Logo */}
+        <div className="flex items-center gap-8">
+          <Link href="/dashboard" className="flex items-center gap-2 group">
+            <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center soft-shadow group-hover:scale-110 transition-transform duration-300">
+              <Wallet className="text-primary-foreground h-5 w-5" />
             </div>
-          </div>
+            <span className="text-xl font-bold tracking-tight hidden md:inline-block">
+              <span className="text-primary">Be</span>
+              <span className="text-accent">Kanjus</span>
+            </span>
+          </Link>
 
-          <div className="flex items-center gap-2 sm:gap-4">
-            <div className="hidden lg:block mr-2">
-              <LiveClock />
-            </div>
-            <div className="hidden sm:block">
-              <ThemeToggle />
-            </div>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="relative h-10 w-10 rounded-full">
-                  <Avatar className="h-10 w-10 border">
-                    <AvatarImage src={`https://picsum.photos/seed/${user?.uid}/100/100`} alt="User" />
-                    <AvatarFallback><User className="h-5 w-5" /></AvatarFallback>
-                  </Avatar>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-56" align="end" forceMount>
-                <DropdownMenuLabel className="font-normal">
-                  <div className="flex flex-col space-y-1">
-                    <p className="text-sm font-medium leading-none">{displayName}</p>
-                    <p className="text-xs leading-none text-muted-foreground">{user?.email}</p>
-                  </div>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/dashboard">Dashboard</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/transactions">My Transactions</Link>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem className="text-destructive" onClick={handleLogout}>
-                  <LogOut className="mr-2 h-4 w-4" />
-                  <span>Log out</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
+          {/* Mobile Menu */}
+          <Sheet open={isOpen} onOpenChange={setIsOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="md:hidden">
+                <Menu className="h-5 w-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="bg-card/95 backdrop-blur-lg">
+              <SheetHeader className="text-left mb-8">
+                <SheetTitle className="flex items-center gap-2">
+                   <span className="text-primary">Be</span>
+                   <span className="text-accent">Kanjus</span>
+                </SheetTitle>
+              </SheetHeader>
+              <nav className="flex flex-col gap-4">
+                {NAV_ITEMS.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setIsOpen(false)}
+                    className={cn(
+                      "flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold uppercase tracking-widest transition-all",
+                      pathname === item.href ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted"
+                    )}
+                  >
+                    <item.icon className="h-4 w-4" />
+                    {item.label}
+                  </Link>
+                ))}
+              </nav>
+            </SheetContent>
+          </Sheet>
         </div>
-      </header>
 
-      {/* Secondary Navigation Bar (Left Aligned with Underline) */}
-      <nav className="w-full bg-background border-b py-0">
-        <div className="container mx-auto px-4 sm:px-6 flex items-center justify-start gap-8 h-12">
+        {/* Center: Navigation Tabs */}
+        <nav className="hidden md:flex items-center bg-muted/40 p-1 rounded-xl border border-border/20">
           {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
             const isActive = pathname === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "group relative flex items-center gap-2 h-full text-xs font-bold uppercase tracking-widest transition-all duration-300",
-                  isActive ? "text-primary" : "text-muted-foreground hover:text-primary"
+                  "relative flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-widest rounded-lg transition-all duration-300",
+                  isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                <Icon className="h-3.5 w-3.5" />
-                {item.label}
-                {/* Underline Indicator */}
-                <div className={cn(
-                  "absolute bottom-0 left-0 w-full h-[2px] bg-primary transition-transform duration-300 origin-left scale-x-0",
-                  isActive && "scale-x-100",
-                  "group-hover:scale-x-100"
-                )} />
+                {isActive && (
+                  <div className="absolute inset-0 bg-background rounded-lg shadow-sm animate-in fade-in zoom-in-95 duration-300" />
+                )}
+                <span className="relative z-10 flex items-center gap-2">
+                  <item.icon className="h-3.5 w-3.5" />
+                  {item.label}
+                </span>
+                {isActive && (
+                  <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-primary rounded-full" />
+                )}
               </Link>
             );
           })}
+        </nav>
+
+        {/* Right: Personalization & Profile */}
+        <div className="flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-3 px-3 py-1.5 bg-primary/5 rounded-full border border-primary/10 transition-all hover:bg-primary/10">
+            <span className="text-[11px] font-medium text-muted-foreground">Hi,</span>
+            <span className="text-sm font-bold text-primary tracking-tight">{displayName} 👋</span>
+          </div>
+          
+          <div className="hidden sm:block">
+            <ThemeToggle />
+          </div>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="relative h-10 w-10 rounded-full soft-shadow hover:scale-105 transition-transform">
+                <Avatar className="h-10 w-10 border-2 border-background">
+                  <AvatarImage src={`https://picsum.photos/seed/${user?.uid}/100/100`} />
+                  <AvatarFallback><User className="h-5 w-5" /></AvatarFallback>
+                </Avatar>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-56 mt-2 rounded-2xl border-border/40 bg-card/90 backdrop-blur-xl" align="end">
+              <DropdownMenuLabel className="font-normal p-4">
+                <div className="flex flex-col space-y-1">
+                  <p className="text-sm font-bold leading-none">{displayName}</p>
+                  <p className="text-[10px] leading-none text-muted-foreground mt-1 uppercase tracking-widest">{user?.email}</p>
+                </div>
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild className="rounded-lg m-1 cursor-pointer">
+                <Link href="/dashboard" className="w-full">Dashboard</Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild className="rounded-lg m-1 cursor-pointer">
+                <Link href="/transactions" className="w-full">Transactions</Link>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem className="text-destructive rounded-lg m-1 cursor-pointer" onClick={handleLogout}>
+                <LogOut className="mr-2 h-4 w-4" />
+                <span>Log out</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
-      </nav>
+      </header>
     </div>
   );
 }

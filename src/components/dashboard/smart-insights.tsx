@@ -88,31 +88,31 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full">
       {/* Highest Spending Category */}
-      <Card className="animate-in fade-in slide-in-from-bottom-2 duration-300 delay-75 shadow-sm border-none bg-primary/5 hover:bg-primary/10 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+      <Card className="animate-in fade-in slide-in-from-bottom-2 duration-300 delay-75 shadow-sm border-none bg-primary/5 hover:bg-primary/10 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 rounded-2xl">
         <CardHeader className="pb-2">
-          <CardTitle className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-            <Tag className="h-3 w-3 text-primary" /> Top Outflow
+          <CardTitle className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2">
+            <Tag className="h-3 w-3 text-primary" /> Core Category
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-lg font-bold truncate tracking-tight">{insights.highestCategory.name}</div>
+          <div className="text-lg font-black truncate tracking-tight">{insights.highestCategory.name}</div>
           <p className="text-[10px] text-muted-foreground mt-1 uppercase font-bold tracking-tighter">
-            ₹{insights.highestCategory.amount.toLocaleString('en-IN')} total impact
+            ₹{insights.highestCategory.amount.toLocaleString('en-IN')} impact
           </p>
         </CardContent>
       </Card>
 
       {/* Month-over-month Increase */}
-      <Card className="animate-in fade-in slide-in-from-bottom-2 duration-300 delay-100 shadow-sm border-none bg-primary/5 hover:bg-primary/10 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+      <Card className="animate-in fade-in slide-in-from-bottom-2 duration-300 delay-100 shadow-sm border-none bg-primary/5 hover:bg-primary/10 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 rounded-2xl">
         <CardHeader className="pb-2">
-          <CardTitle className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-            <TrendingUp className="h-3 w-3 text-primary" /> Monthly Trend
+          <CardTitle className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2">
+            <TrendingUp className="h-3 w-3 text-primary" /> Velocity
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex items-center gap-2">
             <div className={cn(
-              "text-lg font-bold tracking-tight",
+              "text-lg font-black tracking-tight",
               insights.mom.percent > 0 ? "text-destructive" : insights.mom.percent < 0 ? "text-green-600" : "text-foreground"
             )}>
               {insights.mom.percent > 0 ? '+' : ''}{insights.mom.percent.toFixed(1)}%
@@ -126,22 +126,22 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
             )}
           </div>
           <p className="text-[10px] text-muted-foreground mt-1 uppercase font-bold tracking-tighter">
-            vs last month flow
+            vs last period
           </p>
         </CardContent>
       </Card>
 
       {/* Most Frequent Spending Day */}
-      <Card className="animate-in fade-in slide-in-from-bottom-2 duration-300 delay-150 shadow-sm border-none bg-primary/5 hover:bg-primary/10 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+      <Card className="animate-in fade-in slide-in-from-bottom-2 duration-300 delay-150 shadow-sm border-none bg-primary/5 hover:bg-primary/10 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 rounded-2xl">
         <CardHeader className="pb-2">
-          <CardTitle className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-            <Calendar className="h-3 w-3 text-primary" /> Peak Activity
+          <CardTitle className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2">
+            <Calendar className="h-3 w-3 text-primary" /> Peak Window
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-lg font-bold tracking-tight">{insights.frequentDay.day}</div>
+          <div className="text-lg font-black tracking-tight">{insights.frequentDay.day}</div>
           <p className="text-[10px] text-muted-foreground mt-1 uppercase font-bold tracking-tighter">
-            {insights.frequentDay.count} transactions recorded
+            {insights.frequentDay.count} events recorded
           </p>
         </CardContent>
       </Card>
