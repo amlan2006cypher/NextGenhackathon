@@ -105,7 +105,7 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
       <Card className="animate-in fade-in slide-in-from-bottom-2 duration-500 delay-200 shadow-sm border-none bg-primary/5 hover:bg-primary/10 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
         <CardHeader className="pb-2">
           <CardTitle className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-            <TrendingUp className="h-3 w-3 text-primary" /> MoM Velocity
+            <TrendingUp className="h-3 w-3 text-primary" /> Monthly Trend
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -121,7 +121,7 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
             ) : insights.mom.percent < 0 ? (
               <ArrowDownRight className="h-4 w-4 text-green-600" />
             ) : (
-              <Minus className="h-4 w-4 text-muted-foreground" />
+              <偏离 className="h-4 w-4 text-muted-foreground" />
             )}
           </div>
           <p className="text-[10px] text-muted-foreground mt-1 uppercase font-bold tracking-tighter">
