@@ -74,7 +74,7 @@ export function MonthlyTrendChart({ transactions }: MonthlyTrendChartProps) {
 
   return (
     <Card className="shadow-sm border-none bg-card hover:shadow-lg transition-all duration-300">
-      <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-4 sm:space-y-0 pb-2">
+      <CardHeader className="flex flex-col items-start space-y-4 pb-2">
         <div>
           <CardTitle className="text-lg font-bold flex items-center gap-2">
             <TrendingUp className="h-5 w-5 text-primary" />
@@ -82,10 +82,10 @@ export function MonthlyTrendChart({ transactions }: MonthlyTrendChartProps) {
           </CardTitle>
           <CardDescription>Rolling 6-month history ending {currentMonthLabel}</CardDescription>
         </div>
-        <div className="flex items-center gap-2 w-full sm:w-auto">
+        <div className="flex items-center gap-2 w-full sm:max-w-[200px]">
           <CalendarDays className="h-4 w-4 text-muted-foreground" />
           <Select value={selectedMonthDate} onValueChange={setSelectedMonthDate}>
-            <SelectTrigger className="w-full sm:w-[180px] h-9 text-xs font-semibold bg-muted/30 border-none">
+            <SelectTrigger className="w-full h-9 text-xs font-semibold bg-muted/30 border-none">
               <SelectValue placeholder="Select Month" />
             </SelectTrigger>
             <SelectContent>
