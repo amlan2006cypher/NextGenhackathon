@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from 'next/link';
@@ -52,7 +53,7 @@ export function TopNav() {
   const displayName = user?.displayName || user?.email?.split('@')[0] || 'User';
 
   return (
-    <div className="sticky top-0 z-40 flex flex-col w-full">
+    <div className="flex flex-col w-full">
       {/* Main Header */}
       <header className="w-full border-b bg-card/80 backdrop-blur-md">
         <div className="container mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
@@ -114,7 +115,7 @@ export function TopNav() {
               <span className="text-xl font-bold font-headline tracking-tight hidden sm:inline-block">SpendSmart</span>
             </Link>
 
-            {/* Personalized Greeting in original Nav place */}
+            {/* Personalized Greeting */}
             <div className="hidden md:flex items-center">
               <span className="text-sm font-bold text-muted-foreground/80 tracking-tight">
                 Hi, <span className="text-foreground">{displayName}</span> 👋
@@ -163,9 +164,9 @@ export function TopNav() {
         </div>
       </header>
 
-      {/* Secondary Navigation Bar (Liquid Glass Effect) */}
-      <nav className="w-full bg-background/50 backdrop-blur-sm py-2 px-4 flex justify-center border-b">
-        <div className="flex items-center gap-1 bg-white/5 dark:bg-white/10 p-1 rounded-full border border-white/20 shadow-sm">
+      {/* Secondary Navigation Bar (Left Aligned with Underline) */}
+      <nav className="w-full bg-background border-b py-0">
+        <div className="container mx-auto px-4 sm:px-6 flex items-center justify-start gap-8 h-12">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.href;
@@ -174,14 +175,18 @@ export function TopNav() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex items-center gap-2 px-6 py-2 rounded-full text-xs font-bold uppercase tracking-widest transition-all duration-300",
-                  isActive 
-                    ? "bg-primary text-primary-foreground shadow-lg" 
-                    : "text-muted-foreground hover:text-primary hover:bg-primary/5"
+                  "relative flex items-center gap-2 h-full text-xs font-bold uppercase tracking-widest transition-all duration-300",
+                  isActive ? "text-primary" : "text-muted-foreground hover:text-primary"
                 )}
               >
                 <Icon className="h-3.5 w-3.5" />
                 {item.label}
+                {/* Underline Indicator */}
+                <div className={cn(
+                  "absolute bottom-0 left-0 w-full h-[2px] bg-primary transition-transform duration-300 origin-left scale-x-0",
+                  isActive && "scale-x-100",
+                  "group-hover:scale-x-100" // Note: Link needs 'group' class for this to trigger on hover
+                )} />
               </Link>
             );
           })}
