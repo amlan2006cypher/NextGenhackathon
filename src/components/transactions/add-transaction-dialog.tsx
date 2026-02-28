@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -10,8 +11,13 @@ import { aiCategorizeTransaction } from '@/ai/flows/ai-categorize-transaction-fl
 import { useUser, useFirestore, setDocumentNonBlocking } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
-export function AddTransactionDialog() {
+interface AddTransactionDialogProps {
+  triggerClassName?: string;
+}
+
+export function AddTransactionDialog({ triggerClassName }: AddTransactionDialogProps) {
   const { user } = useUser();
   const db = useFirestore();
   const { toast } = useToast();
@@ -155,7 +161,7 @@ export function AddTransactionDialog() {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button className="w-full sm:w-auto gap-2 shadow-sm font-semibold">
+        <Button className={cn("w-full sm:w-auto gap-2 shadow-sm font-semibold", triggerClassName)}>
           <Plus className="h-4 w-4" /> Add Transaction
         </Button>
       </DialogTrigger>

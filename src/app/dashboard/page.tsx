@@ -104,9 +104,8 @@ export default function Dashboard() {
       <TopNav />
       <main className="container mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8 animate-in fade-in duration-1000">
         
-        {/* Hero Savings Panel - Shrinked Padding and Rounded Corners */}
+        {/* Hero Savings Panel */}
         <div className="relative overflow-hidden bg-gradient-to-br from-blue-700 via-blue-600 to-teal-500 rounded-2xl sm:rounded-[2rem] text-white shadow-2xl transition-all duration-500 hover:shadow-blue-500/20">
-          {/* Decorative Background Elements */}
           <div className="absolute top-0 right-0 w-48 h-48 bg-white/5 rounded-full -mr-16 -mt-16 blur-3xl pointer-events-none" />
           <div className="absolute bottom-0 left-0 w-32 h-32 bg-teal-300/10 rounded-full -ml-8 -mb-8 blur-2xl pointer-events-none" />
           
@@ -154,8 +153,8 @@ export default function Dashboard() {
             </div>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <EditGoalsDialog />
-              <AddTransactionDialog />
+              <EditGoalsDialog triggerClassName="bg-white text-blue-700 border-none hover:bg-white/90 hover:text-blue-800" />
+              <AddTransactionDialog triggerClassName="bg-white text-blue-700 border-none hover:bg-white/90 hover:text-blue-800" />
             </div>
           </div>
         </div>
@@ -169,7 +168,7 @@ export default function Dashboard() {
           <SmartInsights transactions={transactions || []} />
         </section>
 
-        {/* Stats Grid - Secondary Cards */}
+        {/* Stats Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           <Card className="soft-shadow border-none bg-card hover:shadow-2xl hover:-translate-y-1 transition-all duration-300">
             <CardContent className="p-6">

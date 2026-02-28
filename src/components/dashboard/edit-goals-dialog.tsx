@@ -10,8 +10,13 @@ import { Target, ShieldCheck, Loader2, Edit2 } from 'lucide-react';
 import { useUser, useFirestore, useDoc, useMemoFirebase, setDocumentNonBlocking } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
-export function EditGoalsDialog() {
+interface EditGoalsDialogProps {
+  triggerClassName?: string;
+}
+
+export function EditGoalsDialog({ triggerClassName }: EditGoalsDialogProps) {
   const { user } = useUser();
   const db = useFirestore();
   const { toast } = useToast();
@@ -77,7 +82,11 @@ export function EditGoalsDialog() {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="gap-2 font-bold h-9">
+        <Button 
+          variant="outline" 
+          size="sm" 
+          className={cn("gap-2 font-bold h-9", triggerClassName)}
+        >
           <Edit2 className="h-3.5 w-3.5" /> Edit Goals
         </Button>
       </DialogTrigger>
