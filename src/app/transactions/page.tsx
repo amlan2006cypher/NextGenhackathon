@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
@@ -13,6 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { useUser, useFirestore, useCollection, useMemoFirebase, deleteDocumentNonBlocking } from '@/firebase';
 import { collection, query, orderBy, doc } from 'firebase/firestore';
 import { cn } from '@/lib/utils';
+import { CountUp } from '@/components/ui/count-up';
 
 export default function TransactionsPage() {
   const { user } = useUser();
@@ -57,7 +57,6 @@ export default function TransactionsPage() {
       .filter(tx => tx.amount < 0)
       .reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
 
-    // Dynamic budget calculation from Firestore
     const totalBudget = budgets?.reduce((sum, b) => sum + (b.budgetedAmount || 0), 0) || 0;
     const remainingBalance = totalBudget - monthlySpent;
 
@@ -76,39 +75,41 @@ export default function TransactionsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-12">
+    <div className="min-h-screen bg-background pb-12 subtle-gradient">
       <TopNav />
-      <main className="container mx-auto px-4 py-8 space-y-6">
+      <main className="container mx-auto px-4 py-8 space-y-6 animate-in fade-in duration-700">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-primary/10 rounded-lg text-primary">
               <ReceiptText className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold font-headline tracking-tight text-foreground">Transactions</h1>
-              <p className="text-sm text-muted-foreground">Manage your spending history and safety margin.</p>
+              <h1 className="text-2xl sm:text-3xl font-bold font-headline tracking-tight text-foreground">The Receipts</h1>
+              <p className="text-sm text-muted-foreground">Log your outflows and track your cash vibe.</p>
             </div>
           </div>
-          <AddTransactionDialog />
+          <AddTransactionDialog triggerClassName="soft-shadow" />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Card className="border-none shadow-sm bg-primary text-primary-foreground overflow-hidden">
+          <Card className="border-none soft-shadow bg-primary text-primary-foreground overflow-hidden">
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-[10px] font-bold uppercase tracking-widest opacity-80">Monthly Spent</CardTitle>
+                <CardTitle className="text-[10px] font-bold uppercase tracking-widest opacity-80">The Monthly Dip</CardTitle>
                 <ArrowDownRight className="h-4 w-4 opacity-70" />
               </div>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl sm:text-3xl font-black">₹{stats.monthlySpent.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>
+              <div className="text-2xl sm:text-3xl font-black">
+                ₹<CountUp end={stats.monthlySpent} decimals={2} />
+              </div>
             </CardContent>
           </Card>
 
-          <Card className="border-none shadow-sm bg-card overflow-hidden">
+          <Card className="border-none soft-shadow bg-card overflow-hidden">
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Remaining Balance</CardTitle>
+                <CardTitle className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Remaining Aura</CardTitle>
                 <Target className="h-4 w-4 text-primary" />
               </div>
             </CardHeader>
@@ -117,26 +118,26 @@ export default function TransactionsPage() {
                 "text-2xl sm:text-3xl font-black",
                 stats.remainingBalance < 0 ? "text-destructive" : "text-green-600"
               )}>
-                ₹{stats.remainingBalance.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                ₹<CountUp end={stats.remainingBalance} decimals={2} />
               </div>
             </CardContent>
           </Card>
         </div>
 
-        <Card className="shadow-sm overflow-hidden border-none bg-card">
+        <Card className="soft-shadow overflow-hidden border-none bg-card">
           <CardHeader className="border-b py-4">
             <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
-              <div className="relative w-full sm:max-w-xs">
+              <div className="relative w-full sm:max-w-[300px]">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input 
-                  placeholder="Search logs..." 
+                  placeholder="Search your history..." 
                   className="pl-9 bg-muted/30 border-none h-10 text-sm"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
               <Button variant="outline" size="sm" className="w-full sm:w-auto gap-2 h-10 border-muted">
-                <Filter className="h-4 w-4" /> Filter
+                <Filter className="h-4 w-4" /> Filter Logs
               </Button>
             </div>
           </CardHeader>
@@ -193,7 +194,7 @@ export default function TransactionsPage() {
                       <TableCell colSpan={5} className="h-64 text-center">
                         <div className="flex flex-col items-center justify-center gap-4 text-muted-foreground">
                           <Wallet className="h-10 w-10 opacity-20" />
-                          <p className="font-bold text-sm uppercase tracking-widest text-foreground">No Logs Found</p>
+                          <p className="font-bold text-sm uppercase tracking-widest text-foreground">Nothing here yet</p>
                         </div>
                       </TableCell>
                     </TableRow>

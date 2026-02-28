@@ -65,10 +65,10 @@
 
 @layer utilities {
   .soft-shadow {
-    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
   }
   .dark .soft-shadow {
-    box-shadow: 0 10px 40px -15px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
   }
   .subtle-gradient {
     background: radial-gradient(circle at top left, hsl(var(--primary) / 0.05), transparent 40%),
