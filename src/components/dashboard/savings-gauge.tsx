@@ -66,7 +66,7 @@ export function SavingsGauge({ current, goal }: SavingsGaugeProps) {
 
         <div className="w-full grid grid-cols-2 gap-4 mt-2 border-t pt-4">
           <div className="text-center">
-            <p className="text-[9px] font-bold uppercase text-muted-foreground tracking-tighter mb-1">Current Aura</p>
+            <p className="text-[9px] font-bold uppercase text-muted-foreground tracking-tighter mb-1">Current Savings</p>
             <p className="text-sm font-black">₹<CountUp end={current} /></p>
           </div>
           <div className="text-center">

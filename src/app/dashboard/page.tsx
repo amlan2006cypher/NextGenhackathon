@@ -105,9 +105,9 @@ export default function Dashboard() {
       <main className="container mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8 animate-in fade-in duration-1000">
         
         {/* Hero Financial Summary Panel */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-indigo-900 via-indigo-800 to-teal-600 rounded-2xl sm:rounded-3xl text-white shadow-xl transition-all duration-500 hover:shadow-indigo-500/10">
+        <div className="relative overflow-hidden bg-primary text-primary-foreground rounded-2xl sm:rounded-3xl shadow-xl transition-all duration-500">
           <div className="absolute top-0 right-0 w-48 h-48 bg-white/5 rounded-full -mr-16 -mt-16 blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-32 h-32 bg-teal-300/10 rounded-full -ml-8 -mb-8 blur-2xl pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-32 h-32 bg-accent/10 rounded-full -ml-8 -mb-8 blur-2xl pointer-events-none" />
           
           <div className="relative p-6 sm:p-8">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 sm:gap-8">
@@ -124,16 +124,16 @@ export default function Dashboard() {
                     {financialStats.safetyMargin >= financialStats.targetSafetyMargin ? 'Healthy' : 'Below Target'}
                   </Badge>
                 </div>
-                <p className="text-xs text-indigo-100/70 font-medium">
-                  Remaining of your ₹{financialStats.totalBudget.toLocaleString('en-IN')} monthly budget.
+                <p className="text-xs opacity-70 font-medium">
+                  Remaining of your ₹{financialStats.totalBudget.toLocaleString('en-IN')} monthly budget limit.
                 </p>
               </div>
 
               <div className="flex flex-col sm:flex-row items-stretch gap-3 w-full md:w-auto">
                 <div className="flex flex-col justify-center bg-white/10 backdrop-blur-md px-4 py-2.5 rounded-xl border border-white/10 soft-shadow min-w-[120px]">
                   <div className="flex items-center gap-2 mb-0.5">
-                    <ArrowUpRight className="h-2.5 w-2.5 text-teal-300" />
-                    <span className="text-[9px] font-bold uppercase tracking-widest text-white/60">Total Income</span>
+                    <ArrowUpRight className="h-2.5 w-2.5 text-accent" />
+                    <span className="text-[9px] font-bold uppercase tracking-widest opacity-60">Total Income</span>
                   </div>
                   <span className="text-lg font-bold">
                     ₹<CountUp end={financialStats.totalIncome} />
@@ -142,8 +142,8 @@ export default function Dashboard() {
 
                 <div className="flex flex-col justify-center bg-white/10 backdrop-blur-md px-4 py-2.5 rounded-xl border border-white/10 soft-shadow min-w-[120px]">
                   <div className="flex items-center gap-2 mb-0.5">
-                    <ArrowDownRight className="h-2.5 w-2.5 text-red-300" />
-                    <span className="text-[9px] font-bold uppercase tracking-widest text-white/60">Total Expenses</span>
+                    <ArrowDownRight className="h-2.5 w-2.5 text-rose-300" />
+                    <span className="text-[9px] font-bold uppercase tracking-widest opacity-60">Total Expenses</span>
                   </div>
                   <span className="text-lg font-bold">
                     ₹<CountUp end={financialStats.totalSpent} />
@@ -153,8 +153,8 @@ export default function Dashboard() {
             </div>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <EditGoalsDialog triggerClassName="bg-white text-indigo-900 border-none hover:bg-white/90 soft-shadow h-9" />
-              <AddTransactionDialog triggerClassName="bg-white text-indigo-900 border-none hover:bg-white/90 soft-shadow h-9" />
+              <EditGoalsDialog triggerClassName="bg-white text-primary border-none hover:bg-white/90 soft-shadow h-9" />
+              <AddTransactionDialog triggerClassName="bg-white text-primary border-none hover:bg-white/90 soft-shadow h-9" />
             </div>
           </div>
         </div>
@@ -163,7 +163,7 @@ export default function Dashboard() {
         <section className="space-y-4">
           <div className="flex items-center gap-2">
             <Activity className="h-4 w-4 text-primary" />
-            <h2 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Market Analysis</h2>
+            <h2 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Financial Indicators</h2>
           </div>
           <SmartInsights transactions={transactions || []} />
         </section>
@@ -181,7 +181,7 @@ export default function Dashboard() {
               </div>
               <div className="mt-4 space-y-2">
                 <div className="flex justify-between text-[10px] font-bold uppercase text-muted-foreground">
-                  <span>Usage Velocity</span>
+                  <span>Usage Percentage</span>
                   <span className={cn(financialStats.totalSpent / financialStats.totalBudget > 0.9 ? "text-destructive" : "text-primary")}>
                     {financialStats.totalBudget > 0 ? Math.round((financialStats.totalSpent / financialStats.totalBudget) * 100) : 0}%
                   </span>
@@ -203,7 +203,7 @@ export default function Dashboard() {
                 ₹<CountUp end={financialStats.targetSafetyMargin} />
               </div>
               <p className="text-[10px] text-muted-foreground mt-2 uppercase font-bold tracking-tighter">
-                Your target monthly liquidity buffer.
+                Your monthly target for liquid savings.
               </p>
             </CardContent>
           </Card>
@@ -218,7 +218,7 @@ export default function Dashboard() {
                 <CountUp end={Math.round(financialStats.healthScore)} />
               </div>
               <p className="text-[10px] opacity-70 mt-2 uppercase font-bold tracking-widest">
-                Overall Stability Index
+                Overall Financial Health
               </p>
             </CardContent>
           </Card>
