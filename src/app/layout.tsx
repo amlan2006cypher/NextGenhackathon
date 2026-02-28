@@ -1,10 +1,11 @@
+
 import type {Metadata} from 'next';
 import './globals.css';
 import { FirebaseClientProvider } from '@/firebase';
 import { ThemeProvider } from '@/components/theme-provider';
 
 export const metadata: Metadata = {
-  title: 'Bekanjoos - AI Powered Budgeting',
+  title: 'BeKanjus - AI Powered Budgeting',
   description: 'Automatically categorize transactions and get smart budget recommendations with AI.',
 };
 

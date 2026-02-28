@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview This file implements a Genkit flow for identifying spending patterns and overspending.
@@ -47,7 +48,7 @@ const prompt = ai.definePrompt({
   name: 'identifySpendingPatternsPrompt',
   input: { schema: IdentifySpendingPatternsInputSchema },
   output: { schema: IdentifySpendingPatternsOutputSchema },
-  prompt: `You are Bekanjoos AI, a proactive financial coach. Your goal is to analyze current spending and compare it to previous month data to detect "overspending warnings". All amounts are in Indian Rupees (₹).
+  prompt: `You are BeKanjus AI, a proactive financial coach. Your goal is to analyze current spending and compare it to previous month data to detect "overspending warnings". All amounts are in Indian Rupees (₹).
 
 Current Transactions:
 {{#each transactions}}
