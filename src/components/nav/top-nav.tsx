@@ -72,18 +72,23 @@ export function TopNav() {
               <nav className="flex flex-col gap-2">
                 {NAV_ITEMS.map((item) => {
                   const Icon = item.icon;
+                  const isActive = pathname === item.href;
                   return (
                     <Link
                       key={item.href}
                       href={item.href}
                       onClick={() => setIsOpen(false)}
                       className={cn(
-                        "flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors hover:bg-muted",
-                        pathname === item.href ? "text-primary bg-primary/10" : "text-muted-foreground"
+                        "group relative flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors",
+                        isActive ? "text-primary bg-primary/5" : "text-muted-foreground hover:text-primary"
                       )}
                     >
                       <Icon className="h-5 w-5" />
                       {item.label}
+                      <span className={cn(
+                        "absolute bottom-2 left-12 right-4 h-0.5 bg-primary transform origin-left transition-transform duration-300",
+                        isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
+                      )} />
                     </Link>
                   );
                 })}
@@ -111,17 +116,22 @@ export function TopNav() {
           <nav className="hidden md:flex items-center gap-1">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
+              const isActive = pathname === item.href;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors hover:bg-muted",
-                    pathname === item.href ? "text-primary bg-primary/10" : "text-muted-foreground"
+                    "group relative flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all",
+                    isActive ? "text-primary bg-primary/5" : "text-muted-foreground hover:text-primary"
                   )}
                 >
                   <Icon className="h-4 w-4" />
                   {item.label}
+                  <span className={cn(
+                    "absolute bottom-1 left-4 right-4 h-0.5 bg-primary transform origin-left transition-transform duration-300",
+                    isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
+                  )} />
                 </Link>
               );
             })}
