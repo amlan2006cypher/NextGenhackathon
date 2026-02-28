@@ -1,10 +1,10 @@
-
 "use client";
 
 import { useMemo, useState, useEffect } from 'react';
 import { TopNav } from '@/components/nav/top-nav';
 import { SpendingSummary } from '@/components/dashboard/spending-summary';
 import { MonthlyTrendChart } from '@/components/dashboard/monthly-trend-chart';
+import { DailySpendingChart } from '@/components/dashboard/daily-spending-chart';
 import { AIInsights } from '@/components/dashboard/ai-insights';
 import { SmartInsights } from '@/components/dashboard/smart-insights';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -236,17 +236,18 @@ export default function Dashboard() {
         </div>
 
         {/* Visualizations Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <SpendingSummary transactions={transactions || []} />
-          <MonthlyTrendChart transactions={transactions || []} />
-        </div>
-
-        {/* Bottom Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-          <div className="lg:col-span-2">
-            <AIInsights transactions={transactions || []} />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="lg:col-span-2 space-y-8">
+            <DailySpendingChart transactions={transactions || []} />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <SpendingSummary transactions={transactions || []} />
+              <MonthlyTrendChart transactions={transactions || []} />
+            </div>
           </div>
-          <div className="flex flex-col gap-8">
+          
+          <div className="space-y-8">
+            <AIInsights transactions={transactions || []} />
+            
             <Card className="shadow-sm border-none bg-card overflow-hidden">
               <CardHeader className="pb-4 border-b bg-muted/20">
                 <CardTitle className="text-sm font-bold flex items-center gap-2">
