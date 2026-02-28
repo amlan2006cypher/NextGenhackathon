@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { TopNav } from '@/components/nav/top-nav';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -14,6 +13,8 @@ import { collection, query, orderBy, doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { SetBudgetDialog } from '@/components/budget/set-budget-dialog';
 import { EditGoalsDialog } from '@/components/dashboard/edit-goals-dialog';
+import { cn } from '@/lib/utils';
+import { isSameMonth, parseISO } from 'date-fns';
 
 export default function BudgetPlannerPage() {
   const { user } = useUser();
@@ -45,6 +46,21 @@ export default function BudgetPlannerPage() {
   }, [db, user]);
 
   const { data: overview } = useDoc(overviewRef);
+
+  const categorySpending = useMemo(() => {
+    if (!transactions) return {};
+    const now = new Date();
+    const spending: Record<string, number> = {};
+
+    transactions.forEach(t => {
+      const tDate = typeof t.date === 'string' ? parseISO(t.date) : new Date(t.date);
+      if (t.amount < 0 && isSameMonth(tDate, now)) {
+        const cat = (t.category || 'Miscellaneous').toLowerCase().trim().replace(/\s+/g, '-');
+        spending[cat] = (spending[cat] || 0) + Math.abs(t.amount);
+      }
+    });
+    return spending;
+  }, [transactions]);
 
   const handleGenerateRecommendation = async () => {
     if (!transactions || transactions.length === 0) {
@@ -91,7 +107,7 @@ export default function BudgetPlannerPage() {
   const handleApplyRecommendation = (rec: { category: string; recommendedAmount: number }) => {
     if (!db || !user) return;
 
-    const budgetId = rec.category.toLowerCase().replace(/\s+/g, '-');
+    const budgetId = rec.category.toLowerCase().trim().replace(/\s+/g, '-');
     const docRef = doc(db, 'users', user.uid, 'budgets', budgetId);
     
     const now = new Date();
@@ -201,23 +217,44 @@ export default function BudgetPlannerPage() {
               </Card>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {budgets.map((b) => (
-                  <Card key={b.id} className="shadow-sm border-none bg-card hover:ring-2 hover:ring-primary/20 transition-all">
-                    <CardHeader className="pb-2">
-                      <div className="flex justify-between items-start">
-                        <CardTitle className="text-base font-bold">{b.categoryName || b.categoryId}</CardTitle>
-                        <Badge variant="outline" className="text-xs font-semibold text-primary">
-                          Limit: ₹{b.budgetedAmount.toLocaleString('en-IN')}
-                        </Badge>
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">
-                        Period: {b.startDate} to {b.endDate}
-                      </p>
-                    </CardContent>
-                  </Card>
-                ))}
+                {budgets.map((b) => {
+                  const spent = categorySpending[b.id] || 0;
+                  const percent = b.budgetedAmount > 0 ? (spent / b.budgetedAmount) * 100 : 0;
+                  const isNearLimit = percent > 90;
+
+                  return (
+                    <Card key={b.id} className="shadow-sm border-none bg-card hover:ring-2 hover:ring-primary/20 transition-all overflow-hidden">
+                      <CardHeader className="pb-3">
+                        <div className="flex justify-between items-start">
+                          <div className="min-w-0 flex-1 pr-2">
+                            <CardTitle className="text-base font-bold truncate">{b.categoryName || b.categoryId}</CardTitle>
+                            <CardDescription className="text-[10px] uppercase font-bold tracking-tight">
+                              Limit: ₹{b.budgetedAmount.toLocaleString('en-IN')}
+                            </CardDescription>
+                          </div>
+                          <Badge variant="outline" className={cn(
+                            "text-[10px] font-black tabular-nums",
+                            isNearLimit ? "text-destructive border-destructive/20 bg-destructive/5" : "text-primary"
+                          )}>
+                            {percent.toFixed(0)}%
+                          </Badge>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <div className="space-y-1.5">
+                          <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                            <span>Spent: ₹{spent.toLocaleString('en-IN')}</span>
+                            <span>Remaining: ₹{Math.max(0, b.budgetedAmount - spent).toLocaleString('en-IN')}</span>
+                          </div>
+                          <Progress value={Math.min(100, percent)} className={cn(
+                            "h-2",
+                            isNearLimit && "[&>div]:bg-destructive"
+                          )} />
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
               </div>
             )}
 
