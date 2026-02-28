@@ -25,6 +25,7 @@ import { useState } from 'react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { signOut } from 'firebase/auth';
 import { useAuth } from '@/firebase';
+import { LiveClock } from '@/components/nav/live-clock';
 
 const NAV_ITEMS = [
   { label: 'Overview', href: '/dashboard', icon: LayoutDashboard },
@@ -128,6 +129,9 @@ export function TopNav() {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-4">
+          <div className="hidden lg:block mr-2">
+            <LiveClock />
+          </div>
           <div className="hidden sm:block">
             <ThemeToggle />
           </div>
