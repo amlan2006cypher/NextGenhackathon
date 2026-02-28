@@ -112,7 +112,7 @@ export function DailySpendingChart({ transactions }: DailySpendingChartProps) {
   const currentMonthLabel = monthOptions.find(m => m.value === selectedMonthDate)?.label || 'Current Month';
 
   return (
-    <Card className="shadow-sm border-none bg-card hover:shadow-lg transition-all duration-300">
+    <Card className="shadow-sm border-none bg-card hover:shadow-lg transition-all duration-500">
       <CardHeader className="flex flex-col lg:flex-row items-start lg:items-center justify-between space-y-4 lg:space-y-0 pb-2">
         <div className="space-y-1">
           <CardTitle className="text-lg font-bold flex items-center gap-2">
@@ -190,7 +190,7 @@ export function DailySpendingChart({ transactions }: DailySpendingChartProps) {
                   strokeWidth={3}
                   dot={{ r: 0 }}
                   activeDot={{ r: 6, strokeWidth: 0, fill: 'hsl(var(--primary))' }}
-                  animationDuration={400}
+                  animationDuration={600}
                 />
               </LineChart>
             ) : (
@@ -227,7 +227,7 @@ export function DailySpendingChart({ transactions }: DailySpendingChartProps) {
                 <Bar 
                   dataKey="amount" 
                   radius={[4, 4, 0, 0]}
-                  animationDuration={400}
+                  animationDuration={600}
                 >
                   {barData.map((entry, index) => (
                     <Cell 

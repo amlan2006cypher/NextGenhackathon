@@ -108,7 +108,7 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-background pb-12 subtle-gradient">
       <TopNav />
-      <main className="container mx-auto px-4 py-8 space-y-8 animate-in fade-in duration-300">
+      <main className="container mx-auto px-4 py-8 space-y-8 animate-in fade-in duration-500">
         
         {/* Personalized Greeting Section */}
         <div className="space-y-1">
@@ -121,7 +121,7 @@ export default function Dashboard() {
         </div>
 
         {/* Hero Savings Panel */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-primary via-indigo-600 to-accent text-primary-foreground rounded-[2rem] shadow-2xl transition-all duration-300 p-8 sm:p-10">
+        <div className="relative overflow-hidden bg-gradient-to-br from-primary via-indigo-600 to-accent text-primary-foreground rounded-[2rem] shadow-2xl transition-all duration-500 p-8 sm:p-10">
           <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-16 -mt-16 blur-3xl pointer-events-none" />
           <div className="absolute bottom-0 left-0 w-48 h-48 bg-teal-400/10 rounded-full -ml-8 -mb-8 blur-2xl pointer-events-none" />
           
@@ -133,7 +133,7 @@ export default function Dashboard() {
               </div>
               <div className="flex items-baseline gap-4">
                 <span className="text-5xl sm:text-7xl font-black tracking-tighter">
-                  ₹<CountUp end={financialStats.safetyMargin} duration={300} />
+                  ₹<CountUp end={financialStats.safetyMargin} duration={500} />
                 </span>
                 <Badge variant="secondary" className="bg-white/20 text-white border-none text-xs font-bold px-3 py-1">
                   {financialStats.safetyMargin >= financialStats.targetSafetyMargin ? 'Optimal Status' : 'Attention Required'}
@@ -153,7 +153,7 @@ export default function Dashboard() {
                   <span className="text-[10px] font-bold uppercase tracking-widest opacity-80">Total Inflow</span>
                 </div>
                 <span className="text-2xl font-black tabular-nums">
-                  ₹<CountUp end={financialStats.totalIncome} duration={300} />
+                  ₹<CountUp end={financialStats.totalIncome} duration={500} />
                 </span>
               </div>
 
@@ -165,7 +165,7 @@ export default function Dashboard() {
                   <span className="text-[10px] font-bold uppercase tracking-widest opacity-80">Total Outflow</span>
                 </div>
                 <span className="text-2xl font-black tabular-nums">
-                  ₹<CountUp end={financialStats.totalSpent} duration={300} />
+                  ₹<CountUp end={financialStats.totalSpent} duration={500} />
                 </span>
               </div>
               
@@ -188,14 +188,14 @@ export default function Dashboard() {
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <Card className="soft-shadow border-none bg-card hover:translate-y-[-2px] transition-all duration-300 rounded-[1.5rem]">
+          <Card className="soft-shadow border-none bg-card hover:translate-y-[-2px] transition-all duration-500 rounded-[1.5rem]">
             <CardContent className="p-8">
               <div className="flex items-center justify-between mb-4">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Budget Velocity</p>
                 <Target className="h-4 w-4 text-primary" />
               </div>
               <div className="text-3xl font-black">
-                ₹<CountUp end={financialStats.totalBudget} duration={300} />
+                ₹<CountUp end={financialStats.totalBudget} duration={500} />
               </div>
               <div className="mt-6 space-y-2">
                 <div className="flex justify-between text-[10px] font-bold uppercase text-muted-foreground">
@@ -211,14 +211,14 @@ export default function Dashboard() {
 
           <SavingsGauge current={financialStats.safetyMargin} goal={financialStats.targetSafetyMargin} />
 
-          <Card className="soft-shadow border-none bg-card hover:translate-y-[-2px] transition-all duration-300 rounded-[1.5rem]">
+          <Card className="soft-shadow border-none bg-card hover:translate-y-[-2px] transition-all duration-500 rounded-[1.5rem]">
             <CardContent className="p-8">
               <div className="flex items-center justify-between mb-4">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Liquid Target</p>
                 <ShieldCheck className="h-4 w-4 text-green-500" />
               </div>
               <div className="text-3xl font-black">
-                ₹<CountUp end={financialStats.targetSafetyMargin} duration={300} />
+                ₹<CountUp end={financialStats.targetSafetyMargin} duration={500} />
               </div>
               <p className="text-[10px] text-muted-foreground mt-4 uppercase font-bold tracking-tighter">
                 Monthly survival buffer goal.
@@ -226,14 +226,14 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="soft-shadow border-none bg-primary text-primary-foreground hover:translate-y-[-2px] transition-all duration-300 rounded-[1.5rem]">
+          <Card className="soft-shadow border-none bg-primary text-primary-foreground hover:translate-y-[-2px] transition-all duration-500 rounded-[1.5rem]">
             <CardContent className="p-8">
               <div className="flex items-center justify-between mb-4">
                 <p className="text-[10px] font-bold uppercase tracking-widest opacity-80">Health Index</p>
                 <Activity className="h-4 w-4 opacity-70" />
               </div>
               <div className="text-5xl font-black">
-                <CountUp end={Math.round(financialStats.healthScore)} duration={300} />
+                <CountUp end={Math.round(financialStats.healthScore)} duration={500} />
               </div>
               <p className="text-[10px] opacity-70 mt-4 uppercase font-bold tracking-[0.2em]">
                 System Evaluation
@@ -255,7 +255,7 @@ export default function Dashboard() {
           <div className="space-y-8">
             <LifestyleInsights transactions={transactions || []} />
             
-            <Card className="soft-shadow border-none bg-card transition-all duration-300 rounded-[1.5rem] overflow-hidden">
+            <Card className="soft-shadow border-none bg-card transition-all duration-500 rounded-[1.5rem] overflow-hidden">
               <CardHeader className="p-6 border-b border-border/10">
                 <CardTitle className="text-lg font-bold tracking-tight">Activity Log</CardTitle>
               </CardHeader>

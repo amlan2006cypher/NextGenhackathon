@@ -78,7 +78,7 @@ export default function TransactionsPage() {
   return (
     <div className="min-h-screen bg-background pb-12 subtle-gradient">
       <TopNav />
-      <main className="container mx-auto px-4 py-8 space-y-6 animate-in fade-in duration-300">
+      <main className="container mx-auto px-4 py-8 space-y-6 animate-in fade-in duration-500">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-primary/10 rounded-lg text-primary">
@@ -102,7 +102,7 @@ export default function TransactionsPage() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl sm:text-3xl font-black">
-                ₹<CountUp end={stats.monthlySpent} decimals={2} />
+                ₹<CountUp end={stats.monthlySpent} decimals={2} duration={500} />
               </div>
             </CardContent>
           </Card>
@@ -119,7 +119,7 @@ export default function TransactionsPage() {
                 "text-2xl sm:text-3xl font-black",
                 stats.remainingBalance < 0 ? "text-destructive" : "text-green-600"
               )}>
-                ₹<CountUp end={stats.remainingBalance} decimals={2} />
+                ₹<CountUp end={stats.remainingBalance} decimals={2} duration={500} />
               </div>
             </CardContent>
           </Card>

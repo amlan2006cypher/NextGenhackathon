@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from 'next/link';
@@ -53,11 +54,11 @@ export function TopNav() {
 
   return (
     <div className="w-full px-4 pt-4">
-      <header className="container mx-auto h-16 bg-card/70 backdrop-blur-xl border border-border/40 rounded-2xl shadow-xl flex items-center justify-between px-6 transition-all duration-300">
+      <header className="container mx-auto h-16 bg-card/70 backdrop-blur-xl border border-border/40 rounded-2xl shadow-xl flex items-center justify-between px-6 transition-all duration-500">
         {/* Left: Logo */}
         <div className="flex items-center gap-8">
           <Link href="/dashboard" className="flex items-center gap-2 group">
-            <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center soft-shadow group-hover:scale-110 transition-transform duration-300">
+            <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center soft-shadow group-hover:scale-110 transition-transform duration-500">
               <Wallet className="text-primary-foreground h-5 w-5" />
             </div>
             <span className="text-xl font-bold tracking-tight hidden md:inline-block">
@@ -109,22 +110,22 @@ export function TopNav() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "relative group flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-widest rounded-lg transition-all duration-300",
+                  "relative group flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-widest rounded-lg transition-all duration-500",
                   isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 {isActive && (
-                  <div className="absolute inset-0 bg-background rounded-lg shadow-sm animate-in fade-in zoom-in-95 duration-300" />
+                  <div className="absolute inset-0 bg-background rounded-lg shadow-sm animate-in fade-in zoom-in-95 duration-500" />
                 )}
                 <span className="relative z-10 flex items-center gap-2">
                   <item.icon className="h-3.5 w-3.5" />
                   {item.label}
                 </span>
                 
-                {/* Expanding Underline Animation */}
+                {/* Expanding Underline Animation (Middle-Out) */}
                 <div 
                   className={cn(
-                    "absolute bottom-0 h-0.5 bg-primary rounded-full transition-all duration-300 ease-out",
+                    "absolute bottom-0 h-0.5 bg-primary rounded-full transition-all duration-500 ease-out",
                     isActive 
                       ? "left-4 right-4" 
                       : "left-1/2 right-1/2 group-hover:left-4 group-hover:right-4 opacity-0 group-hover:opacity-100"
@@ -137,7 +138,7 @@ export function TopNav() {
 
         {/* Right: Personalization & Profile */}
         <div className="flex items-center gap-3">
-          <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 bg-primary/5 rounded-full border border-primary/10 transition-all hover:bg-primary/10">
+          <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 bg-primary/5 rounded-full border border-primary/10 transition-all duration-500 hover:bg-primary/10">
             <span className="text-[11px] font-medium text-muted-foreground">Hi,</span>
             <span className="text-sm font-bold text-primary tracking-tight">{displayName} 👋</span>
           </div>

@@ -138,7 +138,7 @@ export default function BudgetPlannerPage() {
   return (
     <div className="min-h-screen bg-background pb-12 subtle-gradient">
       <TopNav />
-      <main className="container mx-auto px-4 py-8 space-y-8 animate-in fade-in duration-300">
+      <main className="container mx-auto px-4 py-8 space-y-8 animate-in fade-in duration-500">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-primary/10 rounded-lg text-primary">
@@ -166,7 +166,7 @@ export default function BudgetPlannerPage() {
 
         {/* Global Overview Section */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Card className="soft-shadow border-l-4 border-l-primary hover:translate-y-[-2px] transition-all duration-300">
+          <Card className="soft-shadow border-l-4 border-l-primary hover:translate-y-[-2px] transition-all duration-500">
             <CardHeader className="pb-2">
               <CardTitle className="text-xs font-bold flex items-center gap-2 uppercase tracking-widest text-muted-foreground">
                 <Target className="h-4 w-4 text-primary" /> Monthly Spending Cap
@@ -174,14 +174,14 @@ export default function BudgetPlannerPage() {
             </CardHeader>
             <CardContent>
               <div className="text-3xl font-black">
-                ₹<CountUp end={overview?.globalMonthlyBudget || 0} />
+                ₹<CountUp end={overview?.globalMonthlyBudget || 0} duration={500} />
               </div>
               <p className="text-[10px] text-muted-foreground mt-1 uppercase font-bold tracking-tighter">
                 Used to calculate your safety margin and stability index.
               </p>
             </CardContent>
           </Card>
-          <Card className="soft-shadow border-l-4 border-l-accent hover:translate-y-[-2px] transition-all duration-300">
+          <Card className="soft-shadow border-l-4 border-l-accent hover:translate-y-[-2px] transition-all duration-500">
             <CardHeader className="pb-2">
               <CardTitle className="text-xs font-bold flex items-center gap-2 uppercase tracking-widest text-muted-foreground">
                 <ShieldCheck className="h-4 w-4 text-accent" /> Savings Target
@@ -189,7 +189,7 @@ export default function BudgetPlannerPage() {
             </CardHeader>
             <CardContent>
               <div className="text-3xl font-black">
-                ₹<CountUp end={overview?.targetSafetyMargin || 0} />
+                ₹<CountUp end={overview?.targetSafetyMargin || 0} duration={500} />
               </div>
               <p className="text-[10px] text-muted-foreground mt-1 uppercase font-bold tracking-tighter">
                 Your monthly target for liquid savings.
@@ -225,7 +225,7 @@ export default function BudgetPlannerPage() {
                   const progressColor = getProgressColor(percent);
 
                   return (
-                    <Card key={b.id} className="soft-shadow border-none bg-card hover:translate-y-[-2px] transition-all overflow-hidden group">
+                    <Card key={b.id} className="soft-shadow border-none bg-card hover:translate-y-[-2px] transition-all duration-500 overflow-hidden group">
                       <CardHeader className="pb-3">
                         <div className="flex justify-between items-start">
                           <div className="min-w-0 flex-1 pr-2">
@@ -240,7 +240,7 @@ export default function BudgetPlannerPage() {
                             percent >= 60 ? "text-amber-500 border-amber-500/20 bg-amber-500/5" :
                             "text-emerald-500 border-emerald-500/20 bg-emerald-500/5"
                           )}>
-                            <CountUp end={percent} decimals={0} suffix="%" />
+                            <CountUp end={percent} decimals={0} suffix="%" duration={500} />
                           </Badge>
                         </div>
                       </CardHeader>
@@ -273,7 +273,7 @@ export default function BudgetPlannerPage() {
               globalGoal={overview?.globalMonthlyBudget || 0} 
             />
 
-            <Card className="soft-shadow border-primary/20 bg-primary/5 transition-all">
+            <Card className="soft-shadow border-primary/20 bg-primary/5 transition-all duration-500">
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2">
                   <TrendingUp className="h-5 w-5 text-primary" />
@@ -286,7 +286,7 @@ export default function BudgetPlannerPage() {
                     Projected for {prediction?.nextMonth || 'Next Month'}
                   </p>
                   <div className="text-2xl font-black text-primary">
-                    ₹{prediction?.amount ? <CountUp end={Math.round(prediction.amount)} /> : '---'}
+                    ₹{prediction?.amount ? <CountUp end={Math.round(prediction.amount)} duration={500} /> : '---'}
                   </div>
                 </div>
                 <p className="text-[10px] text-muted-foreground leading-tight italic">

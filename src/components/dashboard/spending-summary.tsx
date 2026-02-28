@@ -52,7 +52,7 @@ export function SpendingSummary({ transactions }: SpendingSummaryProps) {
   if (!isMounted) return null;
 
   return (
-    <Card className="col-span-1 shadow-sm border-none bg-card hover:shadow-lg transition-all duration-300">
+    <Card className="col-span-1 shadow-sm border-none bg-card hover:shadow-lg transition-all duration-500">
       <CardHeader>
         <CardTitle className="text-lg font-bold">Category Distribution</CardTitle>
         <CardDescription>Breakdown for {new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</CardDescription>
@@ -72,7 +72,7 @@ export function SpendingSummary({ transactions }: SpendingSummaryProps) {
                     paddingAngle={5}
                     dataKey="value"
                     animationBegin={0}
-                    animationDuration={400}
+                    animationDuration={600}
                   >
                     {categoryData.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />

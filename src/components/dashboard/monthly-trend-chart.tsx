@@ -73,7 +73,7 @@ export function MonthlyTrendChart({ transactions }: MonthlyTrendChartProps) {
   const currentMonthLabel = monthOptions.find(m => m.value === selectedMonthDate)?.label || 'Current';
 
   return (
-    <Card className="shadow-sm border-none bg-card hover:shadow-lg transition-all duration-300">
+    <Card className="shadow-sm border-none bg-card hover:shadow-lg transition-all duration-500">
       <CardHeader className="flex flex-col items-start space-y-4 pb-2">
         <div>
           <CardTitle className="text-lg font-bold flex items-center gap-2">
@@ -138,7 +138,7 @@ export function MonthlyTrendChart({ transactions }: MonthlyTrendChartProps) {
                 strokeWidth={3}
                 fillOpacity={1}
                 fill="url(#colorAmountTrend)"
-                animationDuration={400}
+                animationDuration={600}
               />
             </AreaChart>
           </ResponsiveContainer>
