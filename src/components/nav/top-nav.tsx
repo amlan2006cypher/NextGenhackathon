@@ -175,7 +175,7 @@ export function TopNav() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "relative flex items-center gap-2 h-full text-xs font-bold uppercase tracking-widest transition-all duration-300",
+                  "group relative flex items-center gap-2 h-full text-xs font-bold uppercase tracking-widest transition-all duration-300",
                   isActive ? "text-primary" : "text-muted-foreground hover:text-primary"
                 )}
               >
@@ -185,7 +185,7 @@ export function TopNav() {
                 <div className={cn(
                   "absolute bottom-0 left-0 w-full h-[2px] bg-primary transition-transform duration-300 origin-left scale-x-0",
                   isActive && "scale-x-100",
-                  "group-hover:scale-x-100" // Note: Link needs 'group' class for this to trigger on hover
+                  "group-hover:scale-x-100"
                 )} />
               </Link>
             );
