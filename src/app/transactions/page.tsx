@@ -84,8 +84,8 @@ export default function TransactionsPage() {
               <ReceiptText className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold font-headline tracking-tight text-foreground">The Receipts</h1>
-              <p className="text-sm text-muted-foreground">Log your outflows and track your cash vibe.</p>
+              <h1 className="text-2xl sm:text-3xl font-bold font-headline tracking-tight text-foreground">Transaction History</h1>
+              <p className="text-sm text-muted-foreground">Review and manage your financial records across all categories.</p>
             </div>
           </div>
           <AddTransactionDialog triggerClassName="soft-shadow" />
@@ -95,7 +95,7 @@ export default function TransactionsPage() {
           <Card className="border-none soft-shadow bg-primary text-primary-foreground overflow-hidden">
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-[10px] font-bold uppercase tracking-widest opacity-80">The Monthly Dip</CardTitle>
+                <CardTitle className="text-[10px] font-bold uppercase tracking-widest opacity-80">Monthly Spending</CardTitle>
                 <ArrowDownRight className="h-4 w-4 opacity-70" />
               </div>
             </CardHeader>
@@ -109,7 +109,7 @@ export default function TransactionsPage() {
           <Card className="border-none soft-shadow bg-card overflow-hidden">
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Remaining Aura</CardTitle>
+                <CardTitle className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Remaining Budget</CardTitle>
                 <Target className="h-4 w-4 text-primary" />
               </div>
             </CardHeader>
@@ -130,14 +130,14 @@ export default function TransactionsPage() {
               <div className="relative w-full sm:max-w-[300px]">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input 
-                  placeholder="Search your history..." 
+                  placeholder="Search transactions..." 
                   className="pl-9 bg-muted/30 border-none h-10 text-sm"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
               <Button variant="outline" size="sm" className="w-full sm:w-auto gap-2 h-10 border-muted">
-                <Filter className="h-4 w-4" /> Filter Logs
+                <Filter className="h-4 w-4" /> Filter Results
               </Button>
             </div>
           </CardHeader>
@@ -150,7 +150,7 @@ export default function TransactionsPage() {
                     <TableHead className="text-[10px] font-bold uppercase tracking-wider">Description</TableHead>
                     <TableHead className="text-[10px] font-bold uppercase tracking-wider">Category</TableHead>
                     <TableHead className="text-right text-[10px] font-bold uppercase tracking-wider">Amount</TableHead>
-                    <TableHead className="text-center text-[10px] font-bold uppercase tracking-wider">Action</TableHead>
+                    <TableHead className="text-center text-[10px] font-bold uppercase tracking-wider">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -194,7 +194,7 @@ export default function TransactionsPage() {
                       <TableCell colSpan={5} className="h-64 text-center">
                         <div className="flex flex-col items-center justify-center gap-4 text-muted-foreground">
                           <Wallet className="h-10 w-10 opacity-20" />
-                          <p className="font-bold text-sm uppercase tracking-widest text-foreground">Nothing here yet</p>
+                          <p className="font-bold text-sm uppercase tracking-widest text-foreground">No matching records found</p>
                         </div>
                       </TableCell>
                     </TableRow>

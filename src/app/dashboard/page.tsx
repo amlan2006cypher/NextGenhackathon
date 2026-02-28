@@ -10,7 +10,7 @@ import { SmartInsights } from '@/components/dashboard/smart-insights';
 import { SavingsGauge } from '@/components/dashboard/savings-gauge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Receipt, TrendingUp, Loader2, Trophy, Target, Zap, Star, ShieldCheck, ArrowUpRight, ArrowDownRight, Wallet } from 'lucide-react';
+import { Receipt, TrendingUp, Loader2, Target, Zap, ShieldCheck, ArrowUpRight, ArrowDownRight, Wallet, Activity } from 'lucide-react';
 import { AddTransactionDialog } from '@/components/transactions/add-transaction-dialog';
 import { EditGoalsDialog } from '@/components/dashboard/edit-goals-dialog';
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
@@ -104,8 +104,8 @@ export default function Dashboard() {
       <TopNav />
       <main className="container mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8 animate-in fade-in duration-1000">
         
-        {/* Hero Savings Panel */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-blue-700 via-blue-600 to-teal-500 rounded-2xl sm:rounded-3xl text-white shadow-xl transition-all duration-500 hover:shadow-blue-500/10">
+        {/* Hero Financial Summary Panel */}
+        <div className="relative overflow-hidden bg-gradient-to-br from-indigo-900 via-indigo-800 to-teal-600 rounded-2xl sm:rounded-3xl text-white shadow-xl transition-all duration-500 hover:shadow-indigo-500/10">
           <div className="absolute top-0 right-0 w-48 h-48 bg-white/5 rounded-full -mr-16 -mt-16 blur-3xl pointer-events-none" />
           <div className="absolute bottom-0 left-0 w-32 h-32 bg-teal-300/10 rounded-full -ml-8 -mb-8 blur-2xl pointer-events-none" />
           
@@ -114,18 +114,18 @@ export default function Dashboard() {
               <div className="space-y-1">
                 <div className="flex items-center gap-2 opacity-80">
                   <ShieldCheck className="h-3.5 w-3.5" />
-                  <span className="text-[10px] font-bold uppercase tracking-widest">Current Money Aura</span>
+                  <span className="text-[10px] font-bold uppercase tracking-widest">Monthly Safety Margin</span>
                 </div>
                 <div className="flex items-baseline gap-2">
                   <span className="text-3xl sm:text-4xl font-black tracking-tighter">
                     ₹<CountUp end={financialStats.safetyMargin} />
                   </span>
                   <Badge variant="secondary" className="bg-white/20 text-white border-none text-[9px] font-bold py-0.5">
-                    {financialStats.safetyMargin >= financialStats.targetSafetyMargin ? 'Legendary' : 'Low Buffer'}
+                    {financialStats.safetyMargin >= financialStats.targetSafetyMargin ? 'Healthy' : 'Below Target'}
                   </Badge>
                 </div>
-                <p className="text-xs text-blue-100/70 font-medium">
-                  Remaining from your ₹{financialStats.totalBudget.toLocaleString('en-IN')} goal.
+                <p className="text-xs text-indigo-100/70 font-medium">
+                  Remaining of your ₹{financialStats.totalBudget.toLocaleString('en-IN')} monthly budget.
                 </p>
               </div>
 
@@ -133,7 +133,7 @@ export default function Dashboard() {
                 <div className="flex flex-col justify-center bg-white/10 backdrop-blur-md px-4 py-2.5 rounded-xl border border-white/10 soft-shadow min-w-[120px]">
                   <div className="flex items-center gap-2 mb-0.5">
                     <ArrowUpRight className="h-2.5 w-2.5 text-teal-300" />
-                    <span className="text-[9px] font-bold uppercase tracking-widest text-white/60">Securing the Bread</span>
+                    <span className="text-[9px] font-bold uppercase tracking-widest text-white/60">Total Income</span>
                   </div>
                   <span className="text-lg font-bold">
                     ₹<CountUp end={financialStats.totalIncome} />
@@ -143,7 +143,7 @@ export default function Dashboard() {
                 <div className="flex flex-col justify-center bg-white/10 backdrop-blur-md px-4 py-2.5 rounded-xl border border-white/10 soft-shadow min-w-[120px]">
                   <div className="flex items-center gap-2 mb-0.5">
                     <ArrowDownRight className="h-2.5 w-2.5 text-red-300" />
-                    <span className="text-[9px] font-bold uppercase tracking-widest text-white/60">The Outflow</span>
+                    <span className="text-[9px] font-bold uppercase tracking-widest text-white/60">Total Expenses</span>
                   </div>
                   <span className="text-lg font-bold">
                     ₹<CountUp end={financialStats.totalSpent} />
@@ -153,8 +153,8 @@ export default function Dashboard() {
             </div>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <EditGoalsDialog triggerClassName="bg-white text-blue-700 border-none hover:bg-white/90 hover:text-blue-800 soft-shadow h-9" />
-              <AddTransactionDialog triggerClassName="bg-white text-blue-700 border-none hover:bg-white/90 hover:text-blue-800 soft-shadow h-9" />
+              <EditGoalsDialog triggerClassName="bg-white text-indigo-900 border-none hover:bg-white/90 soft-shadow h-9" />
+              <AddTransactionDialog triggerClassName="bg-white text-indigo-900 border-none hover:bg-white/90 soft-shadow h-9" />
             </div>
           </div>
         </div>
@@ -162,8 +162,8 @@ export default function Dashboard() {
         {/* Smart Insights Section */}
         <section className="space-y-4">
           <div className="flex items-center gap-2">
-            <Zap className="h-4 w-4 text-primary" />
-            <h2 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Smart Insights</h2>
+            <Activity className="h-4 w-4 text-primary" />
+            <h2 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Market Analysis</h2>
           </div>
           <SmartInsights transactions={transactions || []} />
         </section>
@@ -173,7 +173,7 @@ export default function Dashboard() {
           <Card className="soft-shadow border-none bg-card hover:translate-y-[-2px] transition-all duration-300">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
-                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">The Game Plan</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Budget Usage</p>
                 <Target className="h-4 w-4 text-primary" />
               </div>
               <div className="text-3xl font-bold">
@@ -196,14 +196,14 @@ export default function Dashboard() {
           <Card className="soft-shadow border-none bg-card hover:translate-y-[-2px] transition-all duration-300">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
-                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Aura Target</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Savings Target</p>
                 <ShieldCheck className="h-4 w-4 text-green-500" />
               </div>
               <div className="text-3xl font-bold">
                 ₹<CountUp end={financialStats.targetSafetyMargin} />
               </div>
               <p className="text-[10px] text-muted-foreground mt-2 uppercase font-bold tracking-tighter">
-                Your ideal monthly savings buffer.
+                Your target monthly liquidity buffer.
               </p>
             </CardContent>
           </Card>
@@ -211,14 +211,14 @@ export default function Dashboard() {
           <Card className="soft-shadow border-none bg-primary text-primary-foreground hover:translate-y-[-2px] transition-all duration-300">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
-                <p className="text-xs font-bold uppercase tracking-wider opacity-80">Financial Vibe</p>
-                <Star className="h-4 w-4 opacity-70 fill-current" />
+                <p className="text-xs font-bold uppercase tracking-wider opacity-80">Health Score</p>
+                <Activity className="h-4 w-4 opacity-70" />
               </div>
               <div className="text-4xl font-black">
                 <CountUp end={Math.round(financialStats.healthScore)} />
               </div>
               <p className="text-[10px] opacity-70 mt-2 uppercase font-bold tracking-widest">
-                Overall Health Score
+                Overall Stability Index
               </p>
             </CardContent>
           </Card>
@@ -237,43 +237,14 @@ export default function Dashboard() {
           <div className="space-y-8">
             <AIInsights transactions={transactions || []} />
             
-            <Card className="soft-shadow border-none bg-card overflow-hidden transition-all duration-300">
-              <CardHeader className="pb-4 border-b bg-muted/20">
-                <CardTitle className="text-sm font-bold flex items-center gap-2">
-                  <Star className="h-4 w-4 text-orange-400 fill-current" />
-                  Quest Progression
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-4">
-                <div className="grid grid-cols-3 gap-3">
-                  {[
-                    { label: 'Starter', icon: '🌱', active: true },
-                    { label: 'Saver', icon: '💰', active: financialStats.safetyMargin >= financialStats.targetSafetyMargin && financialStats.totalSpent > 0 },
-                    { label: 'Steady', icon: '📅', active: (transactions?.length || 0) >= 3 },
-                    { label: 'Master', icon: '👑', active: (transactions?.length || 0) >= 10 },
-                    { label: 'Hunter', icon: '🎯', active: financialStats.totalIncome > 0 },
-                    { label: 'Eagle', icon: '🦅', active: transactions?.length ? transactions.length > 20 : false },
-                  ].map((badge, i) => (
-                    <div key={i} className={cn(
-                      "flex flex-col items-center justify-center p-3 rounded-xl border transition-all duration-500",
-                      badge.active ? "bg-primary/5 border-primary/20 scale-100 shadow-sm" : "bg-muted/30 border-transparent grayscale opacity-40 scale-95"
-                    )}>
-                      <span className="text-2xl mb-1.5">{badge.icon}</span>
-                      <span className="text-[9px] font-bold uppercase text-center w-full truncate px-0.5">{badge.label}</span>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-
             <Card className="soft-shadow border-none bg-card transition-all duration-300">
               <CardHeader className="pb-4">
-                <CardTitle className="text-lg font-bold tracking-tight">The Receipts</CardTitle>
+                <CardTitle className="text-lg font-bold tracking-tight">Recent Transactions</CardTitle>
               </CardHeader>
               <CardContent className="p-0">
                 <div className="divide-y divide-border/50">
                   {transactions && transactions.length > 0 ? (
-                    transactions.slice(0, 4).map((tx) => (
+                    transactions.slice(0, 5).map((tx) => (
                       <div key={tx.id} className="flex items-center justify-between p-4 hover:bg-muted/30 transition-colors gap-4">
                         <div className="flex items-center gap-3 min-w-0 flex-1">
                           <div className="w-8 h-8 rounded-lg bg-accent/10 text-accent flex items-center justify-center font-bold text-[10px] uppercase border border-accent/20 shrink-0">
@@ -281,7 +252,7 @@ export default function Dashboard() {
                           </div>
                           <div className="min-w-0 flex-1">
                             <p className="text-xs font-semibold truncate leading-tight">{tx.description}</p>
-                            <p className="text-[9px] text-muted-foreground truncate uppercase tracking-widest mt-0.5 font-medium">{tx.category || 'Misc'}</p>
+                            <p className="text-[9px] text-muted-foreground truncate uppercase tracking-widest mt-0.5 font-medium">{tx.category || 'Uncategorized'}</p>
                           </div>
                         </div>
                         <div className="text-right shrink-0">
@@ -296,8 +267,8 @@ export default function Dashboard() {
                     ))
                   ) : (
                     <div className="p-8 text-center text-muted-foreground">
-                      <p className="text-[10px] font-bold uppercase tracking-widest opacity-20 mb-2">No activity recorded</p>
-                      <p className="text-xs">Start your financial journey!</p>
+                      <p className="text-[10px] font-bold uppercase tracking-widest opacity-20 mb-2">No active records</p>
+                      <p className="text-xs">Add transactions to see analysis.</p>
                     </div>
                   )}
                 </div>

@@ -128,35 +128,6 @@ export default function BudgetPlannerPage() {
     }
   };
 
-  const handleApplyRecommendation = (rec: { category: string; recommendedAmount: number }) => {
-    if (!db || !user) return;
-
-    const budgetId = rec.category.toLowerCase().trim().replace(/\s+/g, '-');
-    const docRef = doc(db, 'users', user.uid, 'budgets', budgetId);
-    
-    const now = new Date();
-    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
-    const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().split('T')[0];
-
-    const budgetData = {
-      id: budgetId,
-      userId: user.uid,
-      categoryId: budgetId,
-      categoryName: rec.category,
-      budgetedAmount: rec.recommendedAmount,
-      startDate: startOfMonth,
-      endDate: endOfMonth,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
-    };
-
-    setDocumentNonBlocking(docRef, budgetData, { merge: true });
-    toast({
-      title: "Goal Applied",
-      description: `Set ₹${rec.recommendedAmount} for ${rec.category}.`
-    });
-  };
-
   const getProgressColor = (percent: number) => {
     if (percent < 60) return "bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.3)]";
     if (percent <= 85) return "bg-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.3)]";
@@ -173,7 +144,7 @@ export default function BudgetPlannerPage() {
               <PieChart className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold font-headline tracking-tight">Financial Mastery</h1>
+              <h1 className="text-3xl font-bold font-headline tracking-tight">Budget Planner</h1>
               <p className="text-muted-foreground">Strategize your goals with proactive AI guidance.</p>
             </div>
           </div>
@@ -205,14 +176,14 @@ export default function BudgetPlannerPage() {
                 ₹<CountUp end={overview?.globalMonthlyBudget || 0} />
               </div>
               <p className="text-[10px] text-muted-foreground mt-1 uppercase font-bold tracking-tighter">
-                Used to calculate your safety margin and financial score.
+                Used to calculate your safety margin and stability index.
               </p>
             </CardContent>
           </Card>
           <Card className="soft-shadow border-l-4 border-l-accent hover:translate-y-[-2px] transition-all duration-300">
             <CardHeader className="pb-2">
               <CardTitle className="text-xs font-bold flex items-center gap-2 uppercase tracking-widest text-muted-foreground">
-                <ShieldCheck className="h-4 w-4 text-accent" /> Target Savings Buffer
+                <ShieldCheck className="h-4 w-4 text-accent" /> Savings Target
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -220,7 +191,7 @@ export default function BudgetPlannerPage() {
                 ₹<CountUp end={overview?.targetSafetyMargin || 0} />
               </div>
               <p className="text-[10px] text-muted-foreground mt-1 uppercase font-bold tracking-tighter">
-                Your monthly ideal savings goal.
+                Your monthly target for liquid savings.
               </p>
             </CardContent>
           </Card>
@@ -242,8 +213,8 @@ export default function BudgetPlannerPage() {
             {!budgets || budgets.length === 0 ? (
               <Card className="border-dashed flex flex-col items-center justify-center p-12 text-center text-muted-foreground soft-shadow">
                 <Info className="h-8 w-8 mb-4 opacity-20" />
-                <p className="text-sm font-medium">No targets set yet.</p>
-                <p className="text-xs">Try AI suggestions or add a custom goal above.</p>
+                <p className="text-sm font-medium">No active targets set.</p>
+                <p className="text-xs">Use AI suggestions or define a custom goal above.</p>
               </Card>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -259,7 +230,7 @@ export default function BudgetPlannerPage() {
                           <div className="min-w-0 flex-1 pr-2">
                             <CardTitle className="text-base font-bold truncate">{b.categoryName || b.categoryId}</CardTitle>
                             <CardDescription className="text-[10px] uppercase font-bold tracking-tight text-muted-foreground">
-                              Limit: ₹{b.budgetedAmount.toLocaleString('en-IN')}
+                              Target: ₹{b.budgetedAmount.toLocaleString('en-IN')}
                             </CardDescription>
                           </div>
                           <Badge variant="outline" className={cn(
@@ -277,7 +248,7 @@ export default function BudgetPlannerPage() {
                           <div className="flex justify-between text-[11px] font-bold tracking-tight">
                             <span className="text-foreground">₹{Math.round(spent).toLocaleString('en-IN')} / ₹{Math.round(b.budgetedAmount).toLocaleString('en-IN')}</span>
                             <span className="text-muted-foreground uppercase text-[9px] tracking-widest">
-                              {percent >= 100 ? 'Limit Hit' : `${Math.round(100 - percent)}% Left`}
+                              {percent >= 100 ? 'Limit Reached' : `${Math.round(100 - percent)}% Remaining`}
                             </span>
                           </div>
                           <Progress 
@@ -305,20 +276,20 @@ export default function BudgetPlannerPage() {
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2">
                   <TrendingUp className="h-5 w-5 text-primary" />
-                  Growth Prediction
+                  Spending Projection
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="text-center p-4 bg-background/50 rounded-xl border border-primary/10 inner-glow soft-shadow">
                   <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
-                    📊 Suggested Plan for {prediction?.nextMonth || 'Next Month'}
+                    Projected for {prediction?.nextMonth || 'Next Month'}
                   </p>
                   <div className="text-2xl font-black text-primary">
                     ₹{prediction?.amount ? <CountUp end={Math.round(prediction.amount)} /> : '---'}
                   </div>
                 </div>
                 <p className="text-[10px] text-muted-foreground leading-tight italic">
-                  Based on rolling averages with a small market buffer.
+                  Based on historical averages and observed spending velocity.
                 </p>
               </CardContent>
             </Card>

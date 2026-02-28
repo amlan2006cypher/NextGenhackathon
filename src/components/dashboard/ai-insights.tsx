@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { BrainCircuit, Loader2, TrendingUp, AlertCircle, CheckCircle2, AlertTriangle, RefreshCw, Trophy } from 'lucide-react';
+import { BrainCircuit, Loader2, TrendingUp, AlertCircle, CheckCircle2, AlertTriangle, RefreshCw, BarChart } from 'lucide-react';
 import { aiIdentifySpendingPatterns, IdentifySpendingPatternsOutput } from '@/ai/flows/ai-identify-spending-patterns';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
@@ -111,14 +111,14 @@ export function AIInsights({ transactions }: AIInsightsProps) {
         <div className="space-y-1 min-w-0 flex-1 mr-2">
           <CardTitle className="text-lg flex items-center gap-2 font-bold tracking-tight truncate">
             <BrainCircuit className={cn("h-5 w-5 text-primary shrink-0", isLoading && "animate-pulse")} />
-            Master Insights
+            AI Spending Analysis
           </CardTitle>
-          <CardDescription className="text-xs truncate">Your financial coach feedback</CardDescription>
+          <CardDescription className="text-xs truncate">Personalized spending feedback</CardDescription>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {isLoading && <RefreshCw className="h-3 w-3 animate-spin text-muted-foreground" />}
           <Badge variant="secondary" className="bg-primary/10 text-primary text-[10px] font-semibold py-0 whitespace-nowrap">
-            {prevSummary.length > 0 ? 'Expert Mode' : 'Training Mode'}
+            {prevSummary.length > 0 ? 'Analysis Active' : 'Learning Patterns'}
           </Badge>
         </div>
       </CardHeader>
@@ -126,7 +126,7 @@ export function AIInsights({ transactions }: AIInsightsProps) {
         {insights?.error && (
           <div className="bg-destructive/10 p-2 rounded text-[10px] text-destructive flex items-center gap-2 mb-2">
             <AlertCircle className="h-3 w-3 shrink-0" />
-            <span className="truncate">Coach is thinking... {insights.error}</span>
+            <span className="truncate">AI module is processing... {insights.error}</span>
           </div>
         )}
 
@@ -148,7 +148,7 @@ export function AIInsights({ transactions }: AIInsightsProps) {
                   {insight.isWarning ? (
                     <AlertTriangle className="h-4 w-4 text-destructive" />
                   ) : (
-                    <Trophy className="h-4 w-4 text-primary" />
+                    <TrendingUp className="h-4 w-4 text-primary" />
                   )}
                 </div>
                 <div className="space-y-1 min-w-0 flex-1">
@@ -158,8 +158,8 @@ export function AIInsights({ transactions }: AIInsightsProps) {
                   )}>
                     {insight.patternDescription}
                   </p>
-                  <p className="text-[11px] text-muted-foreground italic leading-normal break-words">
-                    {insight.isWarning ? "⚠️ Quest Alert: " : "✨ Power Up: "} {insight.recommendation}
+                  <p className="text-[11px] text-muted-foreground leading-normal break-words">
+                    {insight.isWarning ? "Recommendation: " : "Observation: "} {insight.recommendation}
                   </p>
                 </div>
               </div>
@@ -173,7 +173,7 @@ export function AIInsights({ transactions }: AIInsightsProps) {
               <Loader2 className="h-8 w-8 animate-spin text-primary/40" />
               <BrainCircuit className="h-4 w-4 absolute inset-0 m-auto text-primary" />
             </div>
-            <p className="text-[10px] font-medium tracking-wide uppercase">Calculating EXP rewards...</p>
+            <p className="text-[10px] font-medium tracking-wide uppercase">Analyzing transactions...</p>
           </div>
         )}
 
@@ -182,8 +182,8 @@ export function AIInsights({ transactions }: AIInsightsProps) {
             <div className="w-12 h-12 bg-green-500/10 rounded-full flex items-center justify-center mb-3">
               <CheckCircle2 className="h-6 w-6 text-green-500/60" />
             </div>
-            <p className="font-bold text-sm">Perfect Form!</p>
-            <p className="text-[10px] text-muted-foreground max-w-[180px] mx-auto">No overspending penalties detected. Keep up the legendary discipline.</p>
+            <p className="font-bold text-sm">Balanced Spending</p>
+            <p className="text-[10px] text-muted-foreground max-w-[180px] mx-auto">No unusual spending patterns detected in the current cycle.</p>
           </div>
         )}
       </CardContent>
