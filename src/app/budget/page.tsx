@@ -14,6 +14,7 @@ import { collection, query, orderBy, doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { SetBudgetDialog } from '@/components/budget/set-budget-dialog';
 import { EditGoalsDialog } from '@/components/dashboard/edit-goals-dialog';
+import { WhatIfCalculator } from '@/components/budget/what-if-calculator';
 import { cn } from '@/lib/utils';
 import { isSameMonth, parseISO, addMonths, format } from 'date-fns';
 
@@ -56,8 +57,9 @@ export default function BudgetPlannerPage() {
     transactions.forEach(t => {
       const tDate = typeof t.date === 'string' ? parseISO(t.date) : new Date(t.date);
       if (t.amount < 0 && isSameMonth(tDate, now)) {
-        const cat = (t.category || 'Miscellaneous').toLowerCase().trim().replace(/\s+/g, '-');
-        spending[cat] = (spending[cat] || 0) + Math.abs(t.amount);
+        // We use the ID to map strictly to existing budget goals
+        const catId = (t.category || 'Miscellaneous').toLowerCase().trim().replace(/\s+/g, '-');
+        spending[catId] = (spending[catId] || 0) + Math.abs(t.amount);
       }
     });
     return spending;
@@ -319,6 +321,12 @@ export default function BudgetPlannerPage() {
           </div>
 
           <div className="space-y-6">
+            <WhatIfCalculator 
+              categorySpending={categorySpending} 
+              budgets={budgets || []} 
+              globalGoal={overview?.globalMonthlyBudget || 0} 
+            />
+
             <Card className="shadow-lg border-primary/20 bg-primary/5">
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2">
