@@ -6,9 +6,10 @@ import { TopNav } from '@/components/nav/top-nav';
 import { SpendingSummary } from '@/components/dashboard/spending-summary';
 import { MonthlyTrendChart } from '@/components/dashboard/monthly-trend-chart';
 import { AIInsights } from '@/components/dashboard/ai-insights';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { SmartInsights } from '@/components/dashboard/smart-insights';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Receipt, ArrowDownRight, TrendingUp, Loader2, Trophy, Target, Zap, Star, ShieldCheck } from 'lucide-react';
+import { Receipt, TrendingUp, Loader2, Trophy, Target, Zap, Star, ShieldCheck } from 'lucide-react';
 import { AddTransactionDialog } from '@/components/transactions/add-transaction-dialog';
 import { EditGoalsDialog } from '@/components/dashboard/edit-goals-dialog';
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
@@ -75,14 +76,12 @@ export default function Dashboard() {
       }
     });
 
-    // Use global budget if set, otherwise fallback to sum of category budgets
     const totalBudget = overview?.globalMonthlyBudget || budgets?.reduce((sum, b) => sum + (b.budgetedAmount || 0), 0) || 0;
     const targetSafetyMargin = overview?.targetSafetyMargin || 0;
     const safetyMargin = totalBudget - spent;
     
     const budgetUsage = totalBudget > 0 ? (spent / totalBudget) * 100 : 0;
     
-    // Health score is improved if safety margin is healthy
     let healthScore = Math.max(0, Math.min(100, 100 - (budgetUsage > 100 ? (budgetUsage - 100) * 2 : budgetUsage / 2)));
     if (targetSafetyMargin > 0 && safetyMargin >= targetSafetyMargin) {
       healthScore = Math.min(100, healthScore + 5);
@@ -159,6 +158,15 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
+
+        {/* Smart Insights Section */}
+        <section className="space-y-4">
+          <div className="flex items-center gap-2">
+            <Zap className="h-4 w-4 text-primary" />
+            <h2 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Smart Insights</h2>
+          </div>
+          <SmartInsights transactions={transactions || []} />
+        </section>
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
