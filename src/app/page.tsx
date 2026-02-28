@@ -29,16 +29,18 @@ export default function LandingPage() {
     e.preventDefault();
     setIsProcessing(true);
     
+    const onComplete = () => setIsProcessing(false);
+    
     if (authMode === 'login') {
-      initiateEmailSignIn(auth, email, password);
+      initiateEmailSignIn(auth, email, password, onComplete);
     } else {
-      initiateEmailSignUp(auth, email, password);
+      initiateEmailSignUp(auth, email, password, onComplete);
     }
   };
 
   const handleAnonymousSignIn = () => {
     setIsProcessing(true);
-    initiateAnonymousSignIn(auth);
+    initiateAnonymousSignIn(auth, () => setIsProcessing(false));
   };
 
   if (isUserLoading) {
