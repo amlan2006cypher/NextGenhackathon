@@ -120,14 +120,16 @@ export function TopNav() {
                   <item.icon className="h-3.5 w-3.5" />
                   {item.label}
                 </span>
-                {/* Active Underline */}
-                {isActive && (
-                  <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-primary rounded-full transition-all duration-300" />
-                )}
-                {/* Hover Underline */}
-                {!isActive && (
-                  <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-primary/40 rounded-full group-hover:w-4 transition-all duration-300" />
-                )}
+                
+                {/* Expanding Underline Animation */}
+                <div 
+                  className={cn(
+                    "absolute bottom-0 h-0.5 bg-primary rounded-full transition-all duration-300 ease-out",
+                    isActive 
+                      ? "left-4 right-4" 
+                      : "left-1/2 right-1/2 group-hover:left-4 group-hover:right-4 opacity-0 group-hover:opacity-100"
+                  )} 
+                />
               </Link>
             );
           })}
@@ -135,7 +137,7 @@ export function TopNav() {
 
         {/* Right: Personalization & Profile */}
         <div className="flex items-center gap-3">
-          <div className="hidden lg:flex items-center gap-3 px-3 py-1.5 bg-primary/5 rounded-full border border-primary/10 transition-all hover:bg-primary/10">
+          <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 bg-primary/5 rounded-full border border-primary/10 transition-all hover:bg-primary/10">
             <span className="text-[11px] font-medium text-muted-foreground">Hi,</span>
             <span className="text-sm font-bold text-primary tracking-tight">{displayName} 👋</span>
           </div>
