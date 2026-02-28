@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
 import { Label } from '@/components/ui/label';
-import { Calculator, ArrowRight, TrendingDown, Sparkles, Zap } from 'lucide-react';
+import { Calculator, ArrowRight, TrendingDown, Sparkles, Zap, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -80,6 +80,13 @@ export function WhatIfCalculator({ categorySpending, budgets, globalGoal }: What
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
+        <div className="bg-background/40 p-3 rounded-lg border border-accent/10 flex gap-3">
+          <Info className="h-4 w-4 text-accent shrink-0 mt-0.5" />
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
+            <span className="font-bold text-foreground">Example:</span> If you spend ₹10,000 on <span className="text-accent font-semibold">Dining Out</span> and reduce it by 20%, you instantly gain ₹2,000 in your monthly <span className="text-primary font-semibold">Safety Margin</span>.
+          </p>
+        </div>
+
         <div className="space-y-4">
           <div className="space-y-2">
             <Label className="text-xs font-bold uppercase text-muted-foreground">Quick Scenarios</Label>
