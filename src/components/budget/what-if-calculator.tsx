@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useMemo } from 'react';
@@ -6,7 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
 import { Label } from '@/components/ui/label';
-import { Calculator, ArrowRight, TrendingDown, Sparkles } from 'lucide-react';
+import { Calculator, ArrowRight, TrendingDown, Sparkles, Zap } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 interface WhatIfCalculatorProps {
@@ -15,9 +15,33 @@ interface WhatIfCalculatorProps {
   globalGoal: number;
 }
 
+const COMMON_SCENARIOS = [
+  { id: 'dining-out', name: 'Dining Out', reduction: 20 },
+  { id: 'shopping', name: 'Shopping', reduction: 15 },
+  { id: 'entertainment', name: 'Entertainment', reduction: 25 },
+];
+
 export function WhatIfCalculator({ categorySpending, budgets, globalGoal }: WhatIfCalculatorProps) {
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("");
   const [reductionPercent, setReductionPercent] = useState<number>(10);
+
+  // Merge formal budgets with any category that has spending
+  const allAvailableCategories = useMemo(() => {
+    const budgetIds = new Set(budgets.map(b => b.id));
+    const categories = budgets.map(b => ({ id: b.id, name: b.categoryName || b.id }));
+    
+    // Add categories from spending that aren't in budgets
+    Object.keys(categorySpending).forEach(catId => {
+      if (!budgetIds.has(catId)) {
+        categories.push({ 
+          id: catId, 
+          name: catId.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') 
+        });
+      }
+    });
+
+    return categories;
+  }, [budgets, categorySpending]);
 
   const analysis = useMemo(() => {
     if (!selectedCategoryId) return null;
@@ -25,12 +49,11 @@ export function WhatIfCalculator({ categorySpending, budgets, globalGoal }: What
     const currentSpent = categorySpending[selectedCategoryId] || 0;
     const savings = currentSpent * (reductionPercent / 100);
     
-    // Calculate current total spent across all categories
     const totalSpent = Object.values(categorySpending).reduce((a, b) => a + b, 0);
     const currentMargin = globalGoal - totalSpent;
     const newMargin = currentMargin + savings;
 
-    const categoryName = budgets.find(b => b.id === selectedCategoryId)?.categoryName || selectedCategoryId;
+    const categoryName = allAvailableCategories.find(c => c.id === selectedCategoryId)?.name || selectedCategoryId;
 
     return {
       categoryName,
@@ -38,7 +61,12 @@ export function WhatIfCalculator({ categorySpending, budgets, globalGoal }: What
       newMargin,
       currentSpent
     };
-  }, [selectedCategoryId, reductionPercent, categorySpending, globalGoal, budgets]);
+  }, [selectedCategoryId, reductionPercent, categorySpending, globalGoal, allAvailableCategories]);
+
+  const applyScenario = (id: string, reduction: number) => {
+    setSelectedCategoryId(id);
+    setReductionPercent(reduction);
+  };
 
   return (
     <Card className="shadow-lg border-accent/20 bg-accent/5 overflow-hidden">
@@ -54,15 +82,36 @@ export function WhatIfCalculator({ categorySpending, budgets, globalGoal }: What
       <CardContent className="space-y-6">
         <div className="space-y-4">
           <div className="space-y-2">
+            <Label className="text-xs font-bold uppercase text-muted-foreground">Quick Scenarios</Label>
+            <div className="flex flex-wrap gap-2">
+              {COMMON_SCENARIOS.map((scenario) => (
+                <Button
+                  key={scenario.id}
+                  variant="outline"
+                  size="sm"
+                  className={cn(
+                    "text-[10px] h-7 px-2 border-accent/20 bg-background/40 hover:bg-accent/10",
+                    selectedCategoryId === scenario.id && "bg-accent/20 border-accent"
+                  )}
+                  onClick={() => applyScenario(scenario.id, scenario.reduction)}
+                >
+                  <Zap className="h-3 w-3 mr-1 text-accent" />
+                  -{scenario.reduction}% {scenario.name}
+                </Button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2">
             <Label className="text-xs font-bold uppercase text-muted-foreground">Select Category</Label>
             <Select onValueChange={setSelectedCategoryId} value={selectedCategoryId}>
               <SelectTrigger className="bg-background/50 border-accent/20 h-9 text-xs">
                 <SelectValue placeholder="Choose a goal..." />
               </SelectTrigger>
               <SelectContent>
-                {budgets.map((b) => (
-                  <SelectItem key={b.id} value={b.id} className="text-xs">
-                    {b.categoryName || b.id}
+                {allAvailableCategories.map((cat) => (
+                  <SelectItem key={cat.id} value={cat.id} className="text-xs">
+                    {cat.name}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -113,7 +162,7 @@ export function WhatIfCalculator({ categorySpending, budgets, globalGoal }: What
           </div>
         ) : (
           <div className="p-8 text-center border border-dashed rounded-xl opacity-40">
-            <p className="text-[10px] font-bold uppercase tracking-widest">Select a category to start simulation</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest">Select a category or scenario to start</p>
           </div>
         )}
       </CardContent>
