@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview An AI agent for generating personalized monthly budget recommendations.
@@ -46,7 +45,7 @@ const generateBudgetRecommendationPrompt = ai.definePrompt({
   name: 'generateBudgetRecommendationPrompt',
   input: { schema: GenerateBudgetRecommendationInputSchema },
   output: { schema: GenerateBudgetRecommendationOutputSchema },
-  prompt: `You are an intelligent financial advisor named SpendSmart Planner, specialized in creating personalized monthly budget recommendations.
+  prompt: `You are an intelligent financial advisor named Bekanjoos, specialized in creating personalized monthly budget recommendations.
 
 Analyze the user's past categorized transactions and any identified overspending patterns to provide a detailed monthly budget recommendation.
 

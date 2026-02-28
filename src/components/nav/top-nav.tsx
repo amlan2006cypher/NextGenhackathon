@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from 'next/link';
@@ -72,7 +71,7 @@ export function TopNav() {
                     <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
                       <Wallet className="text-primary-foreground h-5 w-5" />
                     </div>
-                    <span className="text-xl font-bold font-headline tracking-tight">SpendSmart</span>
+                    <span className="text-xl font-bold font-headline tracking-tight">Bekanjoos</span>
                   </SheetTitle>
                 </SheetHeader>
                 <nav className="flex flex-col gap-2">
@@ -112,7 +111,7 @@ export function TopNav() {
               <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
                 <Wallet className="text-primary-foreground h-5 w-5" />
               </div>
-              <span className="text-xl font-bold font-headline tracking-tight hidden sm:inline-block">SpendSmart</span>
+              <span className="text-xl font-bold font-headline tracking-tight hidden sm:inline-block">Bekanjoos</span>
             </Link>
 
             {/* Personalized Greeting */}
