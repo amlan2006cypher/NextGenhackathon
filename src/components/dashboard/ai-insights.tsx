@@ -5,13 +5,13 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { BrainCircuit, Loader2, TrendingUp, AlertCircle, CheckCircle2, AlertTriangle, RefreshCw, Trophy } from 'lucide-react';
 import { aiIdentifySpendingPatterns, IdentifySpendingPatternsOutput } from '@/ai/flows/ai-identify-spending-patterns';
-import { Transaction } from '@/lib/mock-data';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import { parseISO, isValid } from 'date-fns';
 
 interface AIInsightsProps {
-  transactions: Transaction[];
+  transactions: any[];
 }
 
 export function AIInsights({ transactions }: AIInsightsProps) {
@@ -21,24 +21,29 @@ export function AIInsights({ transactions }: AIInsightsProps) {
   const lastProcessedTxCount = useRef(0);
 
   const { currentTx, prevSummary } = useMemo(() => {
+    if (!transactions) return { currentTx: [], prevSummary: [] };
+    
     const now = new Date();
     const currentMonth = now.getMonth();
     const currentYear = now.getFullYear();
 
     const current = transactions.filter(t => {
-      const d = new Date(t.date);
-      return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
+      if (!t.date) return false;
+      const d = typeof t.date === 'string' ? parseISO(t.date) : new Date(t.date);
+      return isValid(d) && d.getMonth() === currentMonth && d.getFullYear() === currentYear;
     });
 
     const previous = transactions.filter(t => {
-      const d = new Date(t.date);
+      if (!t.date) return false;
+      const d = typeof t.date === 'string' ? parseISO(t.date) : new Date(t.date);
       const prevMonth = currentMonth === 0 ? 11 : currentMonth - 1;
       const prevYear = currentMonth === 0 ? currentYear - 1 : currentYear;
-      return d.getMonth() === prevMonth && d.getFullYear() === prevYear;
+      return isValid(d) && d.getMonth() === prevMonth && d.getFullYear() === prevYear;
     });
 
     const summaryMap = previous.reduce((acc, t) => {
-      acc[t.category] = (acc[t.category] || 0) + Math.abs(t.amount);
+      const cat = t.category || 'Miscellaneous';
+      acc[cat] = (acc[cat] || 0) + Math.abs(t.amount || 0);
       return acc;
     }, {} as Record<string, number>);
 
@@ -69,8 +74,8 @@ export function AIInsights({ transactions }: AIInsightsProps) {
         const result = await aiIdentifySpendingPatterns({
           transactions: currentTx.map(t => ({
             id: t.id,
-            category: t.category,
-            amount: Math.abs(t.amount),
+            category: t.category || 'Miscellaneous',
+            amount: Math.abs(t.amount || 0),
             date: t.date
           })),
           previousSpendingSummary: prevSummary
@@ -104,16 +109,16 @@ export function AIInsights({ transactions }: AIInsightsProps) {
   return (
     <Card className="shadow-sm border-l-4 border-l-primary h-full overflow-hidden transition-all duration-300">
       <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-        <div className="space-y-1">
-          <CardTitle className="text-lg flex items-center gap-2 font-bold tracking-tight">
-            <BrainCircuit className={cn("h-5 w-5 text-primary", isLoading && "animate-pulse")} />
+        <div className="space-y-1 min-w-0 flex-1 mr-2">
+          <CardTitle className="text-lg flex items-center gap-2 font-bold tracking-tight truncate">
+            <BrainCircuit className={cn("h-5 w-5 text-primary shrink-0", isLoading && "animate-pulse")} />
             Master Insights
           </CardTitle>
-          <CardDescription className="text-xs">Your financial coach feedback</CardDescription>
+          <CardDescription className="text-xs truncate">Your financial coach feedback</CardDescription>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           {isLoading && <RefreshCw className="h-3 w-3 animate-spin text-muted-foreground" />}
-          <Badge variant="secondary" className="bg-primary/10 text-primary text-[10px] font-semibold py-0">
+          <Badge variant="secondary" className="bg-primary/10 text-primary text-[10px] font-semibold py-0 whitespace-nowrap">
             {prevSummary.length > 0 ? 'Expert Mode' : 'Training Mode'}
           </Badge>
         </div>
@@ -121,8 +126,8 @@ export function AIInsights({ transactions }: AIInsightsProps) {
       <CardContent className="space-y-3 relative">
         {insights?.error && (
           <div className="bg-destructive/10 p-2 rounded text-[10px] text-destructive flex items-center gap-2 mb-2">
-            <AlertCircle className="h-3 w-3" />
-            Coach is thinking... {insights.error}
+            <AlertCircle className="h-3 w-3 shrink-0" />
+            <span className="truncate">Coach is thinking... {insights.error}</span>
           </div>
         )}
 
@@ -147,14 +152,14 @@ export function AIInsights({ transactions }: AIInsightsProps) {
                     <Trophy className="h-4 w-4 text-primary" />
                   )}
                 </div>
-                <div className="space-y-1">
+                <div className="space-y-1 min-w-0 flex-1">
                   <p className={cn(
-                    "font-bold text-xs leading-snug",
+                    "font-bold text-xs leading-snug break-words",
                     insight.isWarning ? "text-destructive" : "text-foreground"
                   )}>
                     {insight.patternDescription}
                   </p>
-                  <p className="text-[11px] text-muted-foreground italic leading-normal">
+                  <p className="text-[11px] text-muted-foreground italic leading-normal break-words">
                     {insight.isWarning ? "⚠️ Quest Alert: " : "✨ Power Up: "} {insight.recommendation}
                   </p>
                 </div>
@@ -186,4 +191,3 @@ export function AIInsights({ transactions }: AIInsightsProps) {
     </Card>
   );
 }
-
