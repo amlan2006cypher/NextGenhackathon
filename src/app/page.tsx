@@ -104,6 +104,7 @@ export default function LandingPage() {
               <div className="flex justify-between items-center mb-4">
                 <div className="flex gap-1 bg-black/20 p-1 rounded-lg border border-white/5">
                   <button 
+                    type="button"
                     onClick={() => setAuthMode('login')}
                     className={cn(
                       "px-4 py-1.5 text-xs font-bold rounded-md transition-all",
@@ -113,6 +114,7 @@ export default function LandingPage() {
                     Login
                   </button>
                   <button 
+                    type="button"
                     onClick={() => setAuthMode('signup')}
                     className={cn(
                       "px-4 py-1.5 text-xs font-bold rounded-md transition-all",
