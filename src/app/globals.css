@@ -5,52 +5,52 @@
 @layer base {
   :root {
     --background: 223 33% 97%; /* #f4f6fb */
-    --foreground: 240 40% 10%;
+    --foreground: 222 47% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 240 40% 10%;
+    --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 240 40% 10%;
+    --popover-foreground: 222 47% 11%;
     --primary: 240 60% 45%;
     --primary-foreground: 0 0% 100%;
     --secondary: 240 10% 95%;
     --secondary-foreground: 240 50% 40%;
     --muted: 240 5% 90%;
     --muted-foreground: 240 15% 45%;
-    --accent: 210 90% 60%;
-    --accent-foreground: 240 50% 10%;
+    --accent: 173 80% 40%; /* Teal #14b8a6 */
+    --accent-foreground: 0 0% 100%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
     --border: 240 15% 90%;
     --input: 240 15% 90%;
     --ring: 240 60% 45%;
-    --radius: 1rem;
+    --radius: 1.25rem;
     --chart-1: 240 60% 45%;
-    --chart-2: 210 90% 60%;
+    --chart-2: 173 80% 40%;
     --chart-3: 180 60% 45%;
     --chart-4: 280 60% 55%;
     --chart-5: 340 70% 60%;
   }
 
   .dark {
-    --background: 240 20% 3%;
-    --foreground: 210 40% 98%;
-    --card: 240 20% 5%;
-    --card-foreground: 210 40% 98%;
-    --popover: 240 20% 5%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 250 90% 70%;
-    --primary-foreground: 240 20% 3%;
-    --secondary: 240 15% 10%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 240 15% 10%;
-    --muted-foreground: 215 25% 70%;
-    --accent: 195 95% 55%;
-    --accent-foreground: 240 20% 3%;
+    --background: 222 47% 11%; /* #0f172a */
+    --foreground: 213 27% 84%;
+    --card: 217 33% 17%; /* #1e293b */
+    --card-foreground: 213 27% 84%;
+    --popover: 217 33% 17%;
+    --popover-foreground: 213 27% 84%;
+    --primary: 250 90% 75%;
+    --primary-foreground: 222 47% 11%;
+    --secondary: 217 33% 25%;
+    --secondary-foreground: 213 27% 84%;
+    --muted: 217 33% 22%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 173 80% 50%; /* Brighter Teal for dark mode */
+    --accent-foreground: 222 47% 11%;
     --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 240 15% 12%;
-    --input: 240 15% 12%;
-    --ring: 250 90% 70%;
+    --destructive-foreground: 213 27% 84%;
+    --border: 217 33% 22%;
+    --input: 217 33% 22%;
+    --ring: 250 90% 75%;
   }
 }
 
@@ -68,10 +68,17 @@
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
   }
   .dark .soft-shadow {
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  .inner-glow {
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.05);
   }
   .subtle-gradient {
-    background: radial-gradient(circle at top left, hsl(var(--primary) / 0.05), transparent 40%),
-                radial-gradient(circle at bottom right, hsl(var(--accent) / 0.05), transparent 40%);
+    background: radial-gradient(circle at top left, hsl(var(--primary) / 0.08), transparent 40%),
+                radial-gradient(circle at bottom right, hsl(var(--accent) / 0.08), transparent 40%);
+  }
+  .accent-glow {
+    box-shadow: 0 0 15px -2px hsl(var(--accent) / 0.4);
   }
 }

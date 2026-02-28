@@ -13,7 +13,7 @@ import { collection, query, orderBy, doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { SetBudgetDialog } from '@/components/budget/set-budget-dialog';
 import { EditGoalsDialog } from '@/components/dashboard/edit-goals-dialog';
-import { WhatIfCalculator } from '@/components/budget/what-if-calculator';
+import { WhatIfCalculator } from '@/components/budget/ what-if-calculator';
 import { cn } from '@/lib/utils';
 import { isSameMonth, parseISO, addMonths, format } from 'date-fns';
 import { CountUp } from '@/components/ui/count-up';
@@ -158,9 +158,9 @@ export default function BudgetPlannerPage() {
   };
 
   const getProgressColor = (percent: number) => {
-    if (percent < 60) return "bg-green-500";
-    if (percent <= 85) return "bg-orange-500";
-    return "bg-red-500";
+    if (percent < 60) return "bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.3)]";
+    if (percent <= 85) return "bg-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.3)]";
+    return "bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.3)]";
   };
 
   return (
@@ -173,8 +173,8 @@ export default function BudgetPlannerPage() {
               <PieChart className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold font-headline tracking-tight">Vibe Check Planner</h1>
-              <p className="text-muted-foreground">Map out your goals with proactive AI guidance.</p>
+              <h1 className="text-3xl font-bold font-headline tracking-tight">Financial Mastery</h1>
+              <p className="text-muted-foreground">Strategize your goals with proactive AI guidance.</p>
             </div>
           </div>
           <div className="flex flex-wrap gap-2 w-full sm:w-auto">
@@ -182,7 +182,7 @@ export default function BudgetPlannerPage() {
             <SetBudgetDialog />
             <Button 
               variant="outline"
-              className="gap-2 flex-1 sm:flex-none h-9 font-bold soft-shadow" 
+              className="gap-2 flex-1 sm:flex-none h-9 font-bold soft-shadow bg-card hover:bg-muted" 
               onClick={handleGenerateRecommendation}
               disabled={isGenerating}
             >
@@ -196,8 +196,8 @@ export default function BudgetPlannerPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Card className="soft-shadow border-l-4 border-l-primary hover:translate-y-[-2px] transition-all duration-300">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-bold flex items-center gap-2 uppercase tracking-widest text-muted-foreground">
-                <Target className="h-4 w-4 text-primary" /> Global Monthly Cap
+              <CardTitle className="text-xs font-bold flex items-center gap-2 uppercase tracking-widest text-muted-foreground">
+                <Target className="h-4 w-4 text-primary" /> Monthly Spending Cap
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -205,14 +205,14 @@ export default function BudgetPlannerPage() {
                 ₹<CountUp end={overview?.globalMonthlyBudget || 0} />
               </div>
               <p className="text-[10px] text-muted-foreground mt-1 uppercase font-bold tracking-tighter">
-                Used to calculate your safety margin and aura score.
+                Used to calculate your safety margin and financial score.
               </p>
             </CardContent>
           </Card>
-          <Card className="soft-shadow border-l-4 border-l-green-600 hover:translate-y-[-2px] transition-all duration-300">
+          <Card className="soft-shadow border-l-4 border-l-accent hover:translate-y-[-2px] transition-all duration-300">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-bold flex items-center gap-2 uppercase tracking-widest text-muted-foreground">
-                <ShieldCheck className="h-4 w-4 text-green-600" /> Target Aura Buffer
+              <CardTitle className="text-xs font-bold flex items-center gap-2 uppercase tracking-widest text-muted-foreground">
+                <ShieldCheck className="h-4 w-4 text-accent" /> Target Savings Buffer
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -220,7 +220,7 @@ export default function BudgetPlannerPage() {
                 ₹<CountUp end={overview?.targetSafetyMargin || 0} />
               </div>
               <p className="text-[10px] text-muted-foreground mt-1 uppercase font-bold tracking-tighter">
-                Your monthly savings goal.
+                Your monthly ideal savings goal.
               </p>
             </CardContent>
           </Card>
@@ -253,7 +253,7 @@ export default function BudgetPlannerPage() {
                   const progressColor = getProgressColor(percent);
 
                   return (
-                    <Card key={b.id} className="soft-shadow border-none bg-card hover:translate-y-[-2px] transition-all overflow-hidden">
+                    <Card key={b.id} className="soft-shadow border-none bg-card hover:translate-y-[-2px] transition-all overflow-hidden group">
                       <CardHeader className="pb-3">
                         <div className="flex justify-between items-start">
                           <div className="min-w-0 flex-1 pr-2">
@@ -264,9 +264,9 @@ export default function BudgetPlannerPage() {
                           </div>
                           <Badge variant="outline" className={cn(
                             "text-[10px] font-black tabular-nums soft-shadow",
-                            percent > 85 ? "text-red-600 border-red-200 bg-red-50" : 
-                            percent >= 60 ? "text-orange-600 border-orange-200 bg-orange-50" :
-                            "text-green-600 border-green-200 bg-green-50"
+                            percent > 85 ? "text-rose-500 border-rose-500/20 bg-rose-500/5" : 
+                            percent >= 60 ? "text-amber-500 border-amber-500/20 bg-amber-500/5" :
+                            "text-emerald-500 border-emerald-500/20 bg-emerald-500/5"
                           )}>
                             <CountUp end={percent} decimals={0} suffix="%" />
                           </Badge>
@@ -292,42 +292,6 @@ export default function BudgetPlannerPage() {
                 })}
               </div>
             )}
-
-            {recommendations && (
-              <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
-                <div className="flex items-center gap-2 border-b pb-2">
-                  <Sparkles className="h-5 w-5 text-accent" />
-                  <h2 className="text-xl font-bold">AI Pro Tips</h2>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {recommendations.monthlyBudgetRecommendations.map((rec, idx) => (
-                    <Card key={idx} className="soft-shadow border-accent/20 bg-accent/5 hover:shadow-xl transition-all">
-                      <CardHeader className="pb-2">
-                        <div className="flex justify-between items-start">
-                          <CardTitle className="text-base font-bold">{rec.category}</CardTitle>
-                          <Badge className="text-xs font-semibold bg-accent text-accent-foreground soft-shadow">
-                            AI Rec: ₹{rec.recommendedAmount.toLocaleString('en-IN')}
-                          </Badge>
-                        </div>
-                      </CardHeader>
-                      <CardContent className="space-y-3">
-                        <p className="text-xs text-muted-foreground leading-relaxed">
-                          {rec.rationale}
-                        </p>
-                      </CardContent>
-                      <CardFooter className="pt-0">
-                        <Button 
-                          className="w-full text-xs h-8 font-semibold bg-accent hover:bg-accent/90 text-accent-foreground soft-shadow"
-                          onClick={() => handleApplyRecommendation(rec)}
-                        >
-                          Lock in AI Goal
-                        </Button>
-                      </CardFooter>
-                    </Card>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
 
           <div className="space-y-6">
@@ -345,7 +309,7 @@ export default function BudgetPlannerPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="text-center p-4 bg-background/50 rounded-xl border border-primary/10 soft-shadow">
+                <div className="text-center p-4 bg-background/50 rounded-xl border border-primary/10 inner-glow soft-shadow">
                   <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
                     📊 Suggested Plan for {prediction?.nextMonth || 'Next Month'}
                   </p>
@@ -354,31 +318,9 @@ export default function BudgetPlannerPage() {
                   </div>
                 </div>
                 <p className="text-[10px] text-muted-foreground leading-tight italic">
-                  Based on rolling averages with a small inflation buffer.
+                  Based on rolling averages with a small market buffer.
                 </p>
               </CardContent>
-            </Card>
-
-            <Card className="soft-shadow border-primary/20 bg-primary/5 transition-all">
-              <CardHeader>
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <TrendingDown className="h-5 w-5 text-primary" />
-                  The Strategy
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm leading-relaxed text-foreground/80 whitespace-pre-wrap">
-                  {recommendations?.overallSummary || "AI insights will populate here once we analyze your recent flow."}
-                </p>
-              </CardContent>
-              <CardFooter className="border-t pt-4">
-                <div className="flex items-start gap-2">
-                  <Info className="h-4 w-4 text-muted-foreground mt-0.5" />
-                  <p className="text-[10px] text-muted-foreground italic leading-tight">
-                    Your "Money Aura" is what's left after your outflows. Maximize it!
-                  </p>
-                </div>
-              </CardFooter>
             </Card>
           </div>
         </div>
