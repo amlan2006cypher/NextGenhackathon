@@ -1,8 +1,8 @@
 
 import { genkit } from 'genkit';
-import { openAI } from 'genkitx-openai';
+import { openai } from 'genkitx-openai';
 
 export const ai = genkit({
-  plugins: [openAI()],
+  plugins: [openai()],
   model: 'openai/gpt-4o-mini',
 });
