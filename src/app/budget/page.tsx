@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useMemo } from 'react';
@@ -17,6 +16,7 @@ import { EditGoalsDialog } from '@/components/dashboard/edit-goals-dialog';
 import { WhatIfCalculator } from '@/components/budget/what-if-calculator';
 import { cn } from '@/lib/utils';
 import { isSameMonth, parseISO, addMonths, format } from 'date-fns';
+import { CountUp } from '@/components/ui/count-up';
 
 export default function BudgetPlannerPage() {
   const { user } = useUser();
@@ -57,7 +57,6 @@ export default function BudgetPlannerPage() {
     transactions.forEach(t => {
       const tDate = typeof t.date === 'string' ? parseISO(t.date) : new Date(t.date);
       if (t.amount < 0 && isSameMonth(tDate, now)) {
-        // We use the ID to map strictly to existing budget goals
         const catId = (t.category || 'Miscellaneous').toLowerCase().trim().replace(/\s+/g, '-');
         spending[catId] = (spending[catId] || 0) + Math.abs(t.amount);
       }
@@ -159,7 +158,7 @@ export default function BudgetPlannerPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-12">
+    <div className="min-h-screen bg-background pb-12 subtle-gradient">
       <TopNav />
       <main className="container mx-auto px-4 py-8 space-y-8 animate-in fade-in duration-500">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -177,7 +176,7 @@ export default function BudgetPlannerPage() {
             <SetBudgetDialog />
             <Button 
               variant="outline"
-              className="gap-2 flex-1 sm:flex-none h-9 font-bold" 
+              className="gap-2 flex-1 sm:flex-none h-9 font-bold soft-shadow" 
               onClick={handleGenerateRecommendation}
               disabled={isGenerating}
             >
@@ -189,7 +188,7 @@ export default function BudgetPlannerPage() {
 
         {/* Global Overview Section */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Card className="shadow-sm border-l-4 border-l-primary">
+          <Card className="soft-shadow border-l-4 border-l-primary hover:shadow-xl transition-all duration-300">
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-bold flex items-center gap-2 uppercase tracking-widest text-muted-foreground">
                 <Target className="h-4 w-4 text-primary" /> Global Monthly Goal
@@ -197,14 +196,14 @@ export default function BudgetPlannerPage() {
             </CardHeader>
             <CardContent>
               <div className="text-3xl font-black">
-                ₹{overview?.globalMonthlyBudget?.toLocaleString('en-IN') || '0'}
+                ₹<CountUp end={overview?.globalMonthlyBudget || 0} />
               </div>
               <p className="text-[10px] text-muted-foreground mt-1 uppercase font-bold tracking-tighter">
                 Used to calculate your safety margin and health score.
               </p>
             </CardContent>
           </Card>
-          <Card className="shadow-sm border-l-4 border-l-green-600">
+          <Card className="soft-shadow border-l-4 border-l-green-600 hover:shadow-xl transition-all duration-300">
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-bold flex items-center gap-2 uppercase tracking-widest text-muted-foreground">
                 <ShieldCheck className="h-4 w-4 text-green-600" /> Target Safety Margin
@@ -212,7 +211,7 @@ export default function BudgetPlannerPage() {
             </CardHeader>
             <CardContent>
               <div className="text-3xl font-black">
-                ₹{overview?.targetSafetyMargin?.toLocaleString('en-IN') || '0'}
+                ₹<CountUp end={overview?.targetSafetyMargin || 0} />
               </div>
               <p className="text-[10px] text-muted-foreground mt-1 uppercase font-bold tracking-tighter">
                 Your target monthly savings buffer.
@@ -231,11 +230,11 @@ export default function BudgetPlannerPage() {
           <div className="lg:col-span-2 space-y-6">
             <h2 className="text-xl font-bold flex items-center gap-2">
               Category Budgets
-              {budgets && <Badge variant="secondary">{budgets.length}</Badge>}
+              {budgets && <Badge variant="secondary" className="soft-shadow">{budgets.length}</Badge>}
             </h2>
             
             {!budgets || budgets.length === 0 ? (
-              <Card className="border-dashed flex flex-col items-center justify-center p-12 text-center text-muted-foreground">
+              <Card className="border-dashed flex flex-col items-center justify-center p-12 text-center text-muted-foreground soft-shadow">
                 <Info className="h-8 w-8 mb-4 opacity-20" />
                 <p className="text-sm font-medium">No custom budgets set yet.</p>
                 <p className="text-xs">Use AI suggestions or click "Add Custom Goal" above.</p>
@@ -248,7 +247,7 @@ export default function BudgetPlannerPage() {
                   const isNearLimit = percent > 90;
 
                   return (
-                    <Card key={b.id} className="shadow-sm border-none bg-card hover:ring-2 hover:ring-primary/20 transition-all overflow-hidden">
+                    <Card key={b.id} className="soft-shadow border-none bg-card hover:shadow-xl hover:-translate-y-1 transition-all overflow-hidden">
                       <CardHeader className="pb-3">
                         <div className="flex justify-between items-start">
                           <div className="min-w-0 flex-1 pr-2">
@@ -258,10 +257,10 @@ export default function BudgetPlannerPage() {
                             </CardDescription>
                           </div>
                           <Badge variant="outline" className={cn(
-                            "text-[10px] font-black tabular-nums",
+                            "text-[10px] font-black tabular-nums soft-shadow",
                             isNearLimit ? "text-destructive border-destructive/20 bg-destructive/5" : "text-primary"
                           )}>
-                            {percent.toFixed(0)}%
+                            <CountUp end={percent} decimals={0} suffix="%" />
                           </Badge>
                         </div>
                       </CardHeader>
@@ -291,11 +290,11 @@ export default function BudgetPlannerPage() {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {recommendations.monthlyBudgetRecommendations.map((rec, idx) => (
-                    <Card key={idx} className="shadow-sm border-accent/20 bg-accent/5">
+                    <Card key={idx} className="soft-shadow border-accent/20 bg-accent/5 hover:shadow-xl transition-all">
                       <CardHeader className="pb-2">
                         <div className="flex justify-between items-start">
                           <CardTitle className="text-base font-bold">{rec.category}</CardTitle>
-                          <Badge className="text-xs font-semibold bg-accent text-accent-foreground">
+                          <Badge className="text-xs font-semibold bg-accent text-accent-foreground soft-shadow">
                             AI Rec: ₹{rec.recommendedAmount.toLocaleString('en-IN')}
                           </Badge>
                         </div>
@@ -307,7 +306,7 @@ export default function BudgetPlannerPage() {
                       </CardContent>
                       <CardFooter className="pt-0">
                         <Button 
-                          className="w-full text-xs h-8 font-semibold bg-accent hover:bg-accent/90 text-accent-foreground"
+                          className="w-full text-xs h-8 font-semibold bg-accent hover:bg-accent/90 text-accent-foreground soft-shadow"
                           onClick={() => handleApplyRecommendation(rec)}
                         >
                           Apply AI Goal
@@ -327,7 +326,7 @@ export default function BudgetPlannerPage() {
               globalGoal={overview?.globalMonthlyBudget || 0} 
             />
 
-            <Card className="shadow-lg border-primary/20 bg-primary/5">
+            <Card className="soft-shadow border-primary/20 bg-primary/5 hover:shadow-xl transition-all">
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2">
                   <TrendingUp className="h-5 w-5 text-primary" />
@@ -335,12 +334,12 @@ export default function BudgetPlannerPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="text-center p-4 bg-background/50 rounded-xl border border-primary/10">
+                <div className="text-center p-4 bg-background/50 rounded-xl border border-primary/10 soft-shadow">
                   <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
                     📊 Recommended Budget for {prediction?.nextMonth || 'Next Month'}
                   </p>
                   <div className="text-2xl font-black text-primary">
-                    ₹{prediction?.amount ? Math.round(prediction.amount).toLocaleString('en-IN') : '---'}
+                    ₹{prediction?.amount ? <CountUp end={Math.round(prediction.amount)} /> : '---'}
                   </div>
                 </div>
                 <p className="text-[10px] text-muted-foreground leading-tight italic">
@@ -349,7 +348,7 @@ export default function BudgetPlannerPage() {
               </CardContent>
             </Card>
 
-            <Card className="shadow-lg border-primary/20 bg-primary/5">
+            <Card className="soft-shadow border-primary/20 bg-primary/5 hover:shadow-xl transition-all">
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2">
                   <TrendingDown className="h-5 w-5 text-primary" />

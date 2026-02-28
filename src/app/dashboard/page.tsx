@@ -16,6 +16,7 @@ import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@
 import { collection, query, orderBy, doc } from 'firebase/firestore';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
+import { CountUp } from '@/components/ui/count-up';
 
 export default function Dashboard() {
   const { user, isUserLoading: isAuthLoading } = useUser();
@@ -113,12 +114,12 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-12">
+    <div className="min-h-screen bg-background pb-12 subtle-gradient">
       <TopNav />
       <main className="container mx-auto px-4 py-6 sm:py-8 space-y-8 animate-in fade-in duration-1000">
         
         {/* Hero Section */}
-        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-6 bg-card p-6 rounded-2xl border shadow-sm hover:shadow-md transition-all duration-300">
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-6 bg-card/50 backdrop-blur-sm p-6 rounded-2xl border soft-shadow hover:shadow-xl transition-all duration-500">
           <div className="flex items-center gap-5">
             <div className="relative shrink-0">
               <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-primary/10 flex items-center justify-center border-2 border-primary/20">
@@ -137,10 +138,10 @@ export default function Dashboard() {
                 <span className="text-[11px] font-bold text-primary uppercase tracking-wider">{gamifiedStats.xp}% XP</span>
               </div>
               <div className="flex flex-wrap gap-2 pt-1">
-                <Badge variant="secondary" className="bg-orange-100 text-orange-700 border-none gap-1 py-0.5 text-[10px]">
+                <Badge variant="secondary" className="bg-orange-100/50 text-orange-700 border-none gap-1 py-0.5 text-[10px]">
                   <Zap className="h-3 w-3 fill-current" /> {gamifiedStats.streak} Day Streak
                 </Badge>
-                <Badge variant="secondary" className="bg-blue-100 text-blue-700 border-none gap-1 py-0.5 text-[10px]">
+                <Badge variant="secondary" className="bg-blue-100/50 text-blue-700 border-none gap-1 py-0.5 text-[10px]">
                   <Star className="h-3 w-3 fill-current" /> {transactions?.length || 0} Quests Completed
                 </Badge>
               </div>
@@ -148,9 +149,11 @@ export default function Dashboard() {
           </div>
           
           <div className="flex flex-col sm:flex-row items-center gap-4">
-            <div className="flex flex-col items-center justify-center bg-primary/5 px-6 py-3 rounded-xl border border-primary/10 min-w-[120px]">
+            <div className="flex flex-col items-center justify-center bg-primary/5 px-6 py-3 rounded-xl border border-primary/10 min-w-[120px] soft-shadow">
               <span className="text-[10px] font-bold uppercase tracking-widest text-primary/60">Health Score</span>
-              <span className="text-3xl font-black text-primary">{Math.round(gamifiedStats.healthScore)}</span>
+              <span className="text-3xl font-black text-primary">
+                <CountUp end={Math.round(gamifiedStats.healthScore)} />
+              </span>
             </div>
             <div className="flex gap-2">
               <EditGoalsDialog />
@@ -170,28 +173,32 @@ export default function Dashboard() {
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <Card className="shadow-sm border-none bg-primary text-primary-foreground hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+          <Card className="soft-shadow border-none bg-primary text-primary-foreground hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-2">
                 <p className="text-xs font-bold uppercase tracking-wider opacity-80">Monthly Outflow</p>
                 <Receipt className="h-4 w-4 opacity-70" />
               </div>
-              <div className="text-2xl font-bold">₹{gamifiedStats.totalSpent.toLocaleString('en-IN')}</div>
+              <div className="text-2xl font-bold">
+                ₹<CountUp end={gamifiedStats.totalSpent} />
+              </div>
             </CardContent>
           </Card>
 
-          <Card className="shadow-sm border-none bg-card hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+          <Card className="soft-shadow border-none bg-card hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-2">
                 <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Budget Goal</p>
                 <Target className="h-4 w-4 text-primary" />
               </div>
-              <div className="text-2xl font-bold">₹{gamifiedStats.totalBudget.toLocaleString('en-IN')}</div>
+              <div className="text-2xl font-bold">
+                ₹<CountUp end={gamifiedStats.totalBudget} />
+              </div>
               <div className="mt-4 space-y-1.5">
                 <div className="flex justify-between text-[10px] font-bold uppercase text-muted-foreground">
                   <span>Usage</span>
                   <span className={cn(gamifiedStats.budgetUsage > 90 ? "text-destructive" : "text-primary")}>
-                    {gamifiedStats.budgetUsage.toFixed(1)}%
+                    <CountUp end={gamifiedStats.budgetUsage} decimals={1} />%
                   </span>
                 </div>
                 <Progress value={Math.min(100, gamifiedStats.budgetUsage)} className="h-1.5" />
@@ -199,7 +206,7 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="shadow-sm border-none bg-card hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+          <Card className="soft-shadow border-none bg-card hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-2">
                 <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Safety Margin</p>
@@ -209,7 +216,7 @@ export default function Dashboard() {
                 "text-2xl font-bold",
                 gamifiedStats.safetyMargin >= gamifiedStats.targetSafetyMargin ? "text-green-600" : "text-orange-600"
               )}>
-                ₹{gamifiedStats.safetyMargin.toLocaleString('en-IN')}
+                ₹<CountUp end={gamifiedStats.safetyMargin} />
               </div>
               <div className="mt-4 space-y-1.5">
                 <div className="flex justify-between text-[10px] font-bold uppercase text-muted-foreground">
@@ -224,13 +231,15 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="shadow-sm border-none bg-card hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+          <Card className="soft-shadow border-none bg-card hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-2">
                 <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Earnings Power</p>
                 <TrendingUp className="h-4 w-4 text-green-500" />
               </div>
-              <div className="text-2xl font-bold text-green-600">₹{gamifiedStats.totalIncome.toLocaleString('en-IN')}</div>
+              <div className="text-2xl font-bold text-green-600">
+                ₹<CountUp end={gamifiedStats.totalIncome} />
+              </div>
             </CardContent>
           </Card>
         </div>
@@ -248,7 +257,7 @@ export default function Dashboard() {
           <div className="space-y-8">
             <AIInsights transactions={transactions || []} />
             
-            <Card className="shadow-sm border-none bg-card overflow-hidden hover:shadow-md transition-all duration-300">
+            <Card className="soft-shadow border-none bg-card overflow-hidden hover:shadow-xl transition-all duration-300">
               <CardHeader className="pb-4 border-b bg-muted/20">
                 <CardTitle className="text-sm font-bold flex items-center gap-2">
                   <Star className="h-4 w-4 text-orange-400 fill-current" />
@@ -267,7 +276,7 @@ export default function Dashboard() {
                   ].map((badge, i) => (
                     <div key={i} className={cn(
                       "flex flex-col items-center justify-center p-3 rounded-xl border transition-all duration-500",
-                      badge.active ? "bg-primary/5 border-primary/20 scale-100" : "bg-muted/30 border-transparent grayscale opacity-40 scale-95"
+                      badge.active ? "bg-primary/5 border-primary/20 scale-100 soft-shadow" : "bg-muted/30 border-transparent grayscale opacity-40 scale-95"
                     )}>
                       <span className="text-2xl mb-1.5">{badge.icon}</span>
                       <span className="text-[9px] font-bold uppercase text-center w-full truncate px-0.5">{badge.label}</span>
@@ -277,7 +286,7 @@ export default function Dashboard() {
               </CardContent>
             </Card>
 
-            <Card className="shadow-sm border-none bg-card hover:shadow-md transition-all duration-300">
+            <Card className="soft-shadow border-none bg-card hover:shadow-xl transition-all duration-300">
               <CardHeader className="pb-4">
                 <CardTitle className="text-lg font-bold tracking-tight">Recent Quests</CardTitle>
               </CardHeader>
