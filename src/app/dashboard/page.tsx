@@ -7,6 +7,7 @@ import { MonthlyTrendChart } from '@/components/dashboard/monthly-trend-chart';
 import { DailySpendingChart } from '@/components/dashboard/daily-spending-chart';
 import { AIInsights } from '@/components/dashboard/ai-insights';
 import { SmartInsights } from '@/components/dashboard/smart-insights';
+import { SavingsGauge } from '@/components/dashboard/savings-gauge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Receipt, TrendingUp, Loader2, Trophy, Target, Zap, Star, ShieldCheck, ArrowUpRight, ArrowDownRight, Wallet } from 'lucide-react';
@@ -168,7 +169,7 @@ export default function Dashboard() {
         </section>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <Card className="soft-shadow border-none bg-card hover:translate-y-[-2px] transition-all duration-300">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
@@ -189,6 +190,8 @@ export default function Dashboard() {
               </div>
             </CardContent>
           </Card>
+
+          <SavingsGauge current={financialStats.safetyMargin} goal={financialStats.targetSafetyMargin} />
 
           <Card className="soft-shadow border-none bg-card hover:translate-y-[-2px] transition-all duration-300">
             <CardContent className="p-6">
