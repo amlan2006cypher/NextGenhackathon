@@ -53,6 +53,11 @@ export default function Dashboard() {
 
   const { data: overview } = useDoc(overviewRef);
 
+  const displayName = useMemo(() => {
+    const rawName = user?.displayName || user?.email?.split('@')[0] || 'User';
+    return rawName.toLowerCase().split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+  }, [user]);
+
   const financialStats = useMemo(() => {
     if (!transactions) return { 
       totalSpent: 0, 
@@ -105,6 +110,16 @@ export default function Dashboard() {
       <TopNav />
       <main className="container mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8 animate-in fade-in duration-300">
         
+        {/* Personalized Greeting Section */}
+        <div className="space-y-1">
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">
+            Hello, {displayName}
+          </h1>
+          <p className="text-muted-foreground text-sm font-medium">
+            Here&apos;s your financial overview today.
+          </p>
+        </div>
+
         {/* Hero Savings Panel */}
         <div className="relative overflow-hidden bg-gradient-to-br from-primary via-indigo-600 to-accent text-primary-foreground rounded-2xl sm:rounded-3xl shadow-xl transition-all duration-300 p-6 sm:p-8">
           <div className="absolute top-0 right-0 w-48 h-48 bg-white/10 rounded-full -mr-16 -mt-16 blur-3xl pointer-events-none" />

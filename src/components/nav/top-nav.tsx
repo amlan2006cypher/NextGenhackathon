@@ -125,7 +125,7 @@ export function TopNav() {
 
             {/* Personalized Greeting - Decorative & Title Case */}
             <div className="hidden md:flex items-center gap-3">
-              <div className="flex items-center gap-2 px-3 py-1.5 bg-primary/5 rounded-full border border-primary/10 soft-shadow animate-in slide-in-from-left-4 duration-500">
+              <div className="flex items-center gap-2 px-3 py-1.5 bg-primary/5 rounded-full border border-primary/10 soft-shadow animate-in slide-in-from-left-4 duration-300">
                 <span className="text-[11px] font-medium text-muted-foreground">Hi,</span>
                 <span className="text-sm font-bold text-primary tracking-tight">{displayName}</span>
                 <span className="text-sm">👋</span>

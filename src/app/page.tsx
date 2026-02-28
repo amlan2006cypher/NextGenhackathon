@@ -54,7 +54,7 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-100 p-4 sm:p-6 lg:p-8 font-body">
-      <div className="max-w-5xl w-full bg-white rounded-[24px] overflow-hidden shadow-2xl flex flex-col md:flex-row min-h-[600px] animate-in fade-in zoom-in-95 duration-700 border border-white/20">
+      <div className="max-w-5xl w-full bg-white rounded-[24px] overflow-hidden shadow-2xl flex flex-col md:flex-row min-h-[600px] animate-in fade-in zoom-in-95 duration-500 border border-white/20">
         
         {/* Left Side: Brand Panel */}
         <div className="w-full md:w-1/2 bg-gradient-to-br from-blue-600 via-blue-700 to-teal-500 p-8 lg:p-12 flex flex-col justify-between text-white relative overflow-hidden">
@@ -98,7 +98,7 @@ export default function LandingPage() {
 
         {/* Right Side: Form Panel */}
         <div className="w-full md:w-1/2 bg-white p-8 lg:p-12 flex flex-col justify-center relative">
-          <div className="max-w-sm mx-auto w-full space-y-8 animate-in slide-in-from-right-4 duration-500">
+          <div className="max-w-sm mx-auto w-full space-y-8 animate-in slide-in-from-right-4 duration-300">
             <div className="space-y-2 text-center md:text-left">
               <h2 className="text-3xl font-bold text-slate-900 tracking-tight">
                 {authMode === 'login' ? 'Welcome Back' : 'Create Account'}

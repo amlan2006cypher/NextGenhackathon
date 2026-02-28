@@ -11,7 +11,7 @@ interface CountUpProps {
   decimals?: number;
 }
 
-export function CountUp({ end, duration = 400, prefix = '', suffix = '', decimals = 0 }: CountUpProps) {
+export function CountUp({ end, duration = 300, prefix = '', suffix = '', decimals = 0 }: CountUpProps) {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
