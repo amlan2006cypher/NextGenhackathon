@@ -13,7 +13,7 @@ import { collection, query, orderBy, doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { SetBudgetDialog } from '@/components/budget/set-budget-dialog';
 import { EditGoalsDialog } from '@/components/dashboard/edit-goals-dialog';
-import { WhatIfCalculator } from '@/components/budget/ what-if-calculator';
+import { WhatIfCalculator } from '@/components/budget/what-if-calculator';
 import { cn } from '@/lib/utils';
 import { isSameMonth, parseISO, addMonths, format } from 'date-fns';
 import { CountUp } from '@/components/ui/count-up';
