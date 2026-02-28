@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo } from 'react';
@@ -5,7 +6,7 @@ import { TopNav } from '@/components/nav/top-nav';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Sparkles, PieChart, TrendingDown, Wand2, Loader2, Info, ShieldCheck, Target } from 'lucide-react';
+import { Sparkles, PieChart, TrendingDown, Wand2, Loader2, Info, ShieldCheck, Target, TrendingUp } from 'lucide-react';
 import { generateBudgetRecommendation, GenerateBudgetRecommendationOutput } from '@/ai/flows/ai-generate-budget-recommendation';
 import { Badge } from '@/components/ui/badge';
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase, setDocumentNonBlocking } from '@/firebase';
@@ -14,7 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 import { SetBudgetDialog } from '@/components/budget/set-budget-dialog';
 import { EditGoalsDialog } from '@/components/dashboard/edit-goals-dialog';
 import { cn } from '@/lib/utils';
-import { isSameMonth, parseISO } from 'date-fns';
+import { isSameMonth, parseISO, addMonths, format } from 'date-fns';
 
 export default function BudgetPlannerPage() {
   const { user } = useUser();
@@ -60,6 +61,28 @@ export default function BudgetPlannerPage() {
       }
     });
     return spending;
+  }, [transactions]);
+
+  const prediction = useMemo(() => {
+    if (!transactions || transactions.length === 0) return null;
+
+    const expenses = transactions.filter(t => t.amount < 0);
+    if (expenses.length === 0) return null;
+
+    const monthlyMap = new Map<string, number>();
+    expenses.forEach(tx => {
+      const d = typeof tx.date === 'string' ? parseISO(tx.date) : new Date(tx.date);
+      const monthKey = `${d.getFullYear()}-${d.getMonth()}`;
+      monthlyMap.set(monthKey, (monthlyMap.get(monthKey) || 0) + Math.abs(tx.amount));
+    });
+
+    const totals = Array.from(monthlyMap.values());
+    const average = totals.slice(0, 3).reduce((sum, val) => sum + val, 0) / Math.min(totals.length, 3);
+    
+    return {
+      amount: average * 1.05,
+      nextMonth: format(addMonths(new Date(), 1), 'MMMM')
+    };
   }, [transactions]);
 
   const handleGenerateRecommendation = async () => {
@@ -296,6 +319,28 @@ export default function BudgetPlannerPage() {
           </div>
 
           <div className="space-y-6">
+            <Card className="shadow-lg border-primary/20 bg-primary/5">
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <TrendingUp className="h-5 w-5 text-primary" />
+                  Next Month Prediction
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="text-center p-4 bg-background/50 rounded-xl border border-primary/10">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
+                    📊 Recommended Budget for {prediction?.nextMonth || 'Next Month'}
+                  </p>
+                  <div className="text-2xl font-black text-primary">
+                    ₹{prediction?.amount ? Math.round(prediction.amount).toLocaleString('en-IN') : '---'}
+                  </div>
+                </div>
+                <p className="text-[10px] text-muted-foreground leading-tight italic">
+                  Calculated based on average spending of last 3 months with a 5% inflation buffer.
+                </p>
+              </CardContent>
+            </Card>
+
             <Card className="shadow-lg border-primary/20 bg-primary/5">
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2">
