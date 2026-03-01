@@ -13,7 +13,7 @@ import { SmartInsights } from '@/components/dashboard/smart-insights';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
-import { Loader2, ShieldCheck, Activity, ArrowUpCircle, ArrowDownCircle, Flame, AlertTriangle, Target, ArrowRight } from 'lucide-react';
+import { Loader2, ShieldCheck, Activity, ArrowUpCircle, ArrowDownCircle, Flame, AlertTriangle, Target, ArrowRight, Zap, TrendingUp } from 'lucide-react';
 import { AddTransactionDialog } from '@/components/transactions/add-transaction-dialog';
 import { EditGoalsDialog } from '@/components/dashboard/edit-goals-dialog';
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
@@ -95,81 +95,62 @@ export default function Dashboard() {
 
   const financialStats = useMemo(() => {
     if (!transactions) return { 
-      totalSpent: 0, 
-      totalIncome: 0, 
-      totalBudget: 0, 
-      safetyMargin: 0,
-      targetSafetyMargin: 0,
-      healthScore: 0,
-      currentMonthSpent: 0
+      currentMonthSpent: 0,
+      monthlyInflow: 0,
+      monthlyBudget: 0,
+      idealSaving: 0,
+      actualSaving: 0,
+      healthScore: 0
     };
     
     let currentMonthSpent = 0;
-    let incomeFromTx = 0;
     const now = new Date();
     
     transactions.forEach(t => {
       const amount = t.amount || 0;
       const tDate = t.date ? (typeof t.date === 'string' ? parseISO(t.date) : t.date) : null;
-      
-      if (amount < 0) {
-        if (tDate && isSameMonth(tDate, now)) {
-          currentMonthSpent += Math.abs(amount);
-        }
-      } else {
-        incomeFromTx += amount;
+      if (amount < 0 && tDate && isSameMonth(tDate, now)) {
+        currentMonthSpent += Math.abs(amount);
       }
     });
 
-    // Use manual inflow if set, otherwise fallback to recorded income transactions
-    const inflow = overview?.monthlyInflow || incomeFromTx;
-    const totalBudget = overview?.globalMonthlyBudget || budgets?.reduce((sum, b) => sum + (b.budgetedAmount || 0), 0) || 0;
-    const targetSafetyMargin = overview?.targetSafetyMargin || 0;
+    const inflow = overview?.monthlyInflow || 0;
+    const budget = overview?.globalMonthlyBudget || 0;
     
-    // Safety Margin = Income - Current Month Expenses
-    const safetyMargin = inflow - currentMonthSpent;
+    const idealSaving = inflow - budget;
+    const actualSaving = inflow - currentMonthSpent;
     
-    const budgetUsage = totalBudget > 0 ? (currentMonthSpent / totalBudget) * 100 : 0;
+    const budgetUsage = budget > 0 ? (currentMonthSpent / budget) * 100 : 0;
     let healthScore = Math.max(0, Math.min(100, 100 - (budgetUsage > 100 ? (budgetUsage - 100) * 2 : budgetUsage / 2)));
 
     return { 
-      totalSpent: currentMonthSpent, 
-      totalIncome: inflow, 
-      totalBudget, 
-      safetyMargin,
-      targetSafetyMargin,
-      healthScore,
-      currentMonthSpent
+      currentMonthSpent, 
+      monthlyInflow: inflow, 
+      monthlyBudget: budget, 
+      idealSaving,
+      actualSaving,
+      healthScore
     };
-  }, [transactions, budgets, overview]);
+  }, [transactions, overview]);
 
   const savingsStreak = useMemo(() => {
     if (!transactions || !overview?.globalMonthlyBudget) return 0;
-    
     const dailyLimit = (overview.globalMonthlyBudget) / 30;
     const dailyExpenses: Record<string, number> = {};
-    
     transactions.forEach(t => {
       if (t.amount < 0 && t.date) {
         const dStr = typeof t.date === 'string' ? t.date.split('T')[0] : format(t.date, 'yyyy-MM-dd');
         dailyExpenses[dStr] = (dailyExpenses[dStr] || 0) + Math.abs(t.amount);
       }
     });
-
     let streak = 0;
     const today = new Date();
-    
     for (let i = 0; i < 365; i++) {
       const checkDate = subDays(today, i);
       const dStr = format(checkDate, 'yyyy-MM-dd');
       const spent = dailyExpenses[dStr] || 0;
-      
-      if (spent <= dailyLimit) {
-        streak++;
-      } else {
-        if (i === 0) return 0;
-        break;
-      }
+      if (spent <= dailyLimit) streak++;
+      else { if (i === 0) return 0; break; }
     }
     return streak;
   }, [transactions, overview]);
@@ -211,9 +192,9 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Red Overspending Alert */}
+        {/* Overspending Alert */}
         {financialStats.currentMonthSpent > 10000 && (
-          <div className="bg-rose-600 text-white rounded-[2rem] p-6 flex items-center gap-4 soft-shadow animate-in slide-in-from-top-4 duration-500">
+          <div className="bg-rose-600 text-white rounded-[2rem] p-6 flex items-center gap-4 soft-shadow">
             <div className="bg-white/20 p-3 rounded-2xl">
               <AlertTriangle className="h-6 w-6" />
             </div>
@@ -226,108 +207,75 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* Hero Section: Safety Margin */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-blue-700 via-indigo-700 to-teal-500 text-primary-foreground rounded-[2.5rem] soft-shadow p-8 sm:p-12 transition-all duration-300">
+        {/* Hero Section: Budget Focused */}
+        <div className="relative overflow-hidden bg-gradient-to-br from-blue-700 via-indigo-700 to-teal-500 text-primary-foreground rounded-[2.5rem] soft-shadow p-8 sm:p-12">
           <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full -mr-20 -mt-20 blur-3xl pointer-events-none" />
           <div className="relative flex flex-col gap-10">
-            <div className="space-y-3">
+            <div className="space-y-4">
               <div className="flex items-center gap-2 opacity-90">
-                <ShieldCheck className="h-5 w-5" />
-                <span className="text-[11px] font-bold uppercase tracking-[0.2em]">Liquid Safety Margin</span>
+                <Target className="h-5 w-5" />
+                <span className="text-[11px] font-bold uppercase tracking-[0.2em]">Monthly Spending Limit (Budget)</span>
               </div>
               <div className="flex flex-col sm:flex-row sm:items-baseline gap-4">
-                <span className="text-5xl sm:text-7xl font-black tracking-tighter">
-                  ₹<CountUp end={financialStats.safetyMargin} duration={800} />
+                <span className="text-6xl sm:text-8xl font-black tracking-tighter">
+                  ₹<CountUp end={financialStats.monthlyBudget} duration={800} />
                 </span>
                 <Badge variant="secondary" className="bg-white/20 text-white border-none text-[10px] font-bold px-3 py-1 uppercase tracking-widest w-fit">
-                  Capital Secure
+                  Budget Active
                 </Badge>
               </div>
             </div>
 
-            <div className="flex flex-col lg:flex-row gap-8 lg:items-end justify-between">
-              <div className="flex flex-wrap gap-6 sm:gap-12">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-1.5 opacity-70">
-                    <ArrowUpCircle className="h-3.5 w-3.5 text-teal-200" />
-                    <span className="text-[9px] font-bold uppercase tracking-widest">Monthly Inflow</span>
-                  </div>
-                  <p className="text-2xl font-bold">₹<CountUp end={financialStats.totalIncome} duration={800} /></p>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+              <div className="space-y-1">
+                <div className="flex items-center gap-1.5 opacity-70">
+                  <Wallet className="h-3.5 w-3.5" />
+                  <span className="text-[9px] font-bold uppercase tracking-widest">Monthly Inflow</span>
                 </div>
-                <div className="space-y-1">
-                  <div className="flex items-center gap-1.5 opacity-70">
-                    <ArrowDownCircle className="h-3.5 w-3.5 text-rose-200" />
-                    <span className="text-[9px] font-bold uppercase tracking-widest">Monthly Outflow</span>
-                  </div>
-                  <p className="text-2xl font-bold">₹<CountUp end={financialStats.currentMonthSpent} duration={800} /></p>
-                </div>
+                <p className="text-xl font-bold">₹<CountUp end={financialStats.monthlyInflow} duration={800} /></p>
               </div>
+              <div className="space-y-1">
+                <div className="flex items-center gap-1.5 opacity-70">
+                  <TrendingUp className="h-3.5 w-3.5" />
+                  <span className="text-[9px] font-bold uppercase tracking-widest">Ideal Saving</span>
+                </div>
+                <p className="text-xl font-bold">₹<CountUp end={financialStats.idealSaving} duration={800} /></p>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center gap-1.5 opacity-70 text-rose-200">
+                  <ArrowDownCircle className="h-3.5 w-3.5" />
+                  <span className="text-[9px] font-bold uppercase tracking-widest">Monthly Outflow</span>
+                </div>
+                <p className="text-xl font-bold">₹<CountUp end={financialStats.currentMonthSpent} duration={800} /></p>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center gap-1.5 opacity-70 text-teal-200">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  <span className="text-[9px] font-bold uppercase tracking-widest">Actual Savings</span>
+                </div>
+                <p className="text-xl font-bold">₹<CountUp end={financialStats.actualSaving} duration={800} /></p>
+              </div>
+            </div>
 
-              <div className="flex flex-wrap gap-3 w-full lg:w-auto">
-                <EditGoalsDialog triggerClassName="flex-1 bg-white/10 backdrop-blur-md text-white border-white/20 hover:bg-white/20 shadow-lg h-12 font-bold text-xs rounded-2xl px-6" />
-                <AddTransactionDialog triggerClassName="flex-1 bg-white text-blue-600 border-none hover:bg-white/90 shadow-xl h-12 font-bold text-xs rounded-2xl px-6" />
-              </div>
+            <div className="flex flex-wrap gap-3 pt-4">
+              <EditGoalsDialog triggerClassName="flex-1 bg-white/10 backdrop-blur-md text-white border-white/20 hover:bg-white/20 shadow-lg h-12 font-bold text-xs rounded-2xl px-6" />
+              <AddTransactionDialog triggerClassName="flex-1 bg-white text-blue-600 border-none hover:bg-white/90 shadow-xl h-12 font-bold text-xs rounded-2xl px-6" />
             </div>
           </div>
         </div>
 
-        {/* Storytelling: Pulse Indicators */}
+        {/* Daily Spending Zone */}
         <section className="space-y-4">
           <div className="flex items-center gap-2 px-1">
-            <Activity className="h-4 w-4 text-primary" />
-            <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">Pulse Indicators</h2>
+            <Zap className="h-4 w-4 text-primary" />
+            <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">Daily Spending Zone</h2>
           </div>
-          <SmartInsights transactions={transactions || []} />
+          <DailySpendingChart transactions={transactions || []} />
         </section>
 
-        {/* Progress & Health Gauges */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <Card className="soft-shadow border-none bg-card">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Budget Velocity</p>
-                <Target className="h-4 w-4 text-primary" />
-              </div>
-              <div className="text-2xl font-black">₹<CountUp end={financialStats.totalBudget} duration={800} /></div>
-              <div className="mt-6 space-y-2">
-                <div className="flex justify-between text-[10px] font-bold uppercase text-muted-foreground">
-                  <span>Usage</span>
-                  <span>{financialStats.totalBudget > 0 ? Math.round((financialStats.currentMonthSpent / financialStats.totalBudget) * 100) : 0}%</span>
-                </div>
-                <Progress value={Math.min(100, financialStats.totalBudget > 0 ? (financialStats.currentMonthSpent / financialStats.totalBudget) * 100 : 0)} className="h-2" />
-              </div>
-            </CardContent>
-          </Card>
-
-          <SavingsGauge current={financialStats.safetyMargin} goal={financialStats.targetSafetyMargin} />
-
-          <Card className="soft-shadow border-none bg-card">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Liquid Target</p>
-                <ShieldCheck className="h-4 w-4 text-emerald-500" />
-              </div>
-              <div className="text-2xl font-black">₹<CountUp end={financialStats.targetSafetyMargin} duration={800} /></div>
-              <p className="text-[10px] text-muted-foreground mt-4 uppercase font-bold tracking-tighter italic">Monthly survival buffer.</p>
-            </CardContent>
-          </Card>
-
-          <Card className="soft-shadow border-none bg-primary text-primary-foreground">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <p className="text-[10px] font-bold uppercase tracking-widest opacity-80">Health Index</p>
-                <Activity className="h-4 w-4 opacity-70" />
-              </div>
-              <div className="text-4xl font-black"><CountUp end={Math.round(financialStats.healthScore)} duration={800} /></div>
-              <p className="text-[10px] opacity-70 mt-4 uppercase font-bold tracking-[0.2em]">Efficiency Score</p>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Detailed Analysis & Activity Log */}
+        {/* Distribution & Activity */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-8">
-            <DailySpendingChart transactions={transactions || []} />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <SpendingSummary transactions={transactions || []} />
               <MonthlyTrendChart transactions={transactions || []} />
@@ -335,9 +283,19 @@ export default function Dashboard() {
           </div>
           
           <div className="space-y-8">
-            <AIInsights transactions={transactions || []} />
-            
-            {/* Activity Log: Limited to 5 items with Eye-Catching View All */}
+             <Card className="soft-shadow border-none bg-card">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Financial Health</p>
+                  <Activity className="h-4 w-4 text-primary" />
+                </div>
+                <div className="text-4xl font-black"><CountUp end={Math.round(financialStats.healthScore)} duration={800} /></div>
+                <p className="text-[10px] opacity-70 mt-4 uppercase font-bold tracking-[0.2em]">Efficiency Index</p>
+              </CardContent>
+            </Card>
+
+            <SavingsGauge current={financialStats.actualSaving} goal={financialStats.idealSaving} />
+
             <Card className="soft-shadow border-none overflow-hidden bg-card">
               <CardHeader className="p-6 border-b flex flex-row items-center justify-between">
                 <CardTitle className="text-lg font-bold">Activity Log</CardTitle>
@@ -355,16 +313,16 @@ export default function Dashboard() {
                 <div className="divide-y">
                   {transactions?.length ? (
                     transactions.slice(0, 5).map((tx) => (
-                      <div key={tx.id} className="flex items-center justify-between p-5 hover:bg-muted/30 transition-colors gap-4 group">
+                      <div key={tx.id} className="flex items-center justify-between p-5 hover:bg-muted/30 transition-colors gap-4">
                         <div className="flex items-center gap-4 min-w-0 flex-1">
                           <div className={cn(
-                            "w-10 h-10 rounded-xl flex items-center justify-center font-bold text-xs uppercase border shrink-0 soft-shadow transition-transform group-hover:scale-105",
+                            "w-10 h-10 rounded-xl flex items-center justify-center font-bold text-xs uppercase border shrink-0 soft-shadow",
                             getCategoryColor(tx.category)
                           )}>
                             {(tx.category || '??').substring(0, 2)}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="text-sm font-bold truncate group-hover:text-primary transition-colors">{tx.description}</p>
+                            <p className="text-sm font-bold truncate">{tx.description}</p>
                             <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-1 font-medium">{getFriendlyCategory(tx.category || 'Misc')}</p>
                           </div>
                         </div>

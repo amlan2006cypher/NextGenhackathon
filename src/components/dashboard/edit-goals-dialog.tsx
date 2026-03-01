@@ -94,22 +94,21 @@ export function EditGoalsDialog({ triggerClassName }: EditGoalsDialogProps) {
           <Edit2 className="h-3.5 w-3.5" /> Edit Goals
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-[425px] rounded-[2rem] border-none soft-shadow p-8">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+          <DialogTitle className="flex items-center gap-2 text-xl font-black">
             <Target className="h-5 w-5 text-primary" />
-            Customize Financial Goals
+            Financial Goals
           </DialogTitle>
-          <DialogDescription>
-            Set your overall monthly spending limit and target savings.
+          <DialogDescription className="text-xs font-bold uppercase tracking-widest opacity-60">
+            Configure your monthly inflow and limits.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4 py-4">
+        <form onSubmit={handleSubmit} className="space-y-6 py-4">
           <div className="grid gap-5">
             <div className="grid gap-2">
-              <Label htmlFor="monthlyInflow" className="font-semibold flex items-center gap-2">
-                <Wallet className="h-4 w-4 text-teal-600" />
-                Monthly Income / Inflow (₹)
+              <Label htmlFor="monthlyInflow" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">
+                Monthly Inflow (Income)
               </Label>
               <Input
                 id="monthlyInflow"
@@ -118,13 +117,12 @@ export function EditGoalsDialog({ triggerClassName }: EditGoalsDialogProps) {
                 value={formData.monthlyInflow}
                 onChange={(e) => setFormData(prev => ({ ...prev, monthlyInflow: e.target.value }))}
                 required
+                className="h-12 rounded-2xl bg-muted/30 border-none px-4"
               />
-              <p className="text-[10px] text-muted-foreground">Your primary monthly take-home income.</p>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="globalMonthlyBudget" className="font-semibold flex items-center gap-2">
-                <Target className="h-4 w-4 text-primary" />
-                Monthly Spending Limit (₹)
+              <Label htmlFor="globalMonthlyBudget" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">
+                Monthly Budget (Spending Limit)
               </Label>
               <Input
                 id="globalMonthlyBudget"
@@ -133,28 +131,14 @@ export function EditGoalsDialog({ triggerClassName }: EditGoalsDialogProps) {
                 value={formData.globalMonthlyBudget}
                 onChange={(e) => setFormData(prev => ({ ...prev, globalMonthlyBudget: e.target.value }))}
                 required
+                className="h-12 rounded-2xl bg-muted/30 border-none px-4"
               />
-              <p className="text-[10px] text-muted-foreground">This is your hard limit for all expenses combined.</p>
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="targetSafetyMargin" className="font-semibold flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-green-600" />
-                Target Safety Margin (₹)
-              </Label>
-              <Input
-                id="targetSafetyMargin"
-                type="number"
-                placeholder="e.g. 10000"
-                value={formData.targetSafetyMargin}
-                onChange={(e) => setFormData(prev => ({ ...prev, targetSafetyMargin: e.target.value }))}
-              />
-              <p className="text-[10px] text-muted-foreground">The "buffer" or savings goal you want to maintain each month.</p>
             </div>
           </div>
           <DialogFooter className="pt-4">
-            <Button type="submit" className="w-full h-11 font-bold" disabled={isSaving}>
-              {isSaving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-              Update My Goals
+            <Button type="submit" className="w-full h-14 font-black rounded-2xl text-lg shadow-xl hover:scale-[1.02] transition-transform" disabled={isSaving}>
+              {isSaving ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : null}
+              Update Goals
             </Button>
           </DialogFooter>
         </form>
