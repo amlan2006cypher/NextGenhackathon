@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useRef, useMemo } from 'react';
@@ -126,7 +125,7 @@ export function LifestyleInsights({ transactions }: LifestyleInsightsProps) {
         <div className="space-y-1">
           <CardTitle className="text-lg font-bold flex items-center gap-2">
             <Zap className="h-5 w-5 text-accent animate-pulse" />
-            2️⃣ Spending Trend Insights
+            Spending Trend Insights
           </CardTitle>
           <CardDescription className="text-xs">Spotting behavioral patterns and growth trends</CardDescription>
         </div>
