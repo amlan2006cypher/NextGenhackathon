@@ -4,7 +4,7 @@
 import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { TrendingUp, Tag, ArrowUpRight, ArrowDownRight, Minus, Zap, Target } from 'lucide-react';
-import { startOfMonth, subMonths, isSameMonth, parseISO, getDay } from 'date-fns';
+import { startOfMonth, subMonths, isSameMonth, parseISO, getDay, getDaysInMonth, getDate } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { CountUp } from '@/components/ui/count-up';
 import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
@@ -110,9 +110,16 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
     const mostFreqDayIndex = dayEntries.reduce((a, b) => a[1] > b[1] ? a : b)[0];
     const mostFreqDay = daysOfWeek[parseInt(mostFreqDayIndex)];
 
-    // 4. Daily limit calculation
+    // 4. Dynamic Daily Limit Calculation
+    // Formula: (Monthly Budget - Total Spent So Far) / (Total Days in Month - Current Day + 1)
     const budget = overview?.globalMonthlyBudget || 0;
-    const dailyLimit = budget / 30;
+    const remainingBudget = budget - currentTotal;
+    const totalDaysInMonth = getDaysInMonth(now);
+    const currentDay = getDate(now);
+    const remainingDays = totalDaysInMonth - currentDay + 1;
+    
+    // We handle negative remaining budget by defaulting to 0 suggested spend
+    const dailyLimit = remainingDays > 0 ? Math.max(0, remainingBudget / remainingDays) : 0;
 
     return {
       highestCategory: {

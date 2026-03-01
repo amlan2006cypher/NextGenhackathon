@@ -20,7 +20,7 @@ import { collection, query, orderBy, doc } from 'firebase/firestore';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { CountUp } from '@/components/ui/count-up';
-import { format, parseISO, subDays, isSameMonth } from 'date-fns';
+import { format, parseISO, subDays, isSameMonth, getDaysInMonth } from 'date-fns';
 
 export default function Dashboard() {
   const { user, isUserLoading: isAuthLoading } = useUser();
@@ -91,7 +91,11 @@ export default function Dashboard() {
 
   const savingsStreak = useMemo(() => {
     if (!transactions || !overview?.globalMonthlyBudget) return 0;
-    const dailyLimit = (overview.globalMonthlyBudget) / 30;
+    
+    const now = new Date();
+    const daysInMonth = getDaysInMonth(now);
+    const dailyLimit = (overview.globalMonthlyBudget) / daysInMonth;
+    
     const dailyExpenses: Record<string, number> = {};
     transactions.forEach(t => {
       if (t.amount < 0 && t.date) {
@@ -99,14 +103,22 @@ export default function Dashboard() {
         dailyExpenses[dStr] = (dailyExpenses[dStr] || 0) + Math.abs(t.amount);
       }
     });
+    
     let streak = 0;
     const today = new Date();
     for (let i = 0; i < 365; i++) {
       const checkDate = subDays(today, i);
       const dStr = format(checkDate, 'yyyy-MM-dd');
       const spent = dailyExpenses[dStr] || 0;
-      if (spent <= dailyLimit) streak++;
-      else { if (i === 0) return 0; break; }
+      
+      if (spent <= dailyLimit) {
+        streak++;
+      } else {
+        // Only break if it's not today (allow user to fix today's overspending before day ends?)
+        // Actually, logic is usually strict: if you failed yesterday, streak ends.
+        if (i === 0) return 0; 
+        break;
+      }
     }
     return streak;
   }, [transactions, overview]);
