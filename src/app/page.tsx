@@ -99,7 +99,8 @@ export default function LandingPage() {
             <div className="relative z-10 space-y-12">
               <div className="flex items-center gap-4 transition-transform duration-500 ease-out hover:translate-x-1">
                 <span className="text-3xl font-black tracking-tighter">
-                  BeKanjoos
+                  <span className="text-blue-500">Be</span>
+                  <span className="text-teal-400">Kanjoos</span>
                 </span>
               </div>
               
@@ -313,9 +314,9 @@ export default function LandingPage() {
       </section>
 
       {/* SECTION 3: GET STARTED CTA */}
-      <section className="pt-4 pb-24 px-4 bg-[#F8FAFC]">
+      <section className="pt-4 pb-16 px-4 bg-[#F8FAFC]">
         <div className="container mx-auto max-w-5xl">
-          <div className="bg-[radial-gradient(circle_at_center,_#1e3a8a_0%,_#172554_60%)] rounded-[2.5rem] p-12 sm:p-20 text-white soft-shadow text-center space-y-10 relative overflow-hidden">
+          <div className="bg-[radial-gradient(circle_at_center,_#1e3a8a_0%,_#172554_60%)] rounded-[2.5rem] p-10 sm:p-14 text-white soft-shadow text-center space-y-10 relative overflow-hidden">
             {/* Subtle Noise Texture Overlay */}
             <div className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-overlay" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3%3Cfilter id='noiseFilter'%3%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3%3C/filter%23rect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3%3C/svg%3")` }} />
             
