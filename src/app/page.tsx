@@ -190,8 +190,8 @@ export default function LandingPage() {
         </div>
       </div>
       
-      <div className="fixed bottom-6 text-center text-[10px] font-medium tracking-tight text-slate-400 w-full left-0 px-4">
-        <div className="flex items-center justify-center gap-2 mb-1">
+      <div className="fixed bottom-6 left-6 text-left text-[10px] font-medium tracking-tight text-slate-400 max-w-xs px-4">
+        <div className="flex items-center gap-2 mb-1">
           <ShieldCheck className="h-3 w-3 text-teal-400/60" />
           <span>Secured by BeKanjoos Enterprise Grade Network</span>
         </div>
