@@ -11,6 +11,7 @@ import { ShieldCheck, TrendingUp, Smartphone, CreditCard, Loader2, Eye, EyeOff, 
 import { useAuth, initiateAnonymousSignIn, useUser } from '@/firebase';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
+import { BKLogo } from '@/components/brand/bk-logo';
 
 export default function LandingPage() {
   const router = useRouter();
@@ -111,10 +112,7 @@ export default function LandingPage() {
             <div className="absolute top-[-10%] left-[-10%] w-[80%] h-[80%] bg-indigo-600/20 rounded-full mix-blend-screen filter blur-3xl opacity-40 animate-blob" />
             <div className="relative z-10 space-y-12">
               <div className="flex items-center gap-4">
-                <span className="text-3xl font-black tracking-tighter">
-                  <span className="text-blue-500">Be</span>
-                  <span className="text-teal-400">Kanjoos</span>
-                </span>
+                <BKLogo size={80} showTagline={true} className="items-start" />
               </div>
               <div className="space-y-6 pt-10 max-w-sm">
                 <h1 className="text-3xl lg:text-5xl font-black leading-tight tracking-tighter">
@@ -123,7 +121,7 @@ export default function LandingPage() {
                   Momentum.
                 </h1>
                 <p className="text-lg text-slate-400 font-medium leading-relaxed">
-                  Track smart, spend smart. Total control over every rupee.
+                  Total control over every rupee.
                 </p>
               </div>
             </div>
@@ -143,7 +141,7 @@ export default function LandingPage() {
           </div>
           <div className="w-full md:w-1/2 bg-white p-10 lg:p-14 flex flex-col justify-center">
             <div className="max-w-sm mx-auto w-full space-y-10">
-              <div className="space-y-3">
+              <div className="space-y-3 text-center md:text-left">
                 <h2 className="text-4xl font-black tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-teal-400">
                   {authMode === 'login' ? 'Welcome Back' : 'Get Started'}
                 </h2>

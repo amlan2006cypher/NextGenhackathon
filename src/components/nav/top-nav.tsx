@@ -25,6 +25,7 @@ import { useState, useMemo } from 'react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { signOut } from 'firebase/auth';
 import { useAuth, useUser } from '@/firebase';
+import { BKLogo } from '@/components/brand/bk-logo';
 
 const NAV_ITEMS = [
   { label: 'Overview', href: '/dashboard', icon: LayoutDashboard },
@@ -56,14 +57,11 @@ export function TopNav() {
 
   return (
     <div className="w-full px-4 pt-4">
-      <header className="container mx-auto h-16 bg-card/80 backdrop-blur-md border border-border/40 rounded-2xl shadow-xl flex items-center justify-between px-6 transition-all duration-500">
-        {/* Left: Brand Name */}
+      <header className="container mx-auto h-20 bg-card/80 backdrop-blur-md border border-border/40 rounded-2xl shadow-xl flex items-center justify-between px-6 transition-all duration-500">
+        {/* Left: Brand Logo */}
         <div className="flex items-center gap-8 min-w-[150px]">
           <Link href="/dashboard" className="flex items-center gap-2 group">
-            <span className="text-xl font-bold tracking-tight">
-              <span className="text-primary">Be</span>
-              <span className="text-accent">Kanjoos</span>
-            </span>
+            <BKLogo size={32} />
           </Link>
 
           {/* Mobile Menu */}
@@ -76,8 +74,7 @@ export function TopNav() {
             <SheetContent side="left" className="bg-card/95 backdrop-blur-lg">
               <SheetHeader className="text-left mb-8">
                 <SheetTitle className="flex items-center gap-2">
-                   <span className="text-primary">Be</span>
-                   <span className="text-accent">Kanjoos</span>
+                   <BKLogo size={40} showTagline={true} />
                 </SheetTitle>
               </SheetHeader>
               <nav className="flex flex-col gap-4">
