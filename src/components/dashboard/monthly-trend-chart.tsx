@@ -40,7 +40,7 @@ export function MonthlyTrendChart({ transactions }: MonthlyTrendChartProps) {
   }, []);
 
   const chartData = useMemo(() => {
-    if (!transactions || !isMounted) return [];
+    if (!isMounted) return [];
 
     // Parse the selected date to find the end point of our 6-month trend
     const [year, month] = selectedMonthDate.split('-').map(Number);
@@ -53,7 +53,7 @@ export function MonthlyTrendChart({ transactions }: MonthlyTrendChartProps) {
 
     return targetMonths.map(monthDate => {
       const monthStr = format(monthDate, 'MMM yy');
-      const totalSpent = transactions
+      const totalSpent = (transactions || [])
         .filter(t => {
           const tDate = typeof t.date === 'string' ? parseISO(t.date) : new Date(t.date);
           return isSameMonth(tDate, monthDate) && t.amount < 0;
@@ -117,7 +117,12 @@ export function MonthlyTrendChart({ transactions }: MonthlyTrendChartProps) {
                 dy={10}
               />
               <YAxis 
-                hide 
+                axisLine={false}
+                tickLine={false}
+                tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))', fontWeight: 500 }}
+                tickFormatter={(value) => `₹${value >= 1000 ? (value / 1000).toFixed(0) + 'k' : value}`}
+                dx={-10}
+                domain={[0, 'auto']}
               />
               <Tooltip 
                 cursor={{ stroke: 'hsl(var(--primary))', strokeWidth: 1, strokeDasharray: '4 4' }}

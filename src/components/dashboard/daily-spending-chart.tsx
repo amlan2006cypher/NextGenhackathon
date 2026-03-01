@@ -56,7 +56,7 @@ export function DailySpendingChart({ transactions }: DailySpendingChartProps) {
   }, []);
 
   const dailyData = useMemo(() => {
-    if (!transactions || !isMounted) return [];
+    if (!isMounted) return [];
 
     const [year, month] = selectedMonthDate.split('-').map(Number);
     const targetDate = new Date(year, month - 1, 1);
@@ -67,7 +67,7 @@ export function DailySpendingChart({ transactions }: DailySpendingChartProps) {
     const daysInMonth = eachDayOfInterval({ start, end });
 
     return daysInMonth.map(day => {
-      const dailyTotal = transactions
+      const dailyTotal = (transactions || [])
         .filter(t => {
           const tDate = typeof t.date === 'string' ? parseISO(t.date) : new Date(t.date);
           return isSameDay(tDate, day) && t.amount < 0;
@@ -83,24 +83,29 @@ export function DailySpendingChart({ transactions }: DailySpendingChartProps) {
   }, [transactions, selectedMonthDate, isMounted]);
 
   const barData = useMemo(() => {
-    if (!transactions || !isMounted) return [];
+    if (!isMounted) return [];
 
     const [year, month] = selectedMonthDate.split('-').map(Number);
     const targetMonthDate = new Date(year, month - 1, 1);
 
     const categories: Record<string, number> = {};
     
-    transactions.forEach(t => {
-      const tDate = typeof t.date === 'string' ? parseISO(t.date) : new Date(t.date);
-      if (isSameMonth(tDate, targetMonthDate) && t.amount < 0) {
-        const cat = t.category || 'Misc';
-        categories[cat] = (categories[cat] || 0) + Math.abs(t.amount);
-      }
-    });
+    if (transactions && transactions.length > 0) {
+      transactions.forEach(t => {
+        const tDate = typeof t.date === 'string' ? parseISO(t.date) : new Date(t.date);
+        if (isSameMonth(tDate, targetMonthDate) && t.amount < 0) {
+          const cat = t.category || 'Misc';
+          categories[cat] = (categories[cat] || 0) + Math.abs(t.amount);
+        }
+      });
+    }
 
-    return Object.entries(categories)
+    const result = Object.entries(categories)
       .map(([name, amount]) => ({ name, amount }))
       .sort((a, b) => b.amount - a.amount);
+
+    // If empty, return a placeholder to keep the chart structure
+    return result.length > 0 ? result : [{ name: 'None', amount: 0 }];
   }, [transactions, selectedMonthDate, isMounted]);
 
   if (!isMounted) return null;
@@ -177,6 +182,8 @@ export function DailySpendingChart({ transactions }: DailySpendingChartProps) {
                   tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))', fontWeight: 500 }}
                   tickFormatter={(value) => `₹${value >= 1000 ? (value / 1000).toFixed(0) + 'k' : value}`}
                   dx={-10}
+                  domain={[0, 'auto']}
+                  allowDataOverflow={false}
                 />
                 <Tooltip 
                   cursor={{ stroke: 'hsl(var(--primary))', strokeWidth: 1, strokeDasharray: '4 4' }}
@@ -234,6 +241,7 @@ export function DailySpendingChart({ transactions }: DailySpendingChartProps) {
                   tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))', fontWeight: 500 }}
                   tickFormatter={(value) => `₹${value >= 1000 ? (value / 1000).toFixed(0) + 'k' : value}`}
                   dx={-10}
+                  domain={[0, 'auto']}
                 />
                 <Tooltip 
                   cursor={{ fill: 'hsl(var(--primary))', opacity: 0.03 }}
@@ -265,7 +273,7 @@ export function DailySpendingChart({ transactions }: DailySpendingChartProps) {
                   {barData.map((entry, index) => (
                     <Cell 
                       key={`cell-${index}`} 
-                      fill={COLORS[index % COLORS.length]} 
+                      fill={entry.amount === 0 ? 'transparent' : COLORS[index % COLORS.length]} 
                       className="transition-all duration-300 hover:opacity-80"
                     />
                   ))}
