@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { TopNav } from '@/components/nav/top-nav';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -21,13 +21,18 @@ import {
   AlertDialogTitle, 
   AlertDialogTrigger 
 } from '@/components/ui/alert-dialog';
-import { useUser, useFirestore, useDoc, useMemoFirebase, setDocumentNonBlocking } from '@/firebase';
-import { doc, deleteDoc } from 'firebase/firestore';
+import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase, setDocumentNonBlocking } from '@/firebase';
+import { doc, deleteDoc, collection, query, orderBy } from 'firebase/firestore';
 import { updateProfile, deleteUser } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
-import { User, Edit2, Save, X, Loader2, ShieldCheck, Mail, Phone, Calendar, History, Trash2, Camera, CheckCircle2, AlertCircle } from 'lucide-react';
+import { 
+  User, Edit2, Save, X, Loader2, ShieldCheck, Mail, Phone, 
+  Calendar, History, Trash2, Camera, CheckCircle2, AlertCircle,
+  Wallet, Target, TrendingUp, ArrowUpRight, Activity
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
+import { format, parseISO, startOfMonth, isSameMonth } from 'date-fns';
+import { CountUp } from '@/components/ui/count-up';
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -48,6 +53,23 @@ export default function ProfilePage() {
 
   const { data: profileData } = useDoc(userProfileRef);
 
+  const overviewRef = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return doc(db, 'users', user.uid, 'financialOverview', 'main');
+  }, [db, user]);
+
+  const { data: overview } = useDoc(overviewRef);
+
+  const transactionsQuery = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return query(
+      collection(db, 'users', user.uid, 'transactions'),
+      orderBy('date', 'desc')
+    );
+  }, [db, user]);
+
+  const { data: transactions } = useCollection(transactionsQuery);
+
   const [formData, setFormData] = useState({
     fullName: '',
     phoneNumber: '',
@@ -66,7 +88,6 @@ export default function ProfilePage() {
       });
     }
 
-    // Safely format dates after mount to avoid hydration mismatch
     if (user?.metadata.creationTime) {
       try {
         setJoinDate(format(new Date(user.metadata.creationTime), 'PPP'));
@@ -83,19 +104,50 @@ export default function ProfilePage() {
     }
   }, [profileData, user]);
 
+  const stats = useMemo(() => {
+    if (!transactions) return { totalSaved: 0, highestSavingsMonth: '---', avgMonthlyExpense: 0 };
+
+    const monthlyData: Record<string, { income: number; expense: number }> = {};
+    let totalSaved = 0;
+
+    transactions.forEach(t => {
+      totalSaved += t.amount;
+      const d = typeof t.date === 'string' ? parseISO(t.date) : t.date;
+      const monthKey = format(d, 'yyyy-MM');
+      
+      if (!monthlyData[monthKey]) monthlyData[monthKey] = { income: 0, expense: 0 };
+      if (t.amount > 0) monthlyData[monthKey].income += t.amount;
+      else monthlyData[monthKey].expense += Math.abs(t.amount);
+    });
+
+    const savingsByMonth = Object.entries(monthlyData).map(([month, data]) => ({
+      month: format(parseISO(`${month}-01`), 'MMMM yyyy'),
+      savings: data.income - data.expense,
+      expense: data.expense
+    }));
+
+    const highestMonth = savingsByMonth.length > 0 
+      ? savingsByMonth.reduce((a, b) => a.savings > b.savings ? a : b).month 
+      : '---';
+
+    const avgExpense = savingsByMonth.length > 0
+      ? savingsByMonth.reduce((sum, m) => sum + m.expense, 0) / savingsByMonth.length
+      : 0;
+
+    return { totalSaved, highestSavingsMonth: highestMonth, avgMonthlyExpense: avgExpense };
+  }, [transactions]);
+
   const handleSave = async () => {
     if (!user || !userProfileRef) return;
-
     setIsSaving(true);
     try {
       await updateProfile(user, { displayName: formData.fullName });
-
       const nameParts = formData.fullName.split(' ');
       const firstName = nameParts[0] || '';
       const lastName = nameParts.slice(1).join(' ') || '';
-
       const now = new Date().toISOString();
-      const updatedProfile = {
+      
+      setDocumentNonBlocking(userProfileRef, {
         id: user.uid,
         email: user.email,
         fullName: formData.fullName,
@@ -104,55 +156,26 @@ export default function ProfilePage() {
         phoneNumber: formData.phoneNumber,
         updatedAt: now,
         createdAt: profileData?.createdAt || now
-      };
+      }, { merge: true });
 
-      setDocumentNonBlocking(userProfileRef, updatedProfile, { merge: true });
-
-      toast({
-        title: "Profile Updated",
-        description: "Your details have been synchronized."
-      });
+      toast({ title: "Profile Updated", description: "Changes synced successfully." });
       setIsEditing(false);
     } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Update Failed",
-        description: error.message || "An error occurred."
-      });
+      toast({ variant: "destructive", title: "Update Failed", description: error.message });
     } finally {
       setIsSaving(false);
     }
   };
 
   const handleDeleteAccount = async () => {
-    if (!user || !userProfileRef || !db) return;
-
+    if (!user || !userProfileRef) return;
     try {
       await deleteDoc(userProfileRef);
       await deleteUser(user);
-      
-      toast({ title: "Account Purged", description: "Your profile has been permanently erased." });
       router.push('/');
+      toast({ title: "Account Purged" });
     } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Security Violation",
-        description: "Fresh login required for this sensitive operation. Please sign out and sign back in."
-      });
-    }
-  };
-
-  const handleAvatarClick = () => {
-    fileInputRef.current?.click();
-  };
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      toast({ title: "Upload Started", description: "Preparing profile image..." });
-      setTimeout(() => {
-        toast({ title: "Success", description: "Profile image updated successfully (simulation)." });
-      }, 1000);
+      toast({ variant: "destructive", title: "Security Violation", description: "Fresh login required." });
     }
   };
 
@@ -165,150 +188,218 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-20 subtle-gradient">
+    <div className="min-h-screen bg-background pb-20">
       <TopNav />
-      <main className="container mx-auto px-4 py-12 flex justify-center animate-in fade-in slide-in-from-bottom-6 duration-700">
-        <Card className="w-full max-w-3xl soft-shadow border-none bg-card rounded-[2.5rem] overflow-hidden">
-          <div className="h-40 bg-gradient-to-r from-primary via-indigo-600 to-accent relative">
-            <div className="absolute -bottom-20 left-1/2 -translate-x-1/2">
-              <div className="relative group">
-                <Avatar className="h-40 w-40 border-8 border-background soft-shadow bg-background cursor-pointer hover:opacity-95 transition-opacity" onClick={handleAvatarClick}>
-                  <AvatarImage src={`https://picsum.photos/seed/${user?.uid}/400/400`} />
-                  <AvatarFallback className="bg-muted text-muted-foreground font-bold">BK</AvatarFallback>
-                </Avatar>
-                <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
-                <button onClick={handleAvatarClick} className="absolute bottom-2 right-2 p-2.5 bg-primary text-primary-foreground rounded-full shadow-xl hover:scale-110 transition-transform border-2 border-background">
-                  <Camera className="h-5 w-5" />
-                </button>
+      <main className="container mx-auto px-4 py-8 animate-in fade-in slide-in-from-bottom-6 duration-700">
+        
+        {/* Header Section */}
+        <div className="relative mb-8 rounded-[2rem] overflow-hidden soft-shadow bg-gradient-to-r from-blue-700 via-indigo-700 to-teal-500 h-48 sm:h-64 flex items-center px-8 sm:px-12">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32 blur-3xl pointer-events-none" />
+          <div className="flex flex-col sm:flex-row items-center gap-6 relative z-10">
+            <div className="relative group">
+              <Avatar className="h-24 w-24 sm:h-32 sm:w-32 border-4 border-white/20 soft-shadow bg-background cursor-pointer hover:scale-105 transition-transform" onClick={() => fileInputRef.current?.click()}>
+                <AvatarImage src={`https://picsum.photos/seed/${user?.uid}/400/400`} />
+                <AvatarFallback className="bg-muted text-muted-foreground font-bold">BK</AvatarFallback>
+              </Avatar>
+              <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={() => toast({ title: "Avatar update simulated" })} />
+              <button className="absolute bottom-0 right-0 p-2 bg-primary text-white rounded-full shadow-lg border-2 border-background">
+                <Camera className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="text-center sm:text-left text-white">
+              <h1 className="text-3xl font-black tracking-tighter">{formData.fullName || 'User Profile'}</h1>
+              <div className="flex flex-wrap justify-center sm:justify-start items-center gap-2 mt-2 opacity-80">
+                <Badge className="bg-white/20 text-white border-none text-[10px] uppercase font-black tracking-widest px-3">
+                  UID: {user?.uid.substring(0, 8)}
+                </Badge>
+                {user?.emailVerified && (
+                  <Badge className="bg-emerald-400 text-emerald-950 border-none text-[10px] uppercase font-black tracking-widest px-3">
+                    Verified
+                  </Badge>
+                )}
               </div>
             </div>
           </div>
+        </div>
 
-          <CardHeader className="pt-24 pb-8 text-center">
-            <CardTitle className="text-3xl font-black tracking-tight">Account Section</CardTitle>
-            <div className="flex items-center justify-center gap-2 mt-2">
-              <Badge variant="secondary" className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5">
-                UID: {user?.uid.substring(0, 8)}...
-              </Badge>
-              {user?.emailVerified ? (
-                <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-[10px] font-bold px-2 py-0.5">
-                  <CheckCircle2 className="h-3 w-3 mr-1" /> Verified
-                </Badge>
-              ) : (
-                <Badge variant="destructive" className="bg-rose-500/10 text-rose-600 border-rose-500/20 text-[10px] font-bold px-2 py-0.5">
-                  <AlertCircle className="h-3 w-3 mr-1" /> Unverified
-                </Badge>
-              )}
-            </div>
-          </CardHeader>
-
-          <CardContent className="px-8 md:px-12 space-y-10">
-            <div className="space-y-6">
-              <div className="flex items-center gap-2 pb-2 border-b">
-                <ShieldCheck className="h-5 w-5 text-primary" />
-                <h3 className="text-sm font-black uppercase tracking-widest">Identity Settings</h3>
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div className="space-y-2 md:col-span-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Full Name</Label>
-                  <Input
-                    value={formData.fullName}
-                    onChange={(e) => setFormData(p => ({ ...p, fullName: e.target.value }))}
-                    disabled={!isEditing}
-                    placeholder="Enter full name"
-                    className={cn("bg-muted/30 border-none h-12 rounded-2xl transition-all", isEditing && "bg-background ring-2 ring-primary/20")}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Email (Read Only)</Label>
-                  <div className="relative">
-                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input value={user?.email || ''} disabled className="bg-muted/20 border-none h-12 rounded-2xl pl-11 opacity-60" />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          
+          {/* Left Column: Identity & Settings */}
+          <div className="lg:col-span-2 space-y-8">
+            <Card className="soft-shadow border-none bg-card rounded-[1.5rem] overflow-hidden">
+              <CardHeader className="p-8 border-b border-border/10">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-primary/10 rounded-xl">
+                    <ShieldCheck className="h-5 w-5 text-primary" />
                   </div>
+                  <CardTitle className="text-xl font-bold">Identity & Settings</CardTitle>
                 </div>
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Phone Number</Label>
-                  <div className="relative">
-                    <Phone className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent className="p-8 space-y-10">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <div className="space-y-2 md:col-span-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Full Name</Label>
                     <Input
-                      value={formData.phoneNumber}
-                      onChange={(e) => setFormData(p => ({ ...p, phoneNumber: e.target.value }))}
+                      value={formData.fullName}
+                      onChange={(e) => setFormData(p => ({ ...p, fullName: e.target.value }))}
                       disabled={!isEditing}
-                      placeholder="+91 XXXXX XXXXX"
-                      className={cn("bg-muted/30 border-none h-12 rounded-2xl pl-11 transition-all", isEditing && "bg-background ring-2 ring-primary/20")}
+                      placeholder="Enter full name"
+                      className={cn("h-12 rounded-2xl bg-muted/30 border-none transition-all", isEditing && "bg-background ring-2 ring-primary/20")}
                     />
                   </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-6">
-              <div className="flex items-center gap-2 pb-2 border-b">
-                <History className="h-5 w-5 text-primary" />
-                <h3 className="text-sm font-black uppercase tracking-widest">System Audit</h3>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-4 bg-muted/10 rounded-2xl border flex items-center gap-4">
-                  <Calendar className="h-5 w-5 text-primary/60" />
-                  <div>
-                    <p className="text-[9px] font-bold uppercase text-muted-foreground tracking-widest">Date Joined</p>
-                    <p className="text-sm font-bold text-foreground">{joinDate || '...'}</p>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Email</Label>
+                    <div className="relative">
+                      <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Input value={user?.email || ''} disabled className="h-12 rounded-2xl bg-muted/10 border-none pl-11 opacity-60" />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Phone Number</Label>
+                    <div className="relative">
+                      <Phone className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        value={formData.phoneNumber}
+                        onChange={(e) => setFormData(p => ({ ...p, phoneNumber: e.target.value }))}
+                        disabled={!isEditing}
+                        placeholder="+91 XXXXX XXXXX"
+                        className={cn("h-12 rounded-2xl bg-muted/30 border-none pl-11 transition-all", isEditing && "bg-background ring-2 ring-primary/20")}
+                      />
+                    </div>
                   </div>
                 </div>
-                <div className="p-4 bg-muted/10 rounded-2xl border flex items-center gap-4">
-                  <History className="h-5 w-5 text-primary/60" />
-                  <div>
-                    <p className="text-[9px] font-bold uppercase text-muted-foreground tracking-widest">Last Activity</p>
-                    <p className="text-sm font-bold text-foreground">{lastLogin || '...'}</p>
+
+                <div className="pt-6 border-t border-border/10">
+                  <h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-4">Account Metadata</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="p-4 bg-muted/20 rounded-2xl border flex items-center gap-4">
+                      <Calendar className="h-5 w-5 text-primary/60" />
+                      <div>
+                        <p className="text-[9px] font-bold uppercase text-muted-foreground tracking-widest">Date Joined</p>
+                        <p className="text-sm font-bold">{joinDate || '...'}</p>
+                      </div>
+                    </div>
+                    <div className="p-4 bg-muted/20 rounded-2xl border flex items-center gap-4">
+                      <History className="h-5 w-5 text-primary/60" />
+                      <div>
+                        <p className="text-[9px] font-bold uppercase text-muted-foreground tracking-widest">Last Activity</p>
+                        <p className="text-sm font-bold">{lastLogin || '...'}</p>
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </div>
-          </CardContent>
+              </CardContent>
+              <CardFooter className="p-8 bg-muted/10 border-t flex flex-wrap gap-4 items-center justify-between">
+                <div className="flex gap-3">
+                  {!isEditing ? (
+                    <Button onClick={() => setIsEditing(true)} className="gap-2 font-black px-8 h-12 rounded-2xl soft-shadow text-xs uppercase tracking-widest">
+                      <Edit2 className="h-4 w-4" /> Edit Profile
+                    </Button>
+                  ) : (
+                    <>
+                      <Button onClick={handleSave} disabled={isSaving} className="gap-2 font-black px-8 h-12 rounded-2xl soft-shadow text-xs uppercase tracking-widest">
+                        {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                        Save Changes
+                      </Button>
+                      <Button variant="ghost" onClick={() => setIsEditing(false)} className="gap-2 font-bold px-8 h-12 rounded-2xl text-xs uppercase tracking-widest">
+                        Discard
+                      </Button>
+                    </>
+                  )}
+                </div>
+                
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="ghost" className="gap-2 font-black text-[10px] uppercase text-rose-500 hover:bg-rose-500/5 h-12 px-6 rounded-2xl transition-colors">
+                      <Trash2 className="h-4 w-4" /> Purge Data
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent className="rounded-[2rem] p-8 soft-shadow border-none">
+                    <AlertDialogHeader>
+                      <AlertDialogTitle className="text-2xl font-black">Confirm Purge?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        All financial history, custom goals, and profile data will be erased. This is irreversible.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter className="mt-8 gap-3">
+                      <AlertDialogCancel className="rounded-xl font-bold h-11">Cancel</AlertDialogCancel>
+                      <AlertDialogAction onClick={handleDeleteAccount} className="rounded-xl font-bold bg-rose-600 hover:bg-rose-700 h-11">
+                        Permanently Delete
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </CardFooter>
+            </Card>
+          </div>
 
-          <CardFooter className="px-8 md:px-12 py-10 bg-muted/5 border-t flex flex-col sm:flex-row gap-4 items-center justify-between">
-            <div className="flex gap-3 w-full sm:w-auto">
-              {!isEditing ? (
-                <Button onClick={() => setIsEditing(true)} className="gap-2 font-bold px-8 h-12 rounded-2xl soft-shadow">
-                  <Edit2 className="h-4 w-4" /> Edit Profile
-                </Button>
-              ) : (
-                <>
-                  <Button onClick={handleSave} disabled={isSaving} className="gap-2 font-bold px-8 h-12 rounded-2xl soft-shadow">
-                    {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                    Save Changes
-                  </Button>
-                  <Button variant="outline" onClick={() => setIsEditing(false)} className="gap-2 font-bold px-8 h-12 rounded-2xl">
-                    <X className="h-4 w-4" /> Discard
-                  </Button>
-                </>
-              )}
+          {/* Right Column: Performance Metrics */}
+          <div className="space-y-8">
+            <h2 className="text-xs font-black uppercase tracking-[0.2em] text-muted-foreground px-1 flex items-center gap-2">
+              <TrendingUp className="h-4 w-4 text-primary" /> Performance Data
+            </h2>
+
+            <Card className="soft-shadow border-none bg-primary text-primary-foreground rounded-[1.5rem] overflow-hidden">
+              <CardHeader className="p-6 pb-2">
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] opacity-80 flex items-center gap-2">
+                  <Wallet className="h-3 w-3" /> Monthly Income
+                </p>
+              </CardHeader>
+              <CardContent className="p-6 pt-0">
+                <div className="text-3xl font-black">₹<CountUp end={overview?.monthlyInflow || 0} duration={800} /></div>
+              </CardContent>
+            </Card>
+
+            <Card className="soft-shadow border-none bg-card rounded-[1.5rem] overflow-hidden">
+              <CardContent className="p-6 space-y-6">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Savings Goal</p>
+                      <p className="text-xl font-black text-teal-500 mt-1">₹<CountUp end={overview?.targetSafetyMargin || 0} duration={800} /></p>
+                    </div>
+                    <div className="w-10 h-10 bg-teal-500/10 rounded-xl flex items-center justify-center">
+                      <Target className="h-5 w-5 text-teal-600" />
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between pt-4 border-t">
+                    <div>
+                      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Total Saved</p>
+                      <p className="text-xl font-black text-primary mt-1">₹<CountUp end={stats.totalSaved} duration={800} /></p>
+                    </div>
+                    <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center">
+                      <ArrowUpRight className="h-5 w-5 text-primary" />
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="soft-shadow border-none bg-card rounded-[1.5rem] overflow-hidden">
+              <CardHeader className="p-6 border-b border-border/5">
+                <CardTitle className="text-sm font-bold flex items-center gap-2 uppercase tracking-widest">
+                  <Activity className="h-4 w-4 text-accent" /> Efficiency Index
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-6 space-y-4">
+                <div className="space-y-1">
+                  <p className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground">Highest Savings Month</p>
+                  <p className="text-sm font-bold text-foreground">{stats.highestSavingsMonth}</p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground">Avg Monthly Outflow</p>
+                  <p className="text-sm font-bold text-foreground">₹<CountUp end={stats.avgMonthlyExpense} duration={800} /></p>
+                </div>
+              </CardContent>
+            </Card>
+
+            <div className="bg-primary/5 rounded-[1.5rem] p-6 border border-primary/10">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-primary leading-relaxed">
+                Tip: Your current average expense is ₹{Math.round(stats.avgMonthlyExpense).toLocaleString('en-IN')}. Set a budget 10% below this to maximize savings.
+              </p>
             </div>
-            
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button variant="ghost" className="gap-2 font-bold text-[10px] uppercase text-rose-500 hover:bg-rose-500/5 h-12 px-6 rounded-2xl transition-colors">
-                  <Trash2 className="h-4 w-4" /> Delete Profile
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent className="rounded-[2rem] p-8 soft-shadow border-none">
-                <AlertDialogHeader>
-                  <AlertDialogTitle className="text-2xl font-black">Are you sure?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    This will permanently delete your financial profile, custom categories, and all transaction history.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter className="mt-8 gap-3">
-                  <AlertDialogCancel className="rounded-xl font-bold h-11">Cancel</AlertDialogCancel>
-                  <AlertDialogAction onClick={handleDeleteAccount} className="rounded-xl font-bold bg-rose-600 hover:bg-rose-700 h-11">
-                    Purge All Data
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          </CardFooter>
-        </Card>
+          </div>
+        </div>
       </main>
     </div>
   );
