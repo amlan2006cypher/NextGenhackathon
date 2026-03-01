@@ -100,14 +100,14 @@ export default function LandingPage() {
               <div className="flex items-center gap-4 transition-transform duration-500 ease-out hover:translate-x-1">
                 <span className="text-3xl font-black tracking-tighter">
                   <span className="text-blue-500">Be</span>
-                  <span className="text-teal-300">Kanjoos</span>
+                  <span className="text-teal-400">Kanjoos</span>
                 </span>
               </div>
               
               <div className="space-y-6 pt-10 max-w-sm lg:max-w-md">
-                <h1 className="text-5xl lg:text-7xl font-black leading-[0.95] tracking-tighter animate-in fade-in slide-in-from-left-4 duration-500 ease-out delay-150">
+                <h1 className="text-6xl lg:text-8xl font-black leading-[0.9] tracking-tighter animate-in fade-in slide-in-from-left-4 duration-500 ease-out delay-150">
                   Build <br />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-blue-400 to-teal-300 drop-shadow-md brightness-110">Financial</span> <br />
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-blue-400 to-teal-400 drop-shadow-md brightness-110">Financial</span> <br />
                   Momentum.
                 </h1>
                 <p className="text-lg text-slate-400 font-medium leading-relaxed animate-in fade-in slide-in-from-left-4 duration-500 ease-out delay-200">
@@ -185,7 +185,7 @@ export default function LandingPage() {
                 </div>
 
                 <Button 
-                  className="w-full h-14 font-bold text-sm bg-[radial-gradient(circle,_var(--tw-gradient-stops))] from-blue-900 via-blue-800 to-teal-800 hover:scale-[1.02] active:scale-[0.98] text-white rounded-2xl shadow-xl shadow-blue-600/20 transition-all duration-300 group mt-4 overflow-hidden relative border-none" 
+                  className="w-full h-14 font-bold text-sm bg-[radial-gradient(circle,_at_center,_hsl(173_100%_40%),_hsl(221_83%_53%))] hover:scale-[1.02] active:scale-[0.98] text-white rounded-2xl shadow-xl shadow-blue-600/20 transition-all duration-300 group mt-4 overflow-hidden relative border-none" 
                   type="submit" 
                   disabled={isProcessing}
                 >
@@ -315,38 +315,43 @@ export default function LandingPage() {
 
       {/* SECTION 3: GET STARTED CTA */}
       <section className="py-24 px-4 bg-[#F8FAFC]">
-        <div className="container mx-auto max-w-4xl text-center space-y-10">
-          <div className="space-y-4">
-            <h2 className="text-4xl md:text-6xl font-black tracking-tighter">Ready to gain total <br /> <span className="text-primary">financial control?</span></h2>
-            <p className="text-lg text-slate-500 font-medium max-w-xl mx-auto">Join thousands of users who are already building momentum with BeKanjoos.</p>
-          </div>
-          
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Button 
-              size="lg" 
-              className="h-16 px-10 rounded-2xl bg-primary text-white font-bold text-lg hover:scale-105 transition-all shadow-xl shadow-primary/20"
-              onClick={scrollToTop}
-            >
-              Get Started Now <ArrowRight className="ml-2 h-5 w-5" />
-            </Button>
-            <Button 
-              variant="outline" 
-              size="lg" 
-              className="h-16 px-10 rounded-2xl border-slate-200 bg-white font-bold text-lg hover:bg-slate-50 transition-all"
-              onClick={handleAnonymousSignIn}
-            >
-              Try Guest Access
-            </Button>
-          </div>
-
-          <div className="pt-8 flex items-center justify-center gap-8 opacity-40">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5" />
-              <span className="text-xs font-bold uppercase tracking-widest">Safe & Secure</span>
+        <div className="container mx-auto max-w-5xl">
+          <div className="bg-[#0F172A] rounded-[2.5rem] p-12 sm:p-20 text-white soft-shadow text-center space-y-10 relative overflow-hidden">
+            {/* Subtle Noise Texture Overlay */}
+            <div className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-overlay" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3%3Cfilter id='noiseFilter'%3%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3%3C/filter%3%23rect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3%3C/svg%3")` }} />
+            
+            <div className="relative z-10 space-y-4">
+              <h2 className="text-4xl md:text-6xl font-black tracking-tighter">Ready to gain total <br /> <span className="text-teal-400">financial control?</span></h2>
+              <p className="text-lg text-slate-400 font-medium max-w-xl mx-auto">Join thousands of users who are already building momentum with BeKanjoos.</p>
             </div>
-            <div className="flex items-center gap-2">
-              <Zap className="h-5 w-5" />
-              <span className="text-xs font-bold uppercase tracking-widest">Instant Setup</span>
+            
+            <div className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+              <Button 
+                size="lg" 
+                className="h-16 px-10 rounded-2xl bg-blue-600 text-white font-bold text-lg hover:scale-105 transition-all shadow-xl shadow-blue-600/20"
+                onClick={scrollToTop}
+              >
+                Get Started Now <ArrowRight className="ml-2 h-5 w-5" />
+              </Button>
+              <Button 
+                variant="outline" 
+                size="lg" 
+                className="h-16 px-10 rounded-2xl border-white/10 bg-white/5 text-white font-bold text-lg hover:bg-white/10 transition-all backdrop-blur-sm"
+                onClick={handleAnonymousSignIn}
+              >
+                Try Guest Access
+              </Button>
+            </div>
+
+            <div className="relative z-10 pt-8 flex items-center justify-center gap-8 opacity-40">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="h-5 w-5 text-teal-400" />
+                <span className="text-xs font-bold uppercase tracking-widest text-white">Safe & Secure</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Zap className="h-5 w-5 text-teal-400" />
+                <span className="text-xs font-bold uppercase tracking-widest text-white">Instant Setup</span>
+              </div>
             </div>
           </div>
         </div>
