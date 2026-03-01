@@ -304,7 +304,7 @@ export default function LandingPage() {
                     value={email} 
                     onChange={(e) => setEmail(e.target.value)} 
                     required 
-                    className="h-14 rounded-2xl bg-slate-50 border-slate-200" 
+                    className="h-14 rounded-2xl bg-slate-50 border-slate-200 text-black" 
                   />
                 </div>
                 <div className="space-y-2.5">
@@ -316,7 +316,7 @@ export default function LandingPage() {
                       value={password} 
                       onChange={(e) => setPassword(e.target.value)} 
                       required 
-                      className="h-14 rounded-2xl bg-slate-50 border-slate-200 pr-12" 
+                      className="h-14 rounded-2xl bg-slate-50 border-slate-200 pr-12 text-black" 
                     />
                     <button 
                       type="button" 
