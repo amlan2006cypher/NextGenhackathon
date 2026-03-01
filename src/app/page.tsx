@@ -64,7 +64,7 @@ export default function LandingPage() {
           <div className="absolute bottom-[-10%] left-[-10%] w-[50%] h-[50%] bg-teal-500/5 rounded-full blur-[120px]" />
         </div>
 
-        <div className="max-w-5xl w-full bg-white rounded-[2.5rem] overflow-hidden soft-shadow flex flex-col md:flex-row min-h-[700px] animate-in fade-in slide-in-from-bottom-6 duration-500 ease-in-out border border-slate-200/60 relative z-10">
+        <div className="max-w-5xl w-full bg-white rounded-[2.5rem] overflow-hidden soft-shadow hover:shadow-none transition-all duration-500 flex flex-col md:flex-row min-h-[700px] animate-in fade-in slide-in-from-bottom-6 border border-slate-200/60 relative z-10">
           
           {/* Left Side: Immersive Brand Panel */}
           <div className="w-full md:w-1/2 bg-[#0F172A] p-10 lg:p-14 flex flex-col justify-between text-white relative overflow-hidden group">
@@ -75,15 +75,15 @@ export default function LandingPage() {
             {/* Central Radial Light Source */}
             <div className="absolute -left-1/4 top-1/4 w-[150%] h-[150%] bg-blue-500/10 rounded-full blur-[120px] pointer-events-none" />
 
-            {/* Layered Animated Blobs - Deep Navy to Vibrant Teal */}
+            {/* Layered Animated Blobs - Indigo to Vibrant Teal */}
             <div className="absolute top-[-10%] left-[-10%] w-[80%] h-[80%] bg-indigo-600/20 rounded-full mix-blend-screen filter blur-3xl opacity-40 animate-blob" />
             <div className="absolute top-[-5%] right-[-10%] w-[70%] h-[70%] bg-blue-600/20 rounded-full mix-blend-screen filter blur-3xl opacity-30 animate-blob animation-delay-2000" />
             <div className="absolute bottom-[-15%] left-[20%] w-[90%] h-[90%] bg-teal-400/15 rounded-full mix-blend-screen filter blur-3xl opacity-20 animate-blob animation-delay-4000" />
             
             <div className="relative z-10 space-y-12">
               <div className="flex items-center gap-3 transition-transform duration-500 ease-out hover:translate-x-1">
-                <div className="w-12 h-12 bg-white/5 backdrop-blur-xl rounded-xl flex items-center justify-center border border-white/10 shadow-2xl group-hover:bg-white/10 transition-colors">
-                  <BKLogo className="h-8 w-8" />
+                <div className="w-14 h-14 bg-white/5 backdrop-blur-xl rounded-xl flex items-center justify-center border border-white/10 shadow-2xl group-hover:bg-white/10 transition-colors">
+                  <BKLogo className="h-10 w-10" />
                 </div>
                 <span className="text-2xl font-black tracking-tighter">
                   <span className="text-blue-500">Be</span>
@@ -91,13 +91,13 @@ export default function LandingPage() {
                 </span>
               </div>
               
-              <div className="space-y-6 pt-10">
-                <h1 className="text-6xl lg:text-8xl font-black leading-[0.9] tracking-tighter animate-in fade-in slide-in-from-left-4 duration-500 ease-out delay-150">
+              <div className="space-y-6 pt-10 max-w-sm lg:max-w-md">
+                <h1 className="text-5xl lg:text-7xl font-black leading-[0.95] tracking-tighter animate-in fade-in slide-in-from-left-4 duration-500 ease-out delay-150">
                   Build <br />
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-blue-400 to-teal-300 drop-shadow-md brightness-110">Financial</span> <br />
                   Momentum.
                 </h1>
-                <p className="text-lg text-slate-400 font-medium max-w-[280px] leading-relaxed animate-in fade-in slide-in-from-left-4 duration-500 ease-out delay-200">
+                <p className="text-lg text-slate-400 font-medium leading-relaxed animate-in fade-in slide-in-from-left-4 duration-500 ease-out delay-200">
                   Track smart, spend smart.
                 </p>
               </div>
@@ -146,7 +146,7 @@ export default function LandingPage() {
                     id="email" 
                     type="email" 
                     placeholder="name@example.com" 
-                    className="bg-slate-50 border-slate-200 focus:bg-white focus:ring-4 focus:ring-blue-500/5 h-14 rounded-2xl text-sm transition-all duration-300 ease-in-out shadow-sm"
+                    className="bg-slate-50 border-slate-200 focus:bg-white focus:ring-4 focus:ring-blue-500/5 h-14 rounded-2xl text-sm transition-all duration-300 shadow-sm"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required 
@@ -165,7 +165,7 @@ export default function LandingPage() {
                     id="password" 
                     type="password" 
                     placeholder="••••••••"
-                    className="bg-slate-50 border-slate-200 focus:bg-white focus:ring-4 focus:ring-blue-500/5 h-14 rounded-2xl text-sm transition-all duration-300 ease-in-out shadow-sm"
+                    className="bg-slate-50 border-slate-200 focus:bg-white focus:ring-4 focus:ring-blue-500/5 h-14 rounded-2xl text-sm transition-all duration-300 shadow-sm"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required 
@@ -173,7 +173,7 @@ export default function LandingPage() {
                 </div>
 
                 <Button 
-                  className="w-full h-14 font-bold text-sm bg-[radial-gradient(circle,_var(--tw-gradient-stops))] from-teal-300 to-blue-600 hover:scale-[1.02] active:scale-[0.98] text-white rounded-2xl shadow-xl shadow-blue-600/20 transition-all duration-300 ease-in-out group mt-4 overflow-hidden relative border-none" 
+                  className="w-full h-14 font-bold text-sm bg-[radial-gradient(circle,_var(--tw-gradient-stops))] from-teal-300 to-blue-600 hover:scale-[1.02] active:scale-[0.98] text-white rounded-2xl shadow-xl shadow-blue-600/20 transition-all duration-300 group mt-4 overflow-hidden relative border-none" 
                   type="submit" 
                   disabled={isProcessing}
                 >
@@ -209,7 +209,7 @@ export default function LandingPage() {
 
                 <Button 
                   variant="ghost" 
-                  className="w-full h-14 text-slate-500 hover:text-blue-600 hover:bg-blue-50/50 font-bold text-sm tracking-tight rounded-2xl border border-slate-100 hover:border-blue-100 transition-all duration-300 ease-in-out"
+                  className="w-full h-14 text-slate-500 hover:text-blue-600 hover:bg-blue-50/50 font-bold text-sm tracking-tight rounded-2xl border border-slate-100 hover:border-blue-100 transition-all duration-300"
                   onClick={handleAnonymousSignIn}
                   disabled={isProcessing}
                   type="button"
@@ -259,33 +259,6 @@ export default function LandingPage() {
                 <h4 className="text-xl font-bold tracking-tight">Smart Planning</h4>
                 <p className="text-slate-500 text-sm leading-relaxed">AI-driven budget recommendations that adjust to your lifestyle goals automatically.</p>
               </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 3: TRUST & CTA */}
-      <section className="py-24 px-4 bg-[#F8FAFC]">
-        <div className="container mx-auto max-w-5xl rounded-[3rem] bg-[#0F172A] p-12 md:p-20 text-center relative overflow-hidden soft-shadow">
-          {/* Background effects */}
-          <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl" />
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-teal-400/10 rounded-full blur-3xl" />
-
-          <div className="relative z-10 space-y-8">
-            <h2 className="text-3xl md:text-5xl font-black text-white tracking-tighter leading-tight">
-              Ready to take total control of your <br className="hidden md:block" />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-teal-300">financial destiny?</span>
-            </h2>
-            <p className="text-slate-400 text-lg max-w-2xl mx-auto">
-              Join thousands of smart spenders who use BeKanjoos to build wealth and gain clarity.
-            </p>
-            <div className="pt-4">
-              <Button 
-                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                className="h-16 px-10 rounded-2xl bg-white text-[#0F172A] font-bold text-lg hover:bg-slate-100 transition-all hover:scale-105"
-              >
-                Get Started Now <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
             </div>
           </div>
         </div>
