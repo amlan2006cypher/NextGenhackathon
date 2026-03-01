@@ -70,7 +70,7 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
     });
     const highestCategory = Object.entries(categoryTotals).reduce((a, b) => a[1] > b[1] ? a : b);
 
-    // 2. Month-over-month increase
+    // 2. Trend (Month-over-month increase)
     const now = new Date();
     const currentMonthStart = startOfMonth(now);
     const lastMonthStart = startOfMonth(subMonths(now, 1));
@@ -91,7 +91,7 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
 
     const momPercent = lastTotal === 0 ? 0 : ((currentTotal - lastTotal) / lastTotal) * 100;
 
-    // 3. Most frequent spending day
+    // 3. Busiest Day (Most frequent spending day)
     const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     const dayCounts: Record<number, number> = {};
     expenses.forEach(t => {
@@ -110,7 +110,7 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
     const mostFreqDayIndex = dayEntries.reduce((a, b) => a[1] > b[1] ? a : b)[0];
     const mostFreqDay = daysOfWeek[parseInt(mostFreqDayIndex)];
 
-    // 4. Daily spending limit
+    // 4. Daily limit calculation
     const budget = overview?.globalMonthlyBudget || 0;
     const dailyLimit = budget / 30;
 
@@ -220,7 +220,7 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
             ₹<CountUp end={insights.dailyLimit} duration={800} />
           </div>
           <p className="text-[11px] text-muted-foreground mt-1 font-bold tracking-tight">
-            Recommended max/day
+            suggested spending per day
           </p>
         </CardContent>
       </Card>
