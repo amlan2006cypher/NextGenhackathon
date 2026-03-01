@@ -15,7 +15,7 @@ interface AIInsightsProps {
  */
 export function AIInsights({ transactions }: AIInsightsProps) {
   return (
-    <Card className="soft-shadow border-none bg-card rounded-[1.5rem] overflow-hidden hover:translate-y-[-2px] transition-all duration-500">
+    <Card className="border-none bg-card rounded-[1.5rem] overflow-hidden hover:translate-y-[-2px] transition-all duration-500 soft-shadow">
       <CardHeader className="p-6 border-b border-border/10">
         <CardTitle className="text-lg font-bold flex items-center gap-2">
           <BrainCircuit className="h-5 w-5 text-primary" />
