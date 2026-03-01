@@ -164,12 +164,12 @@ export default function LandingPage() {
                 </div>
 
                 <Button 
-                  className="w-full h-14 font-bold text-sm bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white rounded-2xl shadow-xl shadow-blue-600/20 transition-all duration-300 ease-in-out hover:scale-[1.02] active:scale-[0.98] group mt-4 overflow-hidden relative border-none" 
+                  className="w-full h-14 font-bold text-sm bg-gradient-to-r from-blue-600 to-teal-500 hover:from-blue-700 hover:to-teal-600 text-white rounded-2xl shadow-xl shadow-blue-600/20 transition-all duration-300 ease-in-out hover:scale-[1.02] active:scale-[0.98] group mt-4 overflow-hidden relative border-none" 
                   type="submit" 
                   disabled={isProcessing}
                 >
                   <span className="relative z-10 flex items-center justify-center">
-                    {isProcessing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : (authMode === 'login' ? 'Sign In' : 'Create Account')}
+                    {isProcessing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : (authMode === 'login' ? 'Log in' : 'Create Account')}
                     {!isProcessing && <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform duration-300" />}
                   </span>
                 </Button>
