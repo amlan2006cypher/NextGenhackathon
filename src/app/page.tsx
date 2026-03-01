@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -5,19 +6,29 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ShieldCheck, TrendingUp, Smartphone, CreditCard, Loader2, Eye, EyeOff } from 'lucide-react';
-import { useAuth, initiateAnonymousSignIn, useUser, initiateEmailSignIn, initiateEmailSignUp } from '@/firebase';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { ShieldCheck, TrendingUp, Smartphone, CreditCard, Loader2, Eye, EyeOff, AlertCircle } from 'lucide-react';
+import { useAuth, initiateAnonymousSignIn, useUser } from '@/firebase';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
+import { useToast } from '@/hooks/use-toast';
 
 export default function LandingPage() {
   const router = useRouter();
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
+  const { toast } = useToast();
+  
   const [isProcessing, setIsProcessing] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
   const [showPassword, setShowPassword] = useState(false);
   
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [smartPrompt, setSmartPrompt] = useState<{
+    message: string;
+    actionLabel: string;
+    targetMode: 'login' | 'signup';
+  } | null>(null);
 
   useEffect(() => {
     if (user && !isUserLoading) {
@@ -25,15 +36,58 @@ export default function LandingPage() {
     }
   }, [user, isUserLoading, router]);
 
-  const handleAuth = (e: React.FormEvent) => {
+  const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!auth) return;
+    
     setIsProcessing(true);
-    const onComplete = () => setIsProcessing(false);
-    if (authMode === 'login') {
-      initiateEmailSignIn(auth, email, password, onComplete);
-    } else {
-      initiateEmailSignUp(auth, email, password, onComplete);
+    setSmartPrompt(null);
+
+    try {
+      if (authMode === 'login') {
+        await signInWithEmailAndPassword(auth, email, password);
+      } else {
+        await createUserWithEmailAndPassword(auth, email, password);
+      }
+    } catch (error: any) {
+      // Handle specific Firebase Auth error codes for intelligent prompting
+      if (error.code === 'auth/email-already-in-use') {
+        setSmartPrompt({
+          message: "An account already exists with this email.",
+          actionLabel: "Yes, Log In",
+          targetMode: 'login'
+        });
+      } else if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
+        // In modern Firebase, invalid-credential is used for both for security
+        // but if we are in login mode and it fails, we offer signup as a helpful path
+        if (authMode === 'login') {
+          setSmartPrompt({
+            message: "No account found with this email.",
+            actionLabel: "Yes, Sign Up",
+            targetMode: 'signup'
+          });
+        } else {
+          toast({
+            variant: "destructive",
+            title: "Sign Up Failed",
+            description: error.message
+          });
+        }
+      } else {
+        toast({
+          variant: "destructive",
+          title: "Authentication Error",
+          description: error.message
+        });
+      }
+    } finally {
+      setIsProcessing(false);
     }
+  };
+
+  const switchMode = (mode: 'login' | 'signup') => {
+    setAuthMode(mode);
+    setSmartPrompt(null);
   };
 
   const handleAnonymousSignIn = () => {
@@ -63,7 +117,6 @@ export default function LandingPage() {
                 </span>
               </div>
               <div className="space-y-6 pt-10 max-w-sm">
-                {/* Medium Text Heading - Re-applied */}
                 <h1 className="text-3xl lg:text-5xl font-black leading-tight tracking-tighter">
                   Build <br />
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-blue-400 to-teal-400">Financial</span> <br />
@@ -98,26 +151,80 @@ export default function LandingPage() {
                   {authMode === 'login' ? 'Access your financial dashboard.' : 'Start your journey to disciplined saving.'}
                 </p>
               </div>
+
+              {smartPrompt && (
+                <Alert className="rounded-2xl border-primary/20 bg-primary/5 animate-in zoom-in-95 duration-300">
+                  <AlertCircle className="h-4 w-4 text-primary" />
+                  <AlertTitle className="text-xs font-black uppercase tracking-widest text-primary">Smart Tip</AlertTitle>
+                  <AlertDescription className="text-sm font-medium text-slate-600 mt-1">
+                    {smartPrompt.message}
+                    <Button 
+                      variant="link" 
+                      className="p-0 h-auto text-primary font-black ml-2 underline"
+                      onClick={() => switchMode(smartPrompt.targetMode)}
+                    >
+                      {smartPrompt.actionLabel}
+                    </Button>
+                  </AlertDescription>
+                </Alert>
+              )}
+
               <form onSubmit={handleAuth} className="space-y-6">
                 <div className="space-y-2.5">
                   <Label htmlFor="email" className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">Email</Label>
-                  <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required className="h-14 rounded-2xl bg-slate-50 border-slate-200" />
+                  <Input 
+                    id="email" 
+                    type="email" 
+                    value={email} 
+                    onChange={(e) => setEmail(e.target.value)} 
+                    required 
+                    className="h-14 rounded-2xl bg-slate-50 border-slate-200" 
+                  />
                 </div>
                 <div className="space-y-2.5">
                   <Label htmlFor="password" className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">Password</Label>
                   <div className="relative">
-                    <Input id="password" type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} required className="h-14 rounded-2xl bg-slate-50 border-slate-200 pr-12" />
-                    <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400">{showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}</button>
+                    <Input 
+                      id="password" 
+                      type={showPassword ? "text" : "password"} 
+                      value={password} 
+                      onChange={(e) => setPassword(e.target.value)} 
+                      required 
+                      className="h-14 rounded-2xl bg-slate-50 border-slate-200 pr-12" 
+                    />
+                    <button 
+                      type="button" 
+                      onClick={() => setShowPassword(!showPassword)} 
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"
+                    >
+                      {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                    </button>
                   </div>
                 </div>
-                <Button className="w-full h-14 font-bold rounded-2xl bg-primary text-white shadow-xl hover:scale-[1.01] transition-transform" type="submit" disabled={isProcessing}>
+                <Button 
+                  className="w-full h-14 font-bold rounded-2xl bg-primary text-white shadow-xl hover:scale-[1.01] transition-transform" 
+                  type="submit" 
+                  disabled={isProcessing}
+                >
                   {isProcessing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : (authMode === 'login' ? 'Log in' : 'Create Account')}
                 </Button>
               </form>
               <div className="text-center">
-                <button onClick={() => setAuthMode(authMode === 'login' ? 'signup' : 'login')} className="text-sm font-bold text-blue-600 hover:underline">{authMode === 'login' ? 'Create an account' : 'Log in instead'}</button>
+                <button 
+                  onClick={() => switchMode(authMode === 'login' ? 'signup' : 'login')} 
+                  className="text-sm font-bold text-blue-600 hover:underline"
+                >
+                  {authMode === 'login' ? 'Create an account' : 'Log in instead'}
+                </button>
                 <div className="my-6 border-t border-slate-100" />
-                <Button variant="ghost" className="w-full h-14 font-bold text-slate-500 rounded-2xl border border-slate-100" onClick={handleAnonymousSignIn} disabled={isProcessing}>Continue as Guest</Button>
+                <Button 
+                  variant="ghost" 
+                  className="w-full h-14 font-bold text-slate-500 rounded-2xl border border-slate-100" 
+                  onClick={handleAnonymousSignIn} 
+                  disabled={isProcessing}
+                >
+                  Continue as Guest
+                </Button>
               </div>
             </div>
           </div>
