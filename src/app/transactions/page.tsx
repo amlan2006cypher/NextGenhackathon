@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
@@ -102,7 +101,7 @@ export default function TransactionsPage() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl sm:text-3xl font-black">
-                ₹<CountUp end={stats.monthlySpent} decimals={2} duration={500} />
+                ₹<CountUp end={stats.monthlySpent} decimals={2} duration={1000} />
               </div>
             </CardContent>
           </Card>
@@ -119,7 +118,7 @@ export default function TransactionsPage() {
                 "text-2xl sm:text-3xl font-black",
                 stats.remainingBalance < 0 ? "text-destructive" : "text-green-600"
               )}>
-                ₹<CountUp end={stats.remainingBalance} decimals={2} duration={500} />
+                ₹<CountUp end={stats.remainingBalance} decimals={2} duration={1000} />
               </div>
             </CardContent>
           </Card>

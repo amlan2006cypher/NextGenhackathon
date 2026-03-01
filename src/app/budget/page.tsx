@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useMemo } from 'react';
@@ -119,7 +118,7 @@ export default function BudgetPlannerPage() {
             </CardHeader>
             <CardContent>
               <div className="text-3xl font-black">
-                ₹<CountUp end={overview?.globalMonthlyBudget || 0} duration={500} />
+                ₹<CountUp end={overview?.globalMonthlyBudget || 0} duration={1000} />
               </div>
             </CardContent>
           </Card>
@@ -131,7 +130,7 @@ export default function BudgetPlannerPage() {
             </CardHeader>
             <CardContent>
               <div className="text-3xl font-black">
-                ₹<CountUp end={overview?.targetSafetyMargin || 0} duration={500} />
+                ₹<CountUp end={overview?.targetSafetyMargin || 0} duration={1000} />
               </div>
             </CardContent>
           </Card>
@@ -179,7 +178,7 @@ export default function BudgetPlannerPage() {
                             percent >= 60 ? "text-amber-500 border-amber-500/20 bg-amber-500/5" :
                             "text-emerald-500 border-emerald-500/20 bg-emerald-500/5"
                           )}>
-                            <CountUp end={percent} decimals={0} suffix="%" duration={500} />
+                            <CountUp end={percent} decimals={0} suffix="%" duration={1000} />
                           </Badge>
                         </div>
                       </CardHeader>
@@ -225,7 +224,7 @@ export default function BudgetPlannerPage() {
                     Projected for {prediction?.nextMonth || 'Next Month'}
                   </p>
                   <div className="text-2xl font-black text-primary">
-                    ₹{prediction?.amount ? <CountUp end={Math.round(prediction.amount)} duration={500} /> : '---'}
+                    ₹{prediction?.amount ? <CountUp end={Math.round(prediction.amount)} duration={1000} /> : '---'}
                   </div>
                 </div>
                 <p className="text-[10px] text-muted-foreground leading-tight italic">
