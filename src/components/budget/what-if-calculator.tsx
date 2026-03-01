@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo } from 'react';
@@ -25,12 +26,10 @@ export function WhatIfCalculator({ categorySpending, budgets, globalGoal }: What
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("");
   const [reductionPercent, setReductionPercent] = useState<number>(10);
 
-  // Merge formal budgets with any category that has spending
   const allAvailableCategories = useMemo(() => {
     const budgetIds = new Set(budgets.map(b => b.id));
     const categories = budgets.map(b => ({ id: b.id, name: b.categoryName || b.id }));
     
-    // Add categories from spending that aren't in budgets
     Object.keys(categorySpending).forEach(catId => {
       if (!budgetIds.has(catId)) {
         categories.push({ 
@@ -98,7 +97,7 @@ export function WhatIfCalculator({ categorySpending, budgets, globalGoal }: What
                   size="sm"
                   className={cn(
                     "text-[10px] h-7 px-2 border-accent/20 bg-background/40 hover:bg-accent/10",
-                    selectedCategoryId === scenario.id && "bg-accent/20 border-accent"
+                    selectedCategoryId === scenario.id && "bg-accent/20 border-accent text-accent-foreground"
                   )}
                   onClick={() => applyScenario(scenario.id, scenario.reduction)}
                 >
@@ -150,7 +149,7 @@ export function WhatIfCalculator({ categorySpending, budgets, globalGoal }: What
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
                 <p className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">Extra Savings</p>
-                <p className="text-lg font-black text-green-600">
+                <p className="text-lg font-black text-accent">
                   +₹{Math.round(analysis.savings).toLocaleString('en-IN')}
                 </p>
               </div>
