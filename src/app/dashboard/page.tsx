@@ -168,7 +168,7 @@ export default function Dashboard() {
                 <Flame className="h-4 w-4 text-orange-500" />
               </div>
               <div className="flex flex-col">
-                <span className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground">Discipline Streak</span>
+                <span className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground">Savings Streak</span>
                 <span className="text-sm font-black tracking-tight text-foreground">{savingsStreak} DAYS</span>
               </div>
             </div>
