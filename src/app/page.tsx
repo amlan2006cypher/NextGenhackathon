@@ -85,7 +85,7 @@ export default function LandingPage() {
           </div>
 
           <div className="relative z-10 flex items-center gap-6 pb-4">
-             <div className="flex -space-x-3">
+             <div className="flex -space-x-3 transform -translate-y-[5px]">
                {[CreditCard, Smartphone, TrendingUp].map((Icon, i) => (
                  <div key={i} className="w-12 h-12 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-lg transform hover:-translate-y-1 transition-transform">
                    <Icon className="h-5 w-5 text-blue-100" />
@@ -110,7 +110,7 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <form onSubmit={handleAuth} className="space-y-5">
+            <form handleAuth={handleAuth} className="space-y-5">
               <div className="space-y-2">
                 <Label htmlFor="email" className="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1">Email Address</Label>
                 <Input 
@@ -147,6 +147,7 @@ export default function LandingPage() {
                 className="w-full h-12 font-bold text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-lg shadow-blue-500/20 transition-all group mt-2" 
                 type="submit" 
                 disabled={isProcessing}
+                onClick={handleAuth}
               >
                 {isProcessing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Continue"}
                 {!isProcessing && <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />}
