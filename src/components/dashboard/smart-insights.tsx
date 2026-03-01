@@ -1,11 +1,14 @@
+
 "use client";
 
 import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { TrendingUp, Tag, ArrowUpRight, ArrowDownRight, Minus, Zap } from 'lucide-react';
+import { TrendingUp, Tag, ArrowUpRight, ArrowDownRight, Minus, Zap, Target } from 'lucide-react';
 import { startOfMonth, subMonths, isSameMonth, parseISO, getDay } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { CountUp } from '@/components/ui/count-up';
+import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
 
 interface Transaction {
   id: string;
@@ -20,6 +23,16 @@ interface SmartInsightsProps {
 }
 
 export function SmartInsights({ transactions }: SmartInsightsProps) {
+  const { user } = useUser();
+  const db = useFirestore();
+
+  const overviewRef = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return doc(db, 'users', user.uid, 'financialOverview', 'main');
+  }, [db, user]);
+
+  const { data: overview } = useDoc(overviewRef);
+
   const getFriendlyCategory = (category: string) => {
     const cat = (category || '').toLowerCase();
     if (cat.includes('food') || cat.includes('din')) return `${category} 🍔`;
@@ -59,20 +72,20 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
 
     // 2. Month-over-month increase
     const now = new Date();
-    const currentMonth = startOfMonth(now);
-    const lastMonth = startOfMonth(subMonths(now, 1));
+    const currentMonthStart = startOfMonth(now);
+    const lastMonthStart = startOfMonth(subMonths(now, 1));
 
     const currentTotal = expenses
       .filter(t => {
         const d = typeof t.date === 'string' ? parseISO(t.date) : t.date;
-        return isSameMonth(d, currentMonth);
+        return isSameMonth(d, currentMonthStart);
       })
       .reduce((sum, t) => sum + Math.abs(t.amount), 0);
     
     const lastTotal = expenses
       .filter(t => {
         const d = typeof t.date === 'string' ? parseISO(t.date) : t.date;
-        return isSameMonth(d, lastMonth);
+        return isSameMonth(d, lastMonthStart);
       })
       .reduce((sum, t) => sum + Math.abs(t.amount), 0);
 
@@ -97,6 +110,10 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
     const mostFreqDayIndex = dayEntries.reduce((a, b) => a[1] > b[1] ? a : b)[0];
     const mostFreqDay = daysOfWeek[parseInt(mostFreqDayIndex)];
 
+    // 4. Daily spending limit
+    const budget = overview?.globalMonthlyBudget || 0;
+    const dailyLimit = budget / 30;
+
     return {
       highestCategory: {
         name: highestCategory[0],
@@ -110,9 +127,10 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
       frequentDay: {
         day: mostFreqDay,
         count: dayCounts[parseInt(mostFreqDayIndex)]
-      }
+      },
+      dailyLimit
     };
-  }, [transactions]);
+  }, [transactions, overview]);
 
   if (!insights) return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full">
@@ -125,15 +143,15 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
   );
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full">
+    <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 w-full">
       {/* Highest Spending Category */}
       <Card className="animate-in fade-in slide-in-from-bottom-4 duration-800 shadow-none border-none bg-card hover:-translate-y-1 transition-all duration-300 rounded-2xl soft-shadow overflow-hidden group">
-        <CardHeader className="pb-2">
+        <CardHeader className="pb-2 px-6 pt-6">
           <CardTitle className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2">
             <Tag className="h-3 w-3 text-primary" /> Core Outflow
           </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-6 pb-6">
           <div className="text-xl font-black truncate tracking-tight text-foreground group-hover:text-primary transition-colors">
             {getFriendlyCategory(insights.highestCategory.name)}
           </div>
@@ -145,12 +163,12 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
 
       {/* Month-over-Month Velocity */}
       <Card className="animate-in fade-in slide-in-from-bottom-4 duration-800 delay-100 shadow-none border-none bg-card hover:-translate-y-1 transition-all duration-300 rounded-2xl soft-shadow overflow-hidden group">
-        <CardHeader className="pb-2">
+        <CardHeader className="pb-2 px-6 pt-6">
           <CardTitle className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2">
             <TrendingUp className="h-3 w-3 text-primary" /> Velocity
           </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-6 pb-6">
           <div className="flex items-center gap-2">
             <div className={cn(
               "text-xl font-black tracking-tight",
@@ -175,17 +193,34 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
 
       {/* Peak Spending Window */}
       <Card className="animate-in fade-in slide-in-from-bottom-4 duration-800 delay-200 shadow-none border-none bg-card hover:-translate-y-1 transition-all duration-300 rounded-2xl soft-shadow overflow-hidden group">
-        <CardHeader className="pb-2">
+        <CardHeader className="pb-2 px-6 pt-6">
           <CardTitle className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2">
             <Zap className="h-3 w-3 text-amber-500" /> Peak Window
           </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-6 pb-6">
           <div className="text-xl font-black tracking-tight text-foreground group-hover:text-amber-500 transition-colors">
             {insights.frequentDay.day}s
           </div>
           <p className="text-[11px] text-muted-foreground mt-1 font-bold tracking-tight">
             <CountUp end={insights.frequentDay.count} duration={800} /> events detected
+          </p>
+        </CardContent>
+      </Card>
+
+      {/* Daily Spending Limit */}
+      <Card className="animate-in fade-in slide-in-from-bottom-4 duration-800 delay-300 shadow-none border-none bg-card hover:-translate-y-1 transition-all duration-300 rounded-2xl soft-shadow overflow-hidden group">
+        <CardHeader className="pb-2 px-6 pt-6">
+          <CardTitle className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2">
+            <Target className="h-3 w-3 text-primary" /> Daily Cap
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="px-6 pb-6">
+          <div className="text-xl font-black tracking-tight text-foreground group-hover:text-primary transition-colors">
+            ₹<CountUp end={insights.dailyLimit} duration={800} />
+          </div>
+          <p className="text-[11px] text-muted-foreground mt-1 font-bold tracking-tight">
+            Recommended max/day
           </p>
         </CardContent>
       </Card>

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
@@ -8,6 +9,18 @@ import { isSameMonth, parseISO } from 'date-fns';
 interface SpendingSummaryProps {
   transactions: any[];
 }
+
+const COLORS = [
+  'hsl(var(--primary))',
+  'hsl(var(--accent))',
+  '#4ade80',
+  '#f87171',
+  '#fbbf24',
+  '#818cf8',
+  '#c084fc',
+  '#2dd4bf',
+  '#f472b6',
+];
 
 export function SpendingSummary({ transactions }: SpendingSummaryProps) {
   const [isMounted, setIsMounted] = useState(false);
@@ -24,29 +37,18 @@ export function SpendingSummary({ transactions }: SpendingSummaryProps) {
         return t.amount < 0 && isSameMonth(tDate, now);
       })
       .reduce((acc, curr) => {
-        const existing = acc.find(item => item.name === curr.category);
+        const cat = curr.category || 'Miscellaneous';
+        const existing = acc.find(item => item.name === cat);
         const absAmount = Math.abs(curr.amount);
         if (existing) {
           existing.value += absAmount;
         } else {
-          acc.push({ name: curr.category, value: absAmount });
+          acc.push({ name: cat, value: absAmount });
         }
         return acc;
       }, [] as { name: string; value: number }[])
       .sort((a, b) => b.value - a.value);
   }, [transactions]);
-
-  const COLORS = [
-    'hsl(var(--primary))',
-    'hsl(var(--accent))',
-    '#4ade80',
-    '#f87171',
-    '#fbbf24',
-    '#818cf8',
-    '#c084fc',
-    '#2dd4bf',
-    '#f472b6',
-  ];
 
   if (!isMounted) return null;
 

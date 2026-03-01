@@ -8,6 +8,8 @@ import { SpendingSummary } from '@/components/dashboard/spending-summary';
 import { MonthlyTrendChart } from '@/components/dashboard/monthly-trend-chart';
 import { DailySpendingChart } from '@/components/dashboard/daily-spending-chart';
 import { SavingsGauge } from '@/components/dashboard/savings-gauge';
+import { SmartInsights } from '@/components/dashboard/smart-insights';
+import { AIInsights } from '@/components/dashboard/ai-insights';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Loader2, ShieldCheck, Activity, ArrowDownCircle, Flame, AlertTriangle, Target, ArrowRight, Zap, TrendingUp, Wallet } from 'lucide-react';
@@ -220,6 +222,9 @@ export default function Dashboard() {
           </div>
         </div>
 
+        {/* Dynamic Summary Insights */}
+        <SmartInsights transactions={transactions || []} />
+
         {/* Daily Spending Zone */}
         <section className="space-y-4">
           <div className="flex items-center gap-2 px-1">
@@ -236,6 +241,14 @@ export default function Dashboard() {
               <SpendingSummary transactions={transactions || []} />
               <MonthlyTrendChart transactions={transactions || []} />
             </div>
+            
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 px-1">
+                <Zap className="h-4 w-4 text-primary" />
+                <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">Smart Insights</h2>
+              </div>
+              <SmartInsights transactions={transactions || []} />
+            </div>
           </div>
           
           <div className="space-y-8">
@@ -250,7 +263,9 @@ export default function Dashboard() {
               </CardContent>
             </Card>
 
-            <SavingsGauge current={financialStats.actualSaving} goal={financialStats.idealSaving} />
+            <SavingsGauge current={financialStats.currentMonthSpent} goal={financialStats.monthlyBudget} />
+
+            <AIInsights transactions={transactions || []} />
 
             <Card className="soft-shadow border-none overflow-hidden bg-card">
               <CardHeader className="p-6 border-b flex flex-row items-center justify-between">
