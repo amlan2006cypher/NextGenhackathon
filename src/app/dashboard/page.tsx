@@ -79,14 +79,15 @@ export default function Dashboard() {
 
   const getCategoryColor = (category: string) => {
     const cat = (category || 'Misc').toLowerCase();
-    if (cat.includes('grocer')) return 'bg-emerald-50 text-emerald-900 border-emerald-200';
-    if (cat.includes('din') || cat.includes('food')) return 'bg-orange-50 text-orange-900 border-orange-200';
-    if (cat.includes('util')) return 'bg-blue-50 text-blue-900 border-blue-200';
-    if (cat.includes('rent') || cat.includes('mort')) return 'bg-indigo-50 text-indigo-900 border-indigo-200';
-    if (cat.includes('transp')) return 'bg-slate-50 text-slate-900 border-slate-200';
-    if (cat.includes('shop')) return 'bg-pink-50 text-pink-900 border-pink-200';
-    if (cat.includes('entert')) return 'bg-purple-50 text-purple-900 border-purple-200';
-    if (cat.includes('health')) return 'bg-rose-50 text-rose-900 border-rose-200';
+    // High-contrast legible mapping
+    if (cat.includes('grocer')) return 'bg-emerald-50 text-emerald-900 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400';
+    if (cat.includes('din') || cat.includes('food')) return 'bg-orange-50 text-orange-900 border-orange-200 dark:bg-orange-900/20 dark:text-orange-400';
+    if (cat.includes('util')) return 'bg-blue-50 text-blue-900 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400';
+    if (cat.includes('rent') || cat.includes('mort')) return 'bg-indigo-50 text-indigo-900 border-indigo-200 dark:bg-indigo-900/20 dark:text-indigo-400';
+    if (cat.includes('transp')) return 'bg-slate-50 text-slate-900 border-slate-200 dark:bg-slate-800 dark:text-slate-300';
+    if (cat.includes('shop')) return 'bg-pink-50 text-pink-900 border-pink-200 dark:bg-pink-900/20 dark:text-pink-400';
+    if (cat.includes('entert')) return 'bg-purple-50 text-purple-900 border-purple-200 dark:bg-purple-900/20 dark:text-purple-400';
+    if (cat.includes('health')) return 'bg-rose-50 text-rose-900 border-rose-200 dark:bg-rose-900/20 dark:text-rose-400';
     return 'bg-muted/50 text-muted-foreground border-border';
   };
 
@@ -122,9 +123,9 @@ export default function Dashboard() {
 
     const totalBudget = overview?.globalMonthlyBudget || budgets?.reduce((sum, b) => sum + (b.budgetedAmount || 0), 0) || 0;
     const targetSafetyMargin = overview?.targetSafetyMargin || 0;
-    const safetyMargin = totalBudget - spent;
+    const safetyMargin = totalBudget - currentMonthSpent; // Show monthly remaining
     
-    const budgetUsage = totalBudget > 0 ? (spent / totalBudget) * 100 : 0;
+    const budgetUsage = totalBudget > 0 ? (currentMonthSpent / totalBudget) * 100 : 0;
     let healthScore = Math.max(0, Math.min(100, 100 - (budgetUsage > 100 ? (budgetUsage - 100) * 2 : budgetUsage / 2)));
 
     return { 
@@ -141,7 +142,7 @@ export default function Dashboard() {
   const savingsStreak = useMemo(() => {
     if (!transactions || !overview?.globalMonthlyBudget) return 0;
     
-    const dailyLimit = (overview.globalMonthlyBudget || 30000) / 30;
+    const dailyLimit = (overview.globalMonthlyBudget) / 30;
     const dailyExpenses: Record<string, number> = {};
     
     transactions.forEach(t => {
@@ -162,7 +163,10 @@ export default function Dashboard() {
       if (spent <= dailyLimit) {
         streak++;
       } else {
-        if (i === 0) return 0;
+        if (i === 0) {
+           // If today is over, streak is already 0
+           return 0;
+        }
         break;
       }
     }
@@ -182,7 +186,7 @@ export default function Dashboard() {
       <TopNav />
       <main className="container mx-auto px-4 py-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
         
-        {/* Header with Greeting and Savings Streak */}
+        {/* Header Greeting and Savings Streak */}
         <div className="flex flex-row items-center justify-between gap-4">
           <div className="space-y-1">
             <h1 className="text-3xl font-black tracking-tight text-primary">
@@ -193,18 +197,16 @@ export default function Dashboard() {
             </p>
           </div>
 
-          {/* Savings Streak Indicator */}
-          {savingsStreak > 0 && (
-            <div className="bg-white/80 dark:bg-card/80 backdrop-blur-md border border-primary/10 px-4 py-2 rounded-2xl flex items-center gap-3 soft-shadow animate-in slide-in-from-right-4 duration-500">
-              <div className="w-8 h-8 rounded-full bg-orange-500/10 flex items-center justify-center">
-                <Flame className="h-4 w-4 text-orange-500" />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground">Savings Streak</span>
-                <span className="text-sm font-black tracking-tight text-foreground">{savingsStreak} DAYS</span>
-              </div>
+          {/* Savings Streak Pillar - Elegant and Right Aligned */}
+          <div className="bg-white/80 dark:bg-card/80 backdrop-blur-md border border-primary/10 px-4 py-2 rounded-2xl flex items-center gap-3 soft-shadow">
+            <div className="w-8 h-8 rounded-full bg-orange-500/10 flex items-center justify-center shrink-0">
+              <Flame className="h-4 w-4 text-orange-500" />
             </div>
-          )}
+            <div className="flex flex-col">
+              <span className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground">Savings Streak</span>
+              <span className="text-sm font-black tracking-tight text-foreground">{savingsStreak} DAYS</span>
+            </div>
+          </div>
         </div>
 
         {/* Overspending Alert Card (Threshold: ₹10,000) */}
@@ -213,7 +215,7 @@ export default function Dashboard() {
             <div className="bg-white/20 p-3 rounded-2xl">
               <AlertTriangle className="h-6 w-6" />
             </div>
-            <div>
+            <div className="flex-1">
               <h3 className="text-sm font-black uppercase tracking-widest">Spending Alert</h3>
               <p className="text-xs font-medium opacity-90 leading-relaxed">
                 Warning: Your monthly outflow has crossed the ₹10,000 threshold. Current: ₹{financialStats.currentMonthSpent.toLocaleString('en-IN')}
@@ -255,7 +257,7 @@ export default function Dashboard() {
                     <ArrowDownCircle className="h-3.5 w-3.5 text-rose-200" />
                     <span className="text-[9px] font-bold uppercase tracking-widest">Outflow</span>
                   </div>
-                  <p className="text-2xl font-bold">₹<CountUp end={financialStats.totalSpent} duration={800} /></p>
+                  <p className="text-2xl font-bold">₹<CountUp end={financialStats.currentMonthSpent} duration={800} /></p>
                 </div>
               </div>
 
@@ -276,7 +278,7 @@ export default function Dashboard() {
         </section>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <Card className="soft-shadow border-none">
+          <Card className="soft-shadow border-none bg-card">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Budget Velocity</p>
@@ -286,16 +288,16 @@ export default function Dashboard() {
               <div className="mt-6 space-y-2">
                 <div className="flex justify-between text-[10px] font-bold uppercase text-muted-foreground">
                   <span>Usage</span>
-                  <span>{financialStats.totalBudget > 0 ? Math.round((financialStats.totalSpent / financialStats.totalBudget) * 100) : 0}%</span>
+                  <span>{financialStats.totalBudget > 0 ? Math.round((financialStats.currentMonthSpent / financialStats.totalBudget) * 100) : 0}%</span>
                 </div>
-                <Progress value={Math.min(100, financialStats.totalBudget > 0 ? (financialStats.totalSpent / financialStats.totalBudget) * 100 : 0)} className="h-2" />
+                <Progress value={Math.min(100, financialStats.totalBudget > 0 ? (financialStats.currentMonthSpent / financialStats.totalBudget) * 100 : 0)} className="h-2" />
               </div>
             </CardContent>
           </Card>
 
           <SavingsGauge current={financialStats.safetyMargin} goal={financialStats.targetSafetyMargin} />
 
-          <Card className="soft-shadow border-none">
+          <Card className="soft-shadow border-none bg-card">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Liquid Target</p>
@@ -329,7 +331,7 @@ export default function Dashboard() {
           
           <div className="space-y-8">
             <AIInsights transactions={transactions || []} />
-            <Card className="soft-shadow border-none overflow-hidden">
+            <Card className="soft-shadow border-none overflow-hidden bg-card">
               <CardHeader className="p-6 border-b">
                 <CardTitle className="text-lg font-bold">Activity Log</CardTitle>
               </CardHeader>
