@@ -1,6 +1,13 @@
 
+import { genkit } from 'genkit';
+import { googleAI } from '@genkit-ai/google-genai';
+
 /**
- * Genkit initialization placeholder.
- * External AI integrations have been removed.
+ * Genkit initialization.
+ * Configures the Genkit instance with the Google AI plugin.
  */
-export const ai = null;
+export const ai = genkit({
+  plugins: [
+    googleAI(),
+  ],
+});
