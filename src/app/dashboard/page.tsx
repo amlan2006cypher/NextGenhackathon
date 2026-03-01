@@ -13,7 +13,7 @@ import { DailyChallenge } from '@/components/dashboard/daily-challenge';
 import { LifestyleInsights } from '@/components/dashboard/lifestyle-insights';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Loader2, ShieldCheck, Activity, ArrowDownCircle, AlertTriangle, Target, ArrowRight, Zap, TrendingUp, Wallet } from 'lucide-react';
+import { Loader2, ShieldCheck, Activity, ArrowDownCircle, AlertTriangle, Target, ArrowRight, Zap, TrendingUp, Wallet, ArrowUpCircle } from 'lucide-react';
 import { AddTransactionDialog } from '@/components/transactions/add-transaction-dialog';
 import { EditGoalsDialog } from '@/components/dashboard/edit-goals-dialog';
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
@@ -61,21 +61,28 @@ export default function Dashboard() {
     };
     
     let currentMonthSpent = 0;
+    let currentMonthInflow = 0;
     const now = new Date();
     
     transactions.forEach(t => {
       const amount = t.amount || 0;
       const tDate = t.date ? (typeof t.date === 'string' ? parseISO(t.date) : t.date) : null;
-      if (amount < 0 && tDate && isSameMonth(tDate, now)) {
-        currentMonthSpent += Math.abs(amount);
+      if (tDate && isSameMonth(tDate, now)) {
+        if (amount < 0) {
+          currentMonthSpent += Math.abs(amount);
+        } else {
+          currentMonthInflow += amount;
+        }
       }
     });
 
-    const inflow = overview?.monthlyInflow || 0;
+    const targetInflow = overview?.monthlyInflow || 0;
     const budget = overview?.globalMonthlyBudget || 0;
     
-    const idealSaving = inflow - budget;
-    const actualSaving = inflow - currentMonthSpent;
+    // If no income transactions recorded, fallback to target inflow for planning
+    const displayInflow = currentMonthInflow > 0 ? currentMonthInflow : targetInflow;
+    const idealSaving = targetInflow - budget;
+    const actualSaving = currentMonthInflow - currentMonthSpent;
     
     // Corrective Daily Limit Formula
     const totalDaysInMonth = getDaysInMonth(now);
@@ -86,7 +93,8 @@ export default function Dashboard() {
 
     return { 
       currentMonthSpent, 
-      monthlyInflow: inflow, 
+      monthlyInflow: displayInflow, 
+      actualInflow: currentMonthInflow,
       monthlyBudget: budget, 
       idealSaving,
       actualSaving,
@@ -156,10 +164,10 @@ export default function Dashboard() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
               <div className="space-y-1">
                 <div className="flex items-center gap-1.5 opacity-70">
-                  <Wallet className="h-3.5 w-3.5" />
+                  <ArrowUpCircle className="h-3.5 w-3.5 text-emerald-300" />
                   <span className="text-[9px] font-bold uppercase tracking-widest">Monthly Inflow</span>
                 </div>
-                <p className="text-xl font-bold">₹<CountUp end={stats.monthlyInflow} duration={800} /></p>
+                <p className="text-xl font-bold">₹<CountUp end={stats.actualInflow || stats.monthlyInflow} duration={800} /></p>
               </div>
               <div className="space-y-1">
                 <div className="flex items-center gap-1.5 opacity-70">

@@ -43,18 +43,28 @@ export default function TransactionsPage() {
   const { data: budgets } = useCollection(budgetsQuery);
 
   const stats = useMemo(() => {
-    if (!transactions) return { monthlySpent: 0, remainingBalance: 0, totalBudget: 0 };
+    if (!transactions) return { monthlySpent: 0, monthlyInflow: 0, remainingBalance: 0, totalBudget: 0 };
     const now = new Date();
     const currentMonth = now.getMonth();
     const currentYear = now.getFullYear();
+    
     const currentMonthTransactions = transactions.filter(tx => {
       const txDate = new Date(tx.date);
       return txDate.getMonth() === currentMonth && txDate.getFullYear() === currentYear;
     });
-    const monthlySpent = currentMonthTransactions.filter(tx => tx.amount < 0).reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
+
+    const monthlySpent = currentMonthTransactions
+      .filter(tx => tx.amount < 0)
+      .reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
+
+    const monthlyInflow = currentMonthTransactions
+      .filter(tx => tx.amount > 0)
+      .reduce((sum, tx) => sum + tx.amount, 0);
+
     const totalBudget = budgets?.reduce((sum, b) => sum + (b.budgetedAmount || 0), 0) || 0;
     const remainingBalance = totalBudget - monthlySpent;
-    return { monthlySpent, remainingBalance, totalBudget };
+
+    return { monthlySpent, monthlyInflow, remainingBalance, totalBudget };
   }, [transactions, budgets]);
 
   const filteredTransactions = (transactions || []).filter(tx => 
@@ -93,7 +103,6 @@ export default function TransactionsPage() {
 
   const getCategoryColor = (category: string) => {
     const cat = (category || 'Misc').toLowerCase();
-    // High-contrast mapping for perfect visibility in both themes
     if (cat.includes('grocer')) return 'bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-900/40 dark:text-emerald-300';
     if (cat.includes('din') || cat.includes('food')) return 'bg-orange-100 text-orange-900 border-orange-300 dark:bg-orange-900/40 dark:text-orange-300';
     if (cat.includes('util')) return 'bg-blue-100 text-blue-900 border-blue-300 dark:bg-blue-900/40 dark:text-blue-300';
@@ -122,13 +131,21 @@ export default function TransactionsPage() {
           <AddTransactionDialog triggerClassName="soft-shadow" />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Card className="soft-shadow border-none bg-primary text-primary-foreground">
             <CardHeader className="pb-2">
               <CardTitle className="text-[10px] font-bold uppercase tracking-widest">Monthly Spent</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-black">₹<CountUp end={stats.monthlySpent} duration={800} /></div>
+            </CardContent>
+          </Card>
+          <Card className="soft-shadow border-none bg-emerald-600 text-white">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-[10px] font-bold uppercase tracking-widest">Monthly Inflow</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-black">₹<CountUp end={stats.monthlyInflow} duration={800} /></div>
             </CardContent>
           </Card>
           <Card className="soft-shadow border-none">
