@@ -196,14 +196,16 @@ export default function ProfilePage() {
       <TopNav />
       <main className="container mx-auto px-4 py-8 animate-in fade-in slide-in-from-bottom-6 duration-700">
         
-        {/* Header Section */}
+        {/* Hero Section with Large Avatar & Transition Background */}
         <div className="relative mb-8 rounded-[2rem] overflow-hidden soft-shadow bg-gradient-to-r from-blue-700 via-indigo-700 to-teal-500 h-48 sm:h-64 flex items-center px-8 sm:px-12">
           <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32 blur-3xl pointer-events-none" />
           <div className="flex flex-col sm:flex-row items-center gap-6 relative z-10">
             <div className="relative group">
               <Avatar className="h-24 w-24 sm:h-32 sm:w-32 border-4 border-white/20 soft-shadow bg-background cursor-pointer hover:scale-105 transition-transform" onClick={() => fileInputRef.current?.click()}>
                 <AvatarImage src={`https://picsum.photos/seed/${user?.uid}/400/400`} />
-                <AvatarFallback className="bg-muted text-muted-foreground font-bold">BK</AvatarFallback>
+                <AvatarFallback className="bg-muted text-muted-foreground font-bold text-2xl">
+                  {formData.fullName.substring(0, 2).toUpperCase() || 'BK'}
+                </AvatarFallback>
               </Avatar>
               <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={() => toast({ title: "Avatar update simulated" })} />
               <button className="absolute bottom-0 right-0 p-2 bg-primary text-white rounded-full shadow-lg border-2 border-background">
@@ -226,10 +228,10 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        {/* Responsive Grid: Left Column 60%, Right Column 40% on Large Screens */}
+        {/* 60/40 Grid Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
           
-          {/* Left Column (60%) - Identity & Settings */}
+          {/* Identity & Settings Column (60%) */}
           <div className="lg:col-span-3 space-y-8">
             <Card className="soft-shadow border-none bg-card rounded-[1.5rem] overflow-hidden">
               <CardHeader className="p-8 border-b border-border/10">
@@ -338,13 +340,13 @@ export default function ProfilePage() {
             </Card>
           </div>
 
-          {/* Right Column (40%) - Financial Performance */}
+          {/* Financial Performance Column (40%) */}
           <div className="lg:col-span-2 space-y-8">
             <h2 className="text-xs font-black uppercase tracking-[0.2em] text-muted-foreground px-1 flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-primary" /> Performance Data
             </h2>
 
-            {/* Monthly Income Highlight */}
+            {/* Monthly Income Highlight Card */}
             <Card className="soft-shadow border-none bg-primary text-primary-foreground rounded-[1.5rem] overflow-hidden">
               <CardHeader className="p-6 pb-2">
                 <p className="text-[10px] font-black uppercase tracking-[0.2em] opacity-80 flex items-center gap-2">
@@ -356,7 +358,7 @@ export default function ProfilePage() {
               </CardContent>
             </Card>
 
-            {/* Savings Goal & Total Saved */}
+            {/* Savings Goal & Total Saved (Teal Accent) */}
             <Card className="soft-shadow border-none bg-card rounded-[1.5rem] overflow-hidden">
               <CardContent className="p-6 space-y-6">
                 <div className="space-y-4">
@@ -382,7 +384,7 @@ export default function ProfilePage() {
               </CardContent>
             </Card>
 
-            {/* Efficiency Stats */}
+            {/* Efficiency Index Section */}
             <Card className="soft-shadow border-none bg-card rounded-[1.5rem] overflow-hidden">
               <CardHeader className="p-6 border-b border-border/5">
                 <CardTitle className="text-sm font-bold flex items-center gap-2 uppercase tracking-widest">
@@ -401,10 +403,10 @@ export default function ProfilePage() {
               </CardContent>
             </Card>
 
-            {/* Actionable Tip */}
+            {/* Premium Tip Card */}
             <div className="bg-primary/5 rounded-[1.5rem] p-6 border border-primary/10">
               <p className="text-[10px] font-bold uppercase tracking-widest text-primary leading-relaxed">
-                Tip: Your current average monthly expense is ₹{Math.round(stats.avgMonthlyExpense).toLocaleString('en-IN')}. Set a budget 10% below this to maximize your savings.
+                Tip: Your current average monthly expense is ₹{Math.round(stats.avgMonthlyExpense).toLocaleString('en-IN')}. Set a budget 10% below this to maximize your savings velocity.
               </p>
             </div>
           </div>
