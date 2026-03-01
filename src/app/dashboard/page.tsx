@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useMemo } from 'react';
@@ -9,7 +8,7 @@ import { MonthlyTrendChart } from '@/components/dashboard/monthly-trend-chart';
 import { DailySpendingChart } from '@/components/dashboard/daily-spending-chart';
 import { SavingsGauge } from '@/components/dashboard/savings-gauge';
 import { SmartInsights } from '@/components/dashboard/smart-insights';
-import { AIInsights } from '@/components/dashboard/ai-insights';
+import { DailyChallenge } from '@/components/dashboard/daily-challenge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Loader2, ShieldCheck, Activity, ArrowDownCircle, AlertTriangle, Target, ArrowRight, Zap, TrendingUp, Wallet } from 'lucide-react';
@@ -20,7 +19,7 @@ import { collection, query, orderBy, doc } from 'firebase/firestore';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { CountUp } from '@/components/ui/count-up';
-import { format, parseISO, isSameMonth } from 'date-fns';
+import { format, parseISO, isSameMonth, getDaysInMonth, getDate } from 'date-fns';
 
 export default function Dashboard() {
   const { user, isUserLoading: isAuthLoading } = useUser();
@@ -49,14 +48,15 @@ export default function Dashboard() {
     return firstName.charAt(0).toUpperCase() + firstName.slice(1).toLowerCase();
   }, [user]);
 
-  const financialStats = useMemo(() => {
+  const stats = useMemo(() => {
     if (!transactions) return { 
       currentMonthSpent: 0,
       monthlyInflow: 0,
       monthlyBudget: 0,
       idealSaving: 0,
       actualSaving: 0,
-      healthScore: 0
+      healthScore: 0,
+      dailyLimit: 0
     };
     
     let currentMonthSpent = 0;
@@ -79,51 +79,23 @@ export default function Dashboard() {
     const budgetUsage = budget > 0 ? (currentMonthSpent / budget) * 100 : 0;
     let healthScore = Math.max(0, Math.min(100, 100 - (budgetUsage > 100 ? (budgetUsage - 100) * 2 : budgetUsage / 2)));
 
+    // Corrective Daily Limit Formula
+    const totalDaysInMonth = getDaysInMonth(now);
+    const currentDay = getDate(now);
+    const remainingDays = totalDaysInMonth - currentDay + 1;
+    const remainingBudget = budget - currentMonthSpent;
+    const dailyLimit = remainingDays > 0 ? Math.max(0, remainingBudget / remainingDays) : 0;
+
     return { 
       currentMonthSpent, 
       monthlyInflow: inflow, 
       monthlyBudget: budget, 
       idealSaving,
       actualSaving,
-      healthScore
+      healthScore,
+      dailyLimit
     };
   }, [transactions, overview]);
-
-  const getFriendlyCategory = (category: string) => {
-    const cat = (category || '').toLowerCase();
-    if (cat.includes('food') || cat.includes('din')) return `${category} 🍔`;
-    if (cat.includes('travel') || cat.includes('transp')) return `${category} 🚗`;
-    if (cat.includes('shop')) return `${category} 🛍️`;
-    if (cat.includes('grocer')) return `${category} 🛒`;
-    if (cat.includes('util')) return `${category} ⚡`;
-    if (cat.includes('rent') || cat.includes('mort')) return `${category} 🏠`;
-    if (cat.includes('entert')) return `${category} 🎬`;
-    if (cat.includes('health')) return `${category} 🏥`;
-    if (cat.includes('educ')) return `${category} 🎓`;
-    if (cat.includes('insur')) return `${category} 🛡️`;
-    if (cat.includes('salary') || cat.includes('incom')) return `${category} 💰`;
-    if (cat.includes('invest')) return `${category} 📈`;
-    if (cat.includes('person')) return `${category} ✨`;
-    if (cat.includes('pet')) return `${category} 🐾`;
-    if (cat.includes('home')) return `${category} 🛠️`;
-    if (cat.includes('subscr')) return `${category} 📺`;
-    if (cat.includes('debt')) return `${category} 💳`;
-    if (cat.includes('gift') || cat.includes('donat')) return `${category} 🎁`;
-    return `${category} 📦`;
-  };
-
-  const getCategoryColor = (category: string) => {
-    const cat = (category || 'Misc').toLowerCase();
-    if (cat.includes('grocer')) return 'bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-900/40 dark:text-emerald-300';
-    if (cat.includes('din') || cat.includes('food')) return 'bg-orange-100 text-orange-900 border-orange-300 dark:bg-orange-900/40 dark:text-orange-300';
-    if (cat.includes('util')) return 'bg-blue-100 text-blue-900 border-blue-300 dark:bg-blue-900/40 dark:text-blue-300';
-    if (cat.includes('rent') || cat.includes('mort')) return 'bg-indigo-100 text-indigo-900 border-indigo-300 dark:bg-indigo-900/40 dark:text-indigo-300';
-    if (cat.includes('transp')) return 'bg-slate-100 text-slate-900 border-slate-300 dark:bg-slate-800 dark:text-slate-200';
-    if (cat.includes('shop')) return 'bg-pink-100 text-pink-900 border-pink-300 dark:bg-pink-900/40 dark:text-pink-300';
-    if (cat.includes('entert')) return 'bg-purple-100 text-purple-900 border-purple-300 dark:bg-purple-900/40 dark:text-purple-300';
-    if (cat.includes('health')) return 'bg-rose-100 text-rose-900 border-rose-300 dark:bg-rose-900/40 dark:text-rose-300';
-    return 'bg-muted text-muted-foreground border-border';
-  };
 
   if (isAuthLoading) {
     return (
@@ -151,7 +123,7 @@ export default function Dashboard() {
         </div>
 
         {/* Overspending Alert */}
-        {financialStats.currentMonthSpent > 10000 && (
+        {stats.currentMonthSpent > 10000 && (
           <div className="bg-rose-600 text-white rounded-[2rem] p-6 flex items-center gap-4 soft-shadow animate-in zoom-in-95 duration-500">
             <div className="bg-white/20 p-3 rounded-2xl">
               <AlertTriangle className="h-6 w-6" />
@@ -159,7 +131,7 @@ export default function Dashboard() {
             <div className="flex-1">
               <h3 className="text-sm font-black uppercase tracking-widest">Spending Alert</h3>
               <p className="text-xs font-medium opacity-90 leading-relaxed">
-                Warning: Your monthly outflow has crossed the ₹10,000 threshold. Current: ₹{financialStats.currentMonthSpent.toLocaleString('en-IN')}
+                Warning: Your monthly outflow has crossed the ₹10,000 threshold. Current: ₹{stats.currentMonthSpent.toLocaleString('en-IN')}
               </p>
             </div>
           </div>
@@ -175,8 +147,8 @@ export default function Dashboard() {
                 <span className="text-[11px] font-bold uppercase tracking-[0.2em]">Monthly Spending Limit (Budget)</span>
               </div>
               <div className="flex flex-col sm:flex-row sm:items-baseline gap-4">
-                <span className="text-6xl sm:text-8xl font-black tracking-tighter">
-                  ₹<CountUp end={financialStats.monthlyBudget} duration={800} />
+                <span className="text-5xl sm:text-7xl font-black tracking-tighter">
+                  ₹<CountUp end={stats.monthlyBudget} duration={800} />
                 </span>
                 <Badge variant="secondary" className="bg-white/20 text-white border-none text-[10px] font-bold px-3 py-1 uppercase tracking-widest w-fit">
                   Budget Active
@@ -190,28 +162,28 @@ export default function Dashboard() {
                   <Wallet className="h-3.5 w-3.5" />
                   <span className="text-[9px] font-bold uppercase tracking-widest">Monthly Inflow</span>
                 </div>
-                <p className="text-xl font-bold">₹<CountUp end={financialStats.monthlyInflow} duration={800} /></p>
+                <p className="text-xl font-bold">₹<CountUp end={stats.monthlyInflow} duration={800} /></p>
               </div>
               <div className="space-y-1">
                 <div className="flex items-center gap-1.5 opacity-70">
                   <TrendingUp className="h-3.5 w-3.5" />
                   <span className="text-[9px] font-bold uppercase tracking-widest">Ideal Saving</span>
                 </div>
-                <p className="text-xl font-bold">₹<CountUp end={financialStats.idealSaving} duration={800} /></p>
+                <p className="text-xl font-bold">₹<CountUp end={stats.idealSaving} duration={800} /></p>
               </div>
               <div className="space-y-1">
                 <div className="flex items-center gap-1.5 opacity-70 text-rose-200">
                   <ArrowDownCircle className="h-3.5 w-3.5" />
                   <span className="text-[9px] font-bold uppercase tracking-widest">Monthly Outflow</span>
                 </div>
-                <p className="text-xl font-bold">₹<CountUp end={financialStats.currentMonthSpent} duration={800} /></p>
+                <p className="text-xl font-bold">₹<CountUp end={stats.currentMonthSpent} duration={800} /></p>
               </div>
               <div className="space-y-1">
                 <div className="flex items-center gap-1.5 opacity-70 text-teal-200">
                   <ShieldCheck className="h-3.5 w-3.5" />
                   <span className="text-[9px] font-bold uppercase tracking-widest">Actual Savings</span>
                 </div>
-                <p className="text-xl font-bold">₹<CountUp end={financialStats.actualSaving} duration={800} /></p>
+                <p className="text-xl font-bold">₹<CountUp end={stats.actualSaving} duration={800} /></p>
               </div>
             </div>
 
@@ -222,19 +194,24 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Dynamic Summary Insights */}
-        <section className="space-y-4">
-          <div className="flex items-center gap-2 px-1">
-            <Zap className="h-4 w-4 text-primary" />
-            <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">Smart Insights</h2>
+        {/* Challenge Section */}
+        <section className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+          <div className="lg:col-span-1">
+            <DailyChallenge dailyLimit={stats.dailyLimit} recentTransactions={transactions || []} />
           </div>
-          <SmartInsights transactions={transactions || []} />
+          <div className="lg:col-span-2 space-y-4">
+            <div className="flex items-center gap-2 px-1">
+              <Zap className="h-4 w-4 text-primary" />
+              <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">Smart Insights</h2>
+            </div>
+            <SmartInsights transactions={transactions || []} />
+          </div>
         </section>
 
         {/* Daily Spending Zone */}
         <section className="space-y-4">
           <div className="flex items-center gap-2 px-1">
-            <Zap className="h-4 w-4 text-primary" />
+            <Activity className="h-4 w-4 text-primary" />
             <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">Daily Spending Zone</h2>
           </div>
           <DailySpendingChart transactions={transactions || []} />
@@ -256,14 +233,12 @@ export default function Dashboard() {
                   <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Financial Health</p>
                   <Activity className="h-4 w-4 text-primary" />
                 </div>
-                <div className="text-4xl font-black"><CountUp end={Math.round(financialStats.healthScore)} duration={800} /></div>
+                <div className="text-4xl font-black"><CountUp end={Math.round(stats.healthScore)} duration={800} /></div>
                 <p className="text-[10px] opacity-70 mt-4 uppercase font-bold tracking-[0.2em]">Efficiency Index</p>
               </CardContent>
             </Card>
 
-            <SavingsGauge current={financialStats.currentMonthSpent} goal={financialStats.monthlyBudget} />
-
-            <AIInsights transactions={transactions || []} />
+            <SavingsGauge current={stats.currentMonthSpent} goal={stats.monthlyBudget} />
 
             <Card className="soft-shadow border-none overflow-hidden bg-card">
               <CardHeader className="p-6 border-b flex flex-row items-center justify-between">
@@ -315,4 +290,41 @@ export default function Dashboard() {
       </main>
     </div>
   );
+}
+
+// Helper functions for category styling
+function getFriendlyCategory(category: string) {
+  const cat = (category || '').toLowerCase();
+  if (cat.includes('food') || cat.includes('din')) return `${category} 🍔`;
+  if (cat.includes('travel') || cat.includes('transp')) return `${category} 🚗`;
+  if (cat.includes('shop')) return `${category} 🛍️`;
+  if (cat.includes('grocer')) return `${category} 🛒`;
+  if (cat.includes('util')) return `${category} ⚡`;
+  if (cat.includes('rent') || cat.includes('mort')) return `${category} 🏠`;
+  if (cat.includes('entert')) return `${category} 🎬`;
+  if (cat.includes('health')) return `${category} 🏥`;
+  if (cat.includes('educ')) return `${category} 🎓`;
+  if (cat.includes('insur')) return `${category} 🛡️`;
+  if (cat.includes('salary') || cat.includes('incom')) return `${category} 💰`;
+  if (cat.includes('invest')) return `${category} 📈`;
+  if (cat.includes('person')) return `${category} ✨`;
+  if (cat.includes('pet')) return `${category} 🐾`;
+  if (cat.includes('home')) return `${category} 🛠️`;
+  if (cat.includes('subscr')) return `${category} 📺`;
+  if (cat.includes('debt')) return `${category} 💳`;
+  if (cat.includes('gift') || cat.includes('donat')) return `${category} 🎁`;
+  return `${category} 📦`;
+}
+
+function getCategoryColor(category: string) {
+  const cat = (category || 'Misc').toLowerCase();
+  if (cat.includes('grocer')) return 'bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-900/40 dark:text-emerald-300';
+  if (cat.includes('din') || cat.includes('food')) return 'bg-orange-100 text-orange-900 border-orange-300 dark:bg-orange-900/40 dark:text-orange-300';
+  if (cat.includes('util')) return 'bg-blue-100 text-blue-900 border-blue-300 dark:bg-blue-900/40 dark:text-blue-300';
+  if (cat.includes('rent') || cat.includes('mort')) return 'bg-indigo-100 text-indigo-900 border-indigo-300 dark:bg-indigo-900/40 dark:text-indigo-300';
+  if (cat.includes('transp')) return 'bg-slate-100 text-slate-900 border-slate-300 dark:bg-sidebar-accent dark:text-slate-200';
+  if (cat.includes('shop')) return 'bg-pink-100 text-pink-900 border-pink-300 dark:bg-pink-900/40 dark:text-pink-300';
+  if (cat.includes('entert')) return 'bg-purple-100 text-purple-900 border-purple-300 dark:bg-purple-900/40 dark:text-purple-300';
+  if (cat.includes('health')) return 'bg-rose-100 text-rose-900 border-rose-300 dark:bg-rose-900/40 dark:text-rose-300';
+  return 'bg-muted text-muted-foreground border-border';
 }
