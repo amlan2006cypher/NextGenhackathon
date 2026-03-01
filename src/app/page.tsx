@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -56,16 +57,23 @@ export default function LandingPage() {
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8">
         <div className="max-w-5xl w-full bg-white rounded-[2rem] overflow-hidden soft-shadow flex flex-col md:flex-row min-h-[650px] animate-in fade-in slide-in-from-bottom-4 duration-300 ease-in-out border border-slate-100">
           
-          {/* Left Side: Brand Panel */}
-          <div className="w-full md:w-1/2 bg-[#0F172A] p-10 lg:p-14 flex flex-col justify-between text-white relative overflow-hidden">
-            {/* Animated Modern Blobs - Indigo, Blue, Teal */}
-            <div className="absolute top-0 -left-20 w-72 h-72 bg-indigo-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob" />
-            <div className="absolute top-0 -right-20 w-72 h-72 bg-blue-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000" />
-            <div className="absolute -bottom-20 left-20 w-72 h-72 bg-teal-500 rounded-full mix-blend-multiply filter blur-3xl opacity-15 animate-blob animation-delay-4000" />
+          {/* Left Side: Immersive Brand Panel */}
+          <div className="w-full md:w-1/2 bg-[#0F172A] p-10 lg:p-14 flex flex-col justify-between text-white relative overflow-hidden group">
+            
+            {/* Subtle Noise Texture Overlay */}
+            <div className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-overlay" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3%3Cfilter id='noiseFilter'%3%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3%3C/filter%3%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3%3C/svg%3")` }} />
+
+            {/* Central Radial Light Source */}
+            <div className="absolute -left-1/4 top-1/4 w-[150%] h-[150%] bg-blue-500/10 rounded-full blur-[120px] pointer-events-none" />
+
+            {/* Layered Animated Blobs - Deep Navy to Vibrant Teal */}
+            <div className="absolute top-[-10%] left-[-10%] w-[80%] h-[80%] bg-indigo-600/20 rounded-full mix-blend-screen filter blur-3xl opacity-40 animate-blob" />
+            <div className="absolute top-[-5%] right-[-10%] w-[70%] h-[70%] bg-blue-600/20 rounded-full mix-blend-screen filter blur-3xl opacity-30 animate-blob animation-delay-2000" />
+            <div className="absolute bottom-[-15%] left-[20%] w-[90%] h-[90%] bg-teal-500/15 rounded-full mix-blend-screen filter blur-3xl opacity-20 animate-blob animation-delay-4000" />
             
             <div className="relative z-10 space-y-12">
-              <div className="flex items-center gap-3 transition-transform duration-300 ease-in-out hover:translate-x-1">
-                <div className="w-11 h-11 bg-white/5 backdrop-blur-xl rounded-xl flex items-center justify-center border border-white/10 shadow-2xl">
+              <div className="flex items-center gap-3 transition-transform duration-500 ease-out hover:translate-x-1">
+                <div className="w-11 h-11 bg-white/5 backdrop-blur-xl rounded-xl flex items-center justify-center border border-white/10 shadow-2xl group-hover:bg-white/10 transition-colors">
                   <Wallet className="h-6 w-6 text-blue-400" />
                 </div>
                 <span className="text-2xl font-black tracking-tighter">
@@ -75,12 +83,12 @@ export default function LandingPage() {
               </div>
               
               <div className="space-y-6 pt-10">
-                <h1 className="text-5xl lg:text-6xl font-black leading-[0.95] tracking-tighter animate-in fade-in slide-in-from-left-4 duration-300 ease-in-out delay-150">
+                <h1 className="text-5xl lg:text-6xl font-black leading-[0.95] tracking-tighter animate-in fade-in slide-in-from-left-4 duration-500 ease-out delay-150">
                   Build <br />
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-blue-400 to-teal-400">Financial</span> <br />
                   Momentum.
                 </h1>
-                <p className="text-lg text-slate-400 font-medium max-w-[280px] leading-relaxed animate-in fade-in slide-in-from-left-4 duration-300 ease-in-out delay-200">
+                <p className="text-lg text-slate-400 font-medium max-w-[280px] leading-relaxed animate-in fade-in slide-in-from-left-4 duration-500 ease-out delay-200">
                   The terminal for smart budgeting and intelligent insights.
                 </p>
               </div>
@@ -90,7 +98,7 @@ export default function LandingPage() {
               <div className="flex items-center gap-4">
                 <div className="flex -space-x-4">
                   {[CreditCard, Smartphone, TrendingUp].map((Icon, i) => (
-                    <div key={i} className="w-12 h-12 rounded-2xl bg-white/5 backdrop-blur-md border border-white/10 flex items-center justify-center shadow-2xl transition-all duration-300 ease-in-out hover:-translate-y-2 hover:bg-white/10">
+                    <div key={i} className="w-12 h-12 rounded-2xl bg-white/5 backdrop-blur-md border border-white/10 flex items-center justify-center shadow-2xl transition-all duration-500 ease-out hover:-translate-y-2 hover:bg-white/10 hover:shadow-blue-500/10">
                       <Icon className="h-5 w-5 text-blue-300" />
                     </div>
                   ))}
@@ -98,19 +106,19 @@ export default function LandingPage() {
               </div>
 
               {/* Bottom Left Aligned Footer - Anchored inside panel */}
-              <div className="space-y-2 animate-in fade-in duration-300 delay-300">
-                <div className="flex items-center gap-2 text-slate-500">
+              <div className="space-y-2 animate-in fade-in duration-700 delay-300">
+                <div className="flex items-center gap-2 text-slate-500/80">
                   <ShieldCheck className="h-3.5 w-3.5" />
-                  <span className="text-[11px] font-bold uppercase tracking-widest">Enterprise Grade Network</span>
+                  <span className="text-[10px] font-black uppercase tracking-[0.2em]">Secured by BeKanjoos Enterprise Grade Network</span>
                 </div>
-                <p className="text-[11px] font-medium text-slate-600 tracking-tight">&copy; 2024 BeKanjoos Terminal. All rights reserved.</p>
+                <p className="text-[10px] font-bold text-slate-600/60 tracking-tight">&copy; 2024 BeKanjoos Terminal. All rights reserved.</p>
               </div>
             </div>
           </div>
 
           {/* Right Side: Form Panel */}
           <div className="w-full md:w-1/2 bg-white p-10 lg:p-14 flex flex-col justify-center relative">
-            <div className="max-w-sm mx-auto w-full space-y-10 animate-in slide-in-from-right-4 duration-300 ease-in-out">
+            <div className="max-w-sm mx-auto w-full space-y-10 animate-in slide-in-from-right-4 duration-500 ease-out">
               <div className="space-y-3">
                 <h2 className="text-4xl font-black text-slate-900 tracking-tighter">
                   {authMode === 'login' ? 'Welcome Back' : 'Get Started'}
@@ -156,7 +164,7 @@ export default function LandingPage() {
                 </div>
 
                 <Button 
-                  className="w-full h-14 font-bold text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-2xl shadow-xl shadow-blue-600/20 transition-all duration-300 ease-in-out hover:scale-[1.02] active:scale-[0.98] group mt-4 overflow-hidden relative" 
+                  className="w-full h-14 font-bold text-sm bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white rounded-2xl shadow-xl shadow-blue-600/20 transition-all duration-300 ease-in-out hover:scale-[1.02] active:scale-[0.98] group mt-4 overflow-hidden relative border-none" 
                   type="submit" 
                   disabled={isProcessing}
                 >
