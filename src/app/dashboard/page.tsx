@@ -132,10 +132,10 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-background pb-12">
       <TopNav />
-      <main className="container mx-auto px-4 py-8 space-y-8 animate-in fade-in duration-500">
+      <main className="container mx-auto px-4 py-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-300 ease-in-out">
         
         {/* Greeting */}
-        <div className="space-y-1">
+        <div className="space-y-1 animate-in fade-in slide-in-from-left-4 duration-300 ease-in-out delay-75">
           <h1 className="text-3xl font-black tracking-tight text-primary">
             Hello, {displayName}
           </h1>
@@ -145,7 +145,7 @@ export default function Dashboard() {
         </div>
 
         {/* Hero Savings Panel - Indigo to Blue to Teal Gradient */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-blue-700 to-teal-500 text-primary-foreground rounded-[2.5rem] soft-shadow p-8 sm:p-12">
+        <div className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-blue-700 to-teal-500 text-primary-foreground rounded-[2.5rem] soft-shadow p-8 sm:p-12 transition-all duration-300 ease-in-out hover:shadow-2xl hover:scale-[1.005]">
           {/* Decorative fintech elements */}
           <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full -mr-20 -mt-20 blur-3xl pointer-events-none" />
           <div className="absolute bottom-0 left-0 w-64 h-64 bg-teal-300/10 rounded-full -ml-16 -mb-16 blur-2xl pointer-events-none" />
@@ -191,15 +191,15 @@ export default function Dashboard() {
 
               {/* Action Buttons */}
               <div className="flex flex-wrap gap-3 w-full lg:w-auto">
-                <EditGoalsDialog triggerClassName="flex-1 bg-white/10 backdrop-blur-md text-white border-white/20 hover:bg-white/20 shadow-lg h-12 font-bold text-xs rounded-2xl px-6" />
-                <AddTransactionDialog triggerClassName="flex-1 bg-white text-blue-600 border-none hover:bg-white/90 shadow-xl h-12 font-bold text-xs rounded-2xl px-6" />
+                <EditGoalsDialog triggerClassName="flex-1 bg-white/10 backdrop-blur-md text-white border-white/20 hover:bg-white/20 shadow-lg h-12 font-bold text-xs rounded-2xl px-6 transition-all duration-300 ease-in-out" />
+                <AddTransactionDialog triggerClassName="flex-1 bg-white text-blue-600 border-none hover:bg-white/90 shadow-xl h-12 font-bold text-xs rounded-2xl px-6 transition-all duration-300 ease-in-out" />
               </div>
             </div>
           </div>
         </div>
 
         {/* Pulse Indicators */}
-        <section className="space-y-4">
+        <section className="space-y-4 animate-in fade-in duration-300 delay-150">
           <div className="flex items-center gap-2 px-1">
             <Activity className="h-4 w-4 text-primary" />
             <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">Pulse Indicators</h2>
@@ -208,8 +208,8 @@ export default function Dashboard() {
         </section>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <Card className="soft-shadow border-none bg-card hover:translate-y-[-2px] transition-all duration-500 rounded-[1.5rem]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 animate-in fade-in duration-300 delay-200">
+          <Card className="soft-shadow border-none bg-card hover:translate-y-[-2px] hover:shadow-lg transition-all duration-300 ease-in-out rounded-[1.5rem]">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Budget Velocity</p>
@@ -228,7 +228,7 @@ export default function Dashboard() {
 
           <SavingsGauge current={financialStats.safetyMargin} goal={financialStats.targetSafetyMargin} />
 
-          <Card className="soft-shadow border-none bg-card hover:translate-y-[-2px] transition-all duration-500 rounded-[1.5rem]">
+          <Card className="soft-shadow border-none bg-card hover:translate-y-[-2px] hover:shadow-lg transition-all duration-300 ease-in-out rounded-[1.5rem]">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Liquid Target</p>
@@ -239,7 +239,7 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="soft-shadow border-none bg-primary text-primary-foreground hover:translate-y-[-2px] transition-all duration-500 rounded-[1.5rem]">
+          <Card className="soft-shadow border-none bg-primary text-primary-foreground hover:translate-y-[-2px] hover:shadow-lg transition-all duration-300 ease-in-out rounded-[1.5rem]">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <p className="text-[10px] font-bold uppercase tracking-widest opacity-80">Health Index</p>
@@ -252,7 +252,7 @@ export default function Dashboard() {
         </div>
 
         {/* Charts & Activity */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 animate-in fade-in duration-300 delay-300">
           <div className="lg:col-span-2 space-y-8">
             <DailySpendingChart transactions={transactions || []} />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -266,7 +266,7 @@ export default function Dashboard() {
             <AIInsights transactions={transactions || []} />
 
             {/* Activity Log */}
-            <Card className="soft-shadow border-none bg-card rounded-[1.5rem] overflow-hidden">
+            <Card className="soft-shadow border-none bg-card rounded-[1.5rem] overflow-hidden transition-all duration-300 ease-in-out hover:shadow-lg">
               <CardHeader className="p-6 border-b border-border/10">
                 <CardTitle className="text-lg font-bold">Activity Log</CardTitle>
               </CardHeader>
@@ -274,21 +274,21 @@ export default function Dashboard() {
                 <div className="divide-y divide-border/50">
                   {transactions?.length ? (
                     transactions.slice(0, 10).map((tx) => (
-                      <div key={tx.id} className="flex items-center justify-between p-5 hover:bg-muted/30 transition-colors gap-4">
+                      <div key={tx.id} className="flex items-center justify-between p-5 hover:bg-muted/30 transition-colors duration-200 gap-4 group">
                         <div className="flex items-center gap-4 min-w-0 flex-1">
                           <div className={cn(
-                            "w-10 h-10 rounded-xl flex items-center justify-center font-bold text-xs uppercase border shrink-0 soft-shadow transition-all duration-300",
+                            "w-10 h-10 rounded-xl flex items-center justify-center font-bold text-xs uppercase border shrink-0 soft-shadow transition-all duration-300 ease-in-out group-hover:scale-110",
                             getCategoryColor(tx.category)
                           )}>
                             {(tx.category || '??').substring(0, 2)}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="text-sm font-bold truncate">{tx.description}</p>
+                            <p className="text-sm font-bold truncate group-hover:text-primary transition-colors duration-200">{tx.description}</p>
                             <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-1 font-medium">{tx.category || 'Misc'}</p>
                           </div>
                         </div>
                         <div className="text-right shrink-0">
-                          <p className={cn("text-sm font-black tabular-nums", tx.amount < 0 ? "text-destructive" : "text-emerald-600")}>
+                          <p className={cn("text-sm font-black tabular-nums transition-transform duration-200 group-hover:scale-105", tx.amount < 0 ? "text-destructive" : "text-emerald-600")}>
                             {tx.amount < 0 ? '-' : '+'}₹{Math.abs(tx.amount || 0).toLocaleString('en-IN')}
                           </p>
                         </div>
