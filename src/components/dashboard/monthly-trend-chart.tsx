@@ -64,6 +64,7 @@ export function MonthlyTrendChart({ transactions }: MonthlyTrendChartProps) {
       return {
         month: monthStr,
         amount: totalSpent,
+        fullDate: format(monthDate, 'MMMM yyyy'),
       };
     });
   }, [transactions, selectedMonthDate, isMounted]);
@@ -73,7 +74,7 @@ export function MonthlyTrendChart({ transactions }: MonthlyTrendChartProps) {
   const currentMonthLabel = monthOptions.find(m => m.value === selectedMonthDate)?.label || 'Current';
 
   return (
-    <Card className="shadow-sm border-none bg-card hover:shadow-lg transition-all duration-500">
+    <Card className="shadow-sm border-none bg-card hover:shadow-lg transition-all duration-500 rounded-[1.5rem] overflow-hidden">
       <CardHeader className="flex flex-col items-start space-y-4 pb-2">
         <div>
           <CardTitle className="text-lg font-bold flex items-center gap-2">
@@ -85,7 +86,7 @@ export function MonthlyTrendChart({ transactions }: MonthlyTrendChartProps) {
         <div className="flex items-center gap-2 w-full sm:max-w-[200px]">
           <CalendarDays className="h-4 w-4 text-muted-foreground" />
           <Select value={selectedMonthDate} onValueChange={setSelectedMonthDate}>
-            <SelectTrigger className="w-full h-9 text-xs font-semibold bg-muted/30 border-none">
+            <SelectTrigger className="w-full h-9 text-xs font-bold uppercase tracking-widest bg-muted/30 border-none">
               <SelectValue placeholder="Select Month" />
             </SelectTrigger>
             <SelectContent>
@@ -101,30 +102,43 @@ export function MonthlyTrendChart({ transactions }: MonthlyTrendChartProps) {
       <CardContent>
         <div className="h-[250px] w-full mt-4">
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+            <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
               <defs>
-                <linearGradient id="colorAmountTrend" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
+                <linearGradient id="trendLineGradient" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="hsl(var(--primary))" />
+                  <stop offset="100%" stopColor="hsl(var(--accent))" />
+                </linearGradient>
+                <linearGradient id="trendAreaGradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.15} />
+                  <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--muted))" opacity={0.4} />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--muted))" opacity={0.1} />
               <XAxis 
                 dataKey="month" 
                 axisLine={false}
                 tickLine={false}
-                tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }}
+                tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))', fontWeight: 600 }}
+                dy={10}
               />
               <YAxis 
                 hide 
               />
               <Tooltip 
+                cursor={{ stroke: 'hsl(var(--primary))', strokeWidth: 1, strokeDasharray: '4 4' }}
                 content={({ active, payload }) => {
                   if (active && payload && payload.length) {
                     return (
-                      <div className="bg-popover border p-3 rounded-lg shadow-xl text-xs">
-                        <p className="font-bold text-muted-foreground mb-1">{payload[0].payload.month}</p>
-                        <p className="text-primary font-black text-sm">₹{payload[0].value?.toLocaleString('en-IN')}</p>
+                      <div className="bg-background/95 backdrop-blur-md border border-primary/20 p-3 rounded-2xl shadow-2xl text-xs min-w-[140px] animate-in fade-in zoom-in-95">
+                        <div className="flex items-center gap-2 mb-1.5 pb-1.5 border-b border-border/50">
+                          <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                          <p className="font-bold text-muted-foreground uppercase tracking-widest text-[9px]">
+                            {payload[0].payload.fullDate}
+                          </p>
+                        </div>
+                        <p className="text-primary font-black text-sm">
+                          ₹{payload[0].value?.toLocaleString('en-IN')}
+                        </p>
                       </div>
                     );
                   }
@@ -134,11 +148,19 @@ export function MonthlyTrendChart({ transactions }: MonthlyTrendChartProps) {
               <Area
                 type="monotone"
                 dataKey="amount"
-                stroke="hsl(var(--primary))"
-                strokeWidth={3}
+                stroke="url(#trendLineGradient)"
+                strokeWidth={4}
                 fillOpacity={1}
-                fill="url(#colorAmountTrend)"
-                animationDuration={600}
+                fill="url(#trendAreaGradient)"
+                animationDuration={1000}
+                animationEasing="ease-in-out"
+                activeDot={{ 
+                  r: 6, 
+                  strokeWidth: 4, 
+                  stroke: 'hsl(var(--background))', 
+                  fill: 'hsl(var(--primary))',
+                  className: "filter drop-shadow-[0_0_8px_rgba(var(--primary),0.5)]"
+                }}
               />
             </AreaChart>
           </ResponsiveContainer>
