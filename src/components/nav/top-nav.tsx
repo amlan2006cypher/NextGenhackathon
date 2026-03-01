@@ -6,7 +6,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import { LayoutDashboard, ReceiptText, PieChart, LogOut, User, Menu, HelpCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { BKLogo } from '@/components/brand/bk-logo';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   DropdownMenu,
@@ -58,13 +57,10 @@ export function TopNav() {
   return (
     <div className="w-full px-4 pt-4">
       <header className="container mx-auto h-16 bg-card/80 backdrop-blur-md border border-border/40 rounded-2xl shadow-xl flex items-center justify-between px-6 transition-all duration-500">
-        {/* Left: Logo */}
+        {/* Left: Brand Name */}
         <div className="flex items-center gap-8 min-w-[150px]">
           <Link href="/dashboard" className="flex items-center gap-2 group">
-            <div className="w-9 h-9 bg-card rounded-lg flex items-center justify-center soft-shadow group-hover:scale-110 transition-transform duration-500 border border-border/20">
-              <BKLogo className="h-7 w-7" />
-            </div>
-            <span className="text-xl font-bold tracking-tight hidden md:inline-block">
+            <span className="text-xl font-bold tracking-tight">
               <span className="text-primary">Be</span>
               <span className="text-accent">Kanjoos</span>
             </span>
@@ -80,7 +76,6 @@ export function TopNav() {
             <SheetContent side="left" className="bg-card/95 backdrop-blur-lg">
               <SheetHeader className="text-left mb-8">
                 <SheetTitle className="flex items-center gap-2">
-                   <BKLogo className="h-6 w-6" />
                    <span className="text-primary">Be</span>
                    <span className="text-accent">Kanjoos</span>
                 </SheetTitle>

@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { BKLogo } from '@/components/brand/bk-logo';
 import { ShieldCheck, TrendingUp, Smartphone, CreditCard, Loader2, ArrowRight, BrainCircuit, Zap, Activity } from 'lucide-react';
 import { useAuth, initiateAnonymousSignIn, useUser, initiateEmailSignIn, initiateEmailSignUp } from '@/firebase';
 import { cn } from '@/lib/utils';
@@ -82,9 +81,6 @@ export default function LandingPage() {
             
             <div className="relative z-10 space-y-12">
               <div className="flex items-center gap-4 transition-transform duration-500 ease-out hover:translate-x-1">
-                <div className="w-20 h-20 bg-white/5 backdrop-blur-xl rounded-2xl flex items-center justify-center border border-white/10 shadow-2xl group-hover:bg-white/10 transition-colors">
-                  <BKLogo className="h-14 w-14" />
-                </div>
                 <span className="text-3xl font-black tracking-tighter">
                   <span className="text-blue-500">Be</span>
                   <span className="text-teal-300">Kanjoos</span>
@@ -174,7 +170,7 @@ export default function LandingPage() {
                 </div>
 
                 <Button 
-                  className="w-full h-14 font-bold text-sm bg-[radial-gradient(circle,_var(--tw-gradient-stops))] from-teal-600 to-blue-600 hover:scale-[1.02] active:scale-[0.98] text-white rounded-2xl shadow-xl shadow-blue-600/20 transition-all duration-300 group mt-4 overflow-hidden relative border-none" 
+                  className="w-full h-14 font-bold text-sm bg-[radial-gradient(circle,_var(--tw-gradient-stops))] from-teal-800 to-blue-800 hover:scale-[1.02] active:scale-[0.98] text-white rounded-2xl shadow-xl shadow-blue-600/20 transition-all duration-300 group mt-4 overflow-hidden relative border-none" 
                   type="submit" 
                   disabled={isProcessing}
                 >
@@ -269,8 +265,7 @@ export default function LandingPage() {
       <footer className="py-12 border-t border-slate-200 bg-white">
         <div className="container mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-2">
-            <BKLogo className="h-6 w-6" />
-            <span className="font-bold tracking-tighter">BeKanjoos</span>
+            <span className="font-bold tracking-tighter text-xl">BeKanjoos</span>
           </div>
           <p className="text-slate-400 text-xs font-medium">
             &copy; 2024 BeKanjoos Terminal. Enterprise Grade Security.
