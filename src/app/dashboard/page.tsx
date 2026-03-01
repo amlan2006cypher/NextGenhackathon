@@ -58,8 +58,23 @@ export default function Dashboard() {
     const cat = (category || '').toLowerCase();
     if (cat.includes('food') || cat.includes('din')) return `${category} 🍔`;
     if (cat.includes('travel') || cat.includes('transp')) return `${category} 🚗`;
-    if (cat.includes('shop')) return `${category} 🛍`;
-    return category;
+    if (cat.includes('shop')) return `${category} 🛍️`;
+    if (cat.includes('grocer')) return `${category} 🛒`;
+    if (cat.includes('util')) return `${category} ⚡`;
+    if (cat.includes('rent') || cat.includes('mort')) return `${category} 🏠`;
+    if (cat.includes('entert')) return `${category} 🎬`;
+    if (cat.includes('health')) return `${category} 🏥`;
+    if (cat.includes('educ')) return `${category} 🎓`;
+    if (cat.includes('insur')) return `${category} 🛡️`;
+    if (cat.includes('salary') || cat.includes('incom')) return `${category} 💰`;
+    if (cat.includes('invest')) return `${category} 📈`;
+    if (cat.includes('person')) return `${category} ✨`;
+    if (cat.includes('pet')) return `${category} 🐾`;
+    if (cat.includes('home')) return `${category} 🛠️`;
+    if (cat.includes('subscr')) return `${category} 📺`;
+    if (cat.includes('debt')) return `${category} 💳`;
+    if (cat.includes('gift') || cat.includes('donat')) return `${category} 🎁`;
+    return `${category} 📦`;
   };
 
   const getCategoryColor = (category: string) => {
