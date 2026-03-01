@@ -321,7 +321,7 @@ export default function LandingPage() {
             <div className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-overlay" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3%3Cfilter id='noiseFilter'%3%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3%3C/filter%3%23rect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3%3C/svg%3")` }} />
             
             <div className="relative z-10 space-y-4">
-              <h2 className="text-4xl md:text-6xl font-black tracking-tighter">Ready to gain total <br /> <span className="text-teal-400">financial control?</span></h2>
+              <h2 className="text-4xl md:text-6xl font-black tracking-tighter">Ready to gain total <br /> <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-teal-400">financial control?</span></h2>
               <p className="text-lg text-slate-400 font-medium max-w-xl mx-auto">Join thousands of users who are already building momentum with BeKanjoos.</p>
             </div>
             
