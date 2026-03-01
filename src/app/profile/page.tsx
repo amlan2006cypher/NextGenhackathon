@@ -20,14 +20,23 @@ import {
   AlertDialogTitle, 
   AlertDialogTrigger 
 } from '@/components/ui/alert-dialog';
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogDescription, 
+  DialogFooter, 
+  DialogHeader, 
+  DialogTitle, 
+  DialogTrigger 
+} from '@/components/ui/dialog';
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase, setDocumentNonBlocking } from '@/firebase';
 import { doc, deleteDoc, collection, query, orderBy } from 'firebase/firestore';
-import { updateProfile, deleteUser } from 'firebase/auth';
+import { updateProfile, deleteUser, EmailAuthProvider, reauthenticateWithCredential } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
 import { 
   User, Edit2, Save, X, Loader2, ShieldCheck, Mail, Phone, 
   Calendar, History, Trash2, Camera, CheckCircle2, AlertCircle,
-  Wallet, Target, TrendingUp, ArrowUpRight, Activity
+  Wallet, Target, TrendingUp, ArrowUpRight, Activity, AlertTriangle, Key
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
@@ -42,6 +51,9 @@ export default function ProfilePage() {
   
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [joinDate, setJoinDate] = useState<string>('');
   const [lastLogin, setLastLogin] = useState<string>('');
 
@@ -137,7 +149,6 @@ export default function ProfilePage() {
       ? savingsByMonth.reduce((sum, m) => sum + m.expense, 0) / savingsByMonth.length
       : 0;
 
-    // Total Saved is the net balance, but we show 0 if it's negative (since you can't have negative savings in a friendly UI)
     return { 
       totalSaved: Math.max(0, netBalance), 
       highestSavingsMonth: highestMonth, 
@@ -177,13 +188,36 @@ export default function ProfilePage() {
 
   const handleDeleteAccount = async () => {
     if (!user || !userProfileRef) return;
+    
+    setIsDeleting(true);
     try {
+      // Re-authenticate if not anonymous
+      if (!user.isAnonymous && user.email) {
+        if (!deletePassword) {
+          throw new Error("Password is required to delete account.");
+        }
+        const credential = EmailAuthProvider.credential(user.email, deletePassword);
+        await reauthenticateWithCredential(user, credential);
+      }
+
+      // 1. Delete Firestore Data
       await deleteDoc(userProfileRef);
+      // 2. Delete Auth User
       await deleteUser(user);
+
+      toast({ title: "Account Deleted", description: "All your data has been permanently removed." });
       router.push('/');
-      toast({ title: "Account Purged" });
     } catch (error: any) {
-      toast({ variant: "destructive", title: "Security Violation", description: "Fresh login required." });
+      console.error(error);
+      toast({ 
+        variant: "destructive", 
+        title: "Deletion Failed", 
+        description: error.message || "Could not delete account. Check your password." 
+      });
+    } finally {
+      setIsDeleting(false);
+      setDeletePassword('');
+      setShowDeleteDialog(false);
     }
   };
 
@@ -315,29 +349,74 @@ export default function ProfilePage() {
                     </>
                   )}
                 </div>
-                
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button variant="ghost" className="gap-2 font-black text-[10px] uppercase text-rose-500 hover:bg-rose-500/5 h-12 px-6 rounded-2xl transition-colors">
-                      <Trash2 className="h-4 w-4" /> Purge Data
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent className="rounded-[2rem] p-8 soft-shadow border-none">
-                    <AlertDialogHeader>
-                      <AlertDialogTitle className="text-2xl font-black">Confirm Purge?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        All financial history, custom goals, and profile data will be erased. This is irreversible.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter className="mt-8 gap-3">
-                      <AlertDialogCancel className="rounded-xl font-bold h-11">Cancel</AlertDialogCancel>
-                      <AlertDialogAction onClick={handleDeleteAccount} className="rounded-xl font-bold bg-rose-600 hover:bg-rose-700 h-11">
-                        Permanently Delete
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
               </CardFooter>
+            </Card>
+
+            {/* Delete Account Section */}
+            <Card className="soft-shadow border-rose-500/20 bg-rose-500/5 rounded-[1.5rem] overflow-hidden">
+              <CardHeader className="p-8">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-rose-500/10 rounded-xl">
+                    <AlertTriangle className="h-5 w-5 text-rose-500" />
+                  </div>
+                  <CardTitle className="text-xl font-bold text-rose-600">Danger Zone</CardTitle>
+                </div>
+              </CardHeader>
+              <CardContent className="px-8 pb-8">
+                <p className="text-sm text-muted-foreground leading-relaxed mb-6">
+                  Permanently delete your account and all associated financial data. This action is irreversible and requires password verification for your security.
+                </p>
+                
+                <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+                  <DialogTrigger asChild>
+                    <Button variant="destructive" className="h-12 px-8 rounded-2xl font-black text-xs uppercase tracking-widest soft-shadow">
+                      <Trash2 className="h-4 w-4 mr-2" /> Delete Account
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="rounded-[2rem] p-8 soft-shadow border-none sm:max-w-md">
+                    <DialogHeader>
+                      <DialogTitle className="text-2xl font-black text-rose-600">Confirm Deletion</DialogTitle>
+                      <DialogDescription className="pt-2">
+                        To protect your account, please verify your password before we permanently remove your data.
+                      </DialogDescription>
+                    </DialogHeader>
+                    
+                    {!user?.isAnonymous && (
+                      <div className="py-6 space-y-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="confirm-password text-[10px] font-black uppercase tracking-widest">Your Password</Label>
+                          <div className="relative">
+                            <Key className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <Input
+                              id="confirm-password"
+                              type="password"
+                              value={deletePassword}
+                              onChange={(e) => setDeletePassword(e.target.value)}
+                              placeholder="••••••••"
+                              className="h-12 pl-11 rounded-xl bg-muted/50 border-none"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    <DialogFooter className="gap-3">
+                      <Button variant="ghost" onClick={() => setShowDeleteDialog(false)} className="rounded-xl font-bold h-12 px-6">
+                        Cancel
+                      </Button>
+                      <Button 
+                        variant="destructive" 
+                        onClick={handleDeleteAccount} 
+                        disabled={isDeleting || (!user?.isAnonymous && !deletePassword)}
+                        className="rounded-xl font-black h-12 px-8 uppercase text-xs tracking-widest shadow-lg"
+                      >
+                        {isDeleting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Trash2 className="h-4 w-4 mr-2" />}
+                        Confirm Purge
+                      </Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
+              </CardContent>
             </Card>
           </div>
 
