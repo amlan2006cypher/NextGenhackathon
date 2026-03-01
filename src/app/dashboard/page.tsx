@@ -57,7 +57,6 @@ export default function Dashboard() {
       monthlyBudget: 0,
       idealSaving: 0,
       actualSaving: 0,
-      healthScore: 0,
       dailyLimit: 0
     };
     
@@ -78,9 +77,6 @@ export default function Dashboard() {
     const idealSaving = inflow - budget;
     const actualSaving = inflow - currentMonthSpent;
     
-    const budgetUsage = budget > 0 ? (currentMonthSpent / budget) * 100 : 0;
-    let healthScore = Math.max(0, Math.min(100, 100 - (budgetUsage > 100 ? (budgetUsage - 100) * 2 : budgetUsage / 2)));
-
     // Corrective Daily Limit Formula
     const totalDaysInMonth = getDaysInMonth(now);
     const currentDay = getDate(now);
@@ -94,7 +90,6 @@ export default function Dashboard() {
       monthlyBudget: budget, 
       idealSaving,
       actualSaving,
-      healthScore,
       dailyLimit
     };
   }, [transactions, overview]);
@@ -139,7 +134,7 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* Hero Section: Budget Focused */}
+        {/* Hero Section: Budget Remaining Focused */}
         <div className="relative overflow-hidden bg-gradient-to-br from-blue-700 via-indigo-700 to-teal-500 text-primary-foreground rounded-[2.5rem] soft-shadow p-8 sm:p-12">
           <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full -mr-20 -mt-20 blur-3xl pointer-events-none" />
           <div className="relative flex flex-col gap-10">
@@ -238,17 +233,6 @@ export default function Dashboard() {
           </div>
           
           <div className="space-y-8">
-             <Card className="soft-shadow border-none bg-card">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Financial Health</p>
-                  <Activity className="h-4 w-4 text-primary" />
-                </div>
-                <div className="text-4xl font-black"><CountUp end={Math.round(stats.healthScore)} duration={800} /></div>
-                <p className="text-[10px] opacity-70 mt-4 uppercase font-bold tracking-[0.2em]">Efficiency Index</p>
-              </CardContent>
-            </Card>
-
             <SavingsGauge current={stats.currentMonthSpent} goal={stats.monthlyBudget} />
 
             <Card className="soft-shadow border-none overflow-hidden bg-card">
@@ -274,7 +258,7 @@ export default function Dashboard() {
                             "w-10 h-10 rounded-xl flex items-center justify-center font-bold text-xs uppercase border shrink-0 soft-shadow",
                             getCategoryColor(tx.category || 'Misc')
                           )}>
-                            {(tx.category || '??').substring(0, 2)}
+                            {getCategoryEmoji(tx.category || 'Misc')}
                           </div>
                           <div className="min-w-0 flex-1">
                             <p className="text-sm font-bold truncate">{tx.description}</p>
@@ -325,6 +309,29 @@ function getFriendlyCategory(category: string) {
   if (cat.includes('debt')) return `${category} 💳`;
   if (cat.includes('gift') || cat.includes('donat')) return `${category} 🎁`;
   return `${category} 📦`;
+}
+
+function getCategoryEmoji(category: string) {
+  const cat = (category || '').toLowerCase();
+  if (cat.includes('food') || cat.includes('din')) return '🍔';
+  if (cat.includes('travel') || cat.includes('transp')) return '🚗';
+  if (cat.includes('shop')) return '🛍️';
+  if (cat.includes('grocer')) return '🛒';
+  if (cat.includes('util')) return '⚡';
+  if (cat.includes('rent') || cat.includes('mort')) return '🏠';
+  if (cat.includes('entert')) return '🎬';
+  if (cat.includes('health')) return '🏥';
+  if (cat.includes('educ')) return '🎓';
+  if (cat.includes('insur')) return '🛡️';
+  if (cat.includes('salary') || cat.includes('incom')) return '💰';
+  if (cat.includes('invest')) return '📈';
+  if (cat.includes('person')) return '✨';
+  if (cat.includes('pet')) return '🐾';
+  if (cat.includes('home')) return '🛠️';
+  if (cat.includes('subscr')) return '📺';
+  if (cat.includes('debt')) return '💳';
+  if (cat.includes('gift') || cat.includes('donat')) return '🎁';
+  return '📦';
 }
 
 function getCategoryColor(category: string) {
