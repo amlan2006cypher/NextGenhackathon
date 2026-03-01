@@ -18,7 +18,9 @@ import {
   Activity,
   Globe,
   Coffee,
-  Lock
+  Lock,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 import { useAuth, initiateAnonymousSignIn, useUser, initiateEmailSignIn, initiateEmailSignUp } from '@/firebase';
 import { cn } from '@/lib/utils';
@@ -29,6 +31,7 @@ export default function LandingPage() {
   const { user, isUserLoading } = useUser();
   const [isProcessing, setIsProcessing] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
+  const [showPassword, setShowPassword] = useState(false);
   
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -173,15 +176,24 @@ export default function LandingPage() {
                       </button>
                     )}
                   </div>
-                  <Input 
-                    id="password" 
-                    type="password" 
-                    placeholder="••••••••"
-                    className="bg-slate-50 border-slate-200 focus:bg-white focus:ring-4 focus:ring-blue-500/5 h-14 rounded-2xl text-sm transition-all duration-300 shadow-sm"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required 
-                  />
+                  <div className="relative">
+                    <Input 
+                      id="password" 
+                      type={showPassword ? "text" : "password"} 
+                      placeholder="••••••••"
+                      className="bg-slate-50 border-slate-200 focus:bg-white focus:ring-4 focus:ring-blue-500/5 h-14 rounded-2xl text-sm transition-all duration-300 shadow-sm pr-12"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required 
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors duration-200"
+                    >
+                      {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                    </button>
+                  </div>
                 </div>
 
                 <Button 
