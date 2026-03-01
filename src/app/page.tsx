@@ -124,8 +124,8 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen flex flex-col bg-background overflow-x-hidden selection:bg-primary/20">
       
-      {/* Navbar Overlay */}
-      <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-6 lg:px-12 pointer-events-none">
+      {/* Navbar Overlay - Changed fixed to absolute so it scrolls with the page */}
+      <nav className="absolute top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-6 lg:px-12 pointer-events-none">
         <div className="pointer-events-auto">
           <BKLogo size={48} className="items-start" />
         </div>
