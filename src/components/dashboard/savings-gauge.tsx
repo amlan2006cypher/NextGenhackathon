@@ -56,7 +56,7 @@ export function SavingsGauge({ current, goal }: SavingsGaugeProps) {
           {/* Central Progress Indicator */}
           <div className="absolute inset-0 flex flex-col items-center justify-end pb-8">
             <span className="text-3xl font-black tracking-tighter">
-              <CountUp end={percentage} decimals={0} suffix="%" />
+              <CountUp end={percentage} decimals={0} suffix="%" duration={800} />
             </span>
             <span className="text-[9px] font-bold uppercase text-muted-foreground tracking-widest">
               Achieved
@@ -67,11 +67,11 @@ export function SavingsGauge({ current, goal }: SavingsGaugeProps) {
         <div className="w-full grid grid-cols-2 gap-4 mt-2 border-t pt-4">
           <div className="text-center">
             <p className="text-[9px] font-bold uppercase text-muted-foreground tracking-tighter mb-1">Current Savings</p>
-            <p className="text-sm font-black">₹<CountUp end={current} /></p>
+            <p className="text-sm font-black">₹<CountUp end={current} duration={800} /></p>
           </div>
           <div className="text-center">
             <p className="text-[9px] font-bold uppercase text-muted-foreground tracking-tighter mb-1">Target Goal</p>
-            <p className="text-sm font-black text-primary">₹<CountUp end={goal} /></p>
+            <p className="text-sm font-black text-primary">₹<CountUp end={goal} duration={800} /></p>
           </div>
         </div>
       </CardContent>

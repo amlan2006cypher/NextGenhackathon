@@ -157,7 +157,7 @@ export default function Dashboard() {
               </div>
               <div className="flex flex-col sm:flex-row sm:items-baseline gap-4">
                 <span className="text-5xl sm:text-7xl font-black tracking-tighter">
-                  ₹<CountUp end={financialStats.safetyMargin} duration={1000} />
+                  ₹<CountUp end={financialStats.safetyMargin} duration={800} />
                 </span>
                 <Badge variant="secondary" className="bg-white/20 text-white border-none text-[10px] font-bold px-3 py-1 uppercase tracking-widest w-fit">
                   {financialStats.safetyMargin >= (overview?.targetSafetyMargin || 0) ? 'Capital Secure' : 'Low Buffer'}
@@ -172,7 +172,7 @@ export default function Dashboard() {
                     <ArrowUpCircle className="h-3.5 w-3.5 text-teal-200" />
                     <span className="text-[9px] font-bold uppercase tracking-widest">Monthly Inflow</span>
                   </div>
-                  <p className="text-2xl font-bold">₹<CountUp end={financialStats.totalIncome} duration={1000} /></p>
+                  <p className="text-2xl font-bold">₹<CountUp end={financialStats.totalIncome} duration={800} /></p>
                 </div>
                 
                 <div className="w-px h-10 bg-white/10 hidden sm:block self-center" />
@@ -182,7 +182,7 @@ export default function Dashboard() {
                     <ArrowDownCircle className="h-3.5 w-3.5 text-rose-200" />
                     <span className="text-[9px] font-bold uppercase tracking-widest">Monthly Outflow</span>
                   </div>
-                  <p className="text-2xl font-bold">₹<CountUp end={financialStats.totalSpent} duration={1000} /></p>
+                  <p className="text-2xl font-bold">₹<CountUp end={financialStats.totalSpent} duration={800} /></p>
                 </div>
               </div>
 
@@ -209,7 +209,7 @@ export default function Dashboard() {
                 <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Budget Velocity</p>
                 <Target className="h-4 w-4 text-primary" />
               </div>
-              <div className="text-2xl font-black">₹<CountUp end={financialStats.totalBudget} duration={1000} /></div>
+              <div className="text-2xl font-black">₹<CountUp end={financialStats.totalBudget} duration={800} /></div>
               <div className="mt-6 space-y-2">
                 <div className="flex justify-between text-[10px] font-bold uppercase text-muted-foreground">
                   <span>Usage</span>
@@ -228,7 +228,7 @@ export default function Dashboard() {
                 <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Liquid Target</p>
                 <ShieldCheck className="h-4 w-4 text-emerald-500" />
               </div>
-              <div className="text-2xl font-black">₹<CountUp end={financialStats.targetSafetyMargin} duration={1000} /></div>
+              <div className="text-2xl font-black">₹<CountUp end={financialStats.targetSafetyMargin} duration={800} /></div>
               <p className="text-[10px] text-muted-foreground mt-4 uppercase font-bold tracking-tighter italic">Monthly survival buffer.</p>
             </CardContent>
           </Card>
@@ -239,7 +239,7 @@ export default function Dashboard() {
                 <p className="text-[10px] font-bold uppercase tracking-widest opacity-80">Health Index</p>
                 <Activity className="h-4 w-4 opacity-70" />
               </div>
-              <div className="text-4xl font-black"><CountUp end={Math.round(financialStats.healthScore)} duration={1000} /></div>
+              <div className="text-4xl font-black"><CountUp end={Math.round(financialStats.healthScore)} duration={800} /></div>
               <p className="text-[10px] opacity-70 mt-4 uppercase font-bold tracking-[0.2em]">Efficiency Score</p>
             </CardContent>
           </Card>
