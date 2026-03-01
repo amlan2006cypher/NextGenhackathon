@@ -11,10 +11,10 @@ interface BKLogoProps {
 /**
  * BKLogo - A modern, geometric monogram logo for BeKanjoos.
  * Features:
- * - BK Ligature
- * - Integrated Rupee (₹) symbol
- * - Dynamic upward growth arrow (graph concept)
- * - Deep Royal Blue to Hyper-Saturated Teal gradient
+ * - BK Ligature with a shared geometric spine.
+ * - Integrated Rupee (₹) symbol within the 'B' framework.
+ * - Stylized 'K' where the upper leg is a dynamic growth arrow.
+ * - Deep Royal Blue to Hyper-Saturated Teal vibrant gradient.
  */
 export const BKLogo: React.FC<BKLogoProps> = ({ className, size = 100 }) => {
   return (
@@ -33,23 +33,27 @@ export const BKLogo: React.FC<BKLogoProps> = ({ className, size = 100 }) => {
         </linearGradient>
       </defs>
       
-      <g stroke="url(#bk-gradient-vibrant)" strokeWidth="6.5" fill="none" strokeLinecap="round" strokeLinejoin="round">
-        {/* Geometric 'B' Framework */}
-        <path d="M32 25 H55 C65 25 65 46 55 46 H32 V75 H55 C65 75 65 54 55 54" />
+      <g stroke="url(#bk-gradient-vibrant)" strokeWidth="7" fill="none" strokeLinecap="round" strokeLinejoin="round">
+        {/* Main BK Vertical Spine */}
+        <path d="M35 20 V80" />
         
-        {/* Rupee (₹) Symbol Integration on the upper half of B */}
-        <path d="M22 34 H44" strokeWidth="5.5" />
-        <path d="M22 42 H44" strokeWidth="5.5" />
+        {/* 'B' Curves with integrated Rupee lines */}
+        <path d="M35 20 H58 C68 20 68 40 58 40 H35" />
+        <path d="M35 40 H58 C68 40 68 60 58 60 H35" />
         
-        {/* 'K' Component Integration with Growth Graph Arrow */}
-        {/* The top leg of K is stylized as a stepped growth line leading to an arrow */}
-        <path d="M32 50 L48 50 L58 40 L68 40 L85 23" /> 
+        {/* Rupee symbol horizontal bars (integrated into top of B) */}
+        <path d="M25 30 H48" strokeWidth="6" />
+        <path d="M25 38 H48" strokeWidth="6" />
         
-        {/* Sharp, Dynamic Growth Arrowhead */}
-        <path d="M72 23 H85 V36" strokeWidth="6.5" />
+        {/* 'K' Diagonal Growth Arrow */}
+        {/* Lower leg of K */}
+        <path d="M50 50 L75 80" />
         
-        {/* Lower Leg of K */}
-        <path d="M48 50 L85 75" />
+        {/* Upper leg of K stylized as a stepped growth line + Arrow */}
+        <path d="M50 50 L65 35 H75 L90 20" />
+        
+        {/* Sharp Arrowhead */}
+        <path d="M78 20 H90 V32" strokeWidth="7" />
       </g>
     </svg>
   );

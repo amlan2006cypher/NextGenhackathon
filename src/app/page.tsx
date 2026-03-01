@@ -81,16 +81,17 @@ export default function LandingPage() {
             <div className="absolute bottom-[-15%] left-[20%] w-[90%] h-[90%] bg-teal-400/15 rounded-full mix-blend-screen filter blur-3xl opacity-20 animate-blob animation-delay-4000" />
             
             <div className="relative z-10 space-y-12">
-              <div className="flex items-center gap-3 transition-transform duration-500 ease-out hover:translate-x-1">
-                <div className="w-14 h-14 bg-white/5 backdrop-blur-xl rounded-xl flex items-center justify-center border border-white/10 shadow-2xl group-hover:bg-white/10 transition-colors">
-                  <BKLogo className="h-10 w-10" />
+              <div className="flex items-center gap-4 transition-transform duration-500 ease-out hover:translate-x-1">
+                <div className="w-20 h-20 bg-white/5 backdrop-blur-xl rounded-2xl flex items-center justify-center border border-white/10 shadow-2xl group-hover:bg-white/10 transition-colors">
+                  <BKLogo className="h-14 w-14" />
                 </div>
-                <span className="text-2xl font-black tracking-tighter">
+                <span className="text-3xl font-black tracking-tighter">
                   <span className="text-blue-500">Be</span>
                   <span className="text-teal-300">Kanjoos</span>
                 </span>
               </div>
               
+              {/* Constrained width to prevent overflow on wide screens */}
               <div className="space-y-6 pt-10 max-w-sm lg:max-w-md">
                 <h1 className="text-5xl lg:text-7xl font-black leading-[0.95] tracking-tighter animate-in fade-in slide-in-from-left-4 duration-500 ease-out delay-150">
                   Build <br />
