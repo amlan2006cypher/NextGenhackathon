@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo } from 'react';
 import { TopNav } from '@/components/nav/top-nav';
 import { SpendingSummary } from '@/components/dashboard/spending-summary';
 import { MonthlyTrendChart } from '@/components/dashboard/monthly-trend-chart';
@@ -10,7 +10,7 @@ import { AIInsights } from '@/components/dashboard/ai-insights';
 import { SavingsGauge } from '@/components/dashboard/savings-gauge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Receipt, TrendingUp, Loader2, Target, ShieldCheck, Activity, Wallet, ArrowUpCircle, ArrowDownCircle, Flame, AlertTriangle } from 'lucide-react';
+import { Loader2, ShieldCheck, Activity, ArrowUpCircle, ArrowDownCircle, Flame, AlertTriangle, Target } from 'lucide-react';
 import { AddTransactionDialog } from '@/components/transactions/add-transaction-dialog';
 import { EditGoalsDialog } from '@/components/dashboard/edit-goals-dialog';
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
@@ -53,6 +53,14 @@ export default function Dashboard() {
     const firstName = rawName.split(' ')[0];
     return firstName.charAt(0).toUpperCase() + firstName.slice(1).toLowerCase();
   }, [user]);
+
+  const getFriendlyCategory = (category: string) => {
+    const cat = (category || '').toLowerCase();
+    if (cat.includes('food') || cat.includes('din')) return `${category} 🍔`;
+    if (cat.includes('travel') || cat.includes('transp')) return `${category} 🚗`;
+    if (cat.includes('shop')) return `${category} 🛍`;
+    return category;
+  };
 
   const getCategoryColor = (category: string) => {
     const cat = (category || 'Misc').toLowerCase();
@@ -324,7 +332,7 @@ export default function Dashboard() {
                           </div>
                           <div className="min-w-0 flex-1">
                             <p className="text-sm font-bold truncate group-hover:text-primary transition-colors">{tx.description}</p>
-                            <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-1 font-medium">{tx.category || 'Misc'}</p>
+                            <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-1 font-medium">{getFriendlyCategory(tx.category || 'Misc')}</p>
                           </div>
                         </div>
                         <div className="text-right shrink-0">

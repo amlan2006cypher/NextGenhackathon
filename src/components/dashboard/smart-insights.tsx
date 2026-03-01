@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { TrendingUp, Calendar, Tag, ArrowUpRight, ArrowDownRight, Minus, Zap } from 'lucide-react';
+import { TrendingUp, Tag, ArrowUpRight, ArrowDownRight, Minus, Zap } from 'lucide-react';
 import { startOfMonth, subMonths, isSameMonth, parseISO, getDay } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { CountUp } from '@/components/ui/count-up';
@@ -20,6 +20,14 @@ interface SmartInsightsProps {
 }
 
 export function SmartInsights({ transactions }: SmartInsightsProps) {
+  const getFriendlyCategory = (category: string) => {
+    const cat = (category || '').toLowerCase();
+    if (cat.includes('food') || cat.includes('din')) return `${category} 🍔`;
+    if (cat.includes('travel') || cat.includes('transp')) return `${category} 🚗`;
+    if (cat.includes('shop')) return `${category} 🛍`;
+    return category;
+  };
+
   const insights = useMemo(() => {
     if (!transactions || transactions.length === 0) return null;
 
@@ -112,7 +120,7 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
         </CardHeader>
         <CardContent>
           <div className="text-xl font-black truncate tracking-tight text-foreground group-hover:text-primary transition-colors">
-            {insights.highestCategory.name}
+            {getFriendlyCategory(insights.highestCategory.name)}
           </div>
           <div className="text-[11px] text-muted-foreground mt-1 font-bold tracking-tight">
             ₹<CountUp end={insights.highestCategory.amount} duration={800} /> impact recorded

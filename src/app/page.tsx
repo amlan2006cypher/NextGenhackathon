@@ -5,16 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { 
-  ShieldCheck, 
-  TrendingUp, 
-  Smartphone, 
-  CreditCard, 
-  Loader2, 
-  ArrowRight, 
-  Eye, 
-  EyeOff
-} from 'lucide-react';
+import { ShieldCheck, TrendingUp, Smartphone, CreditCard, Loader2, Eye, EyeOff } from 'lucide-react';
 import { useAuth, initiateAnonymousSignIn, useUser, initiateEmailSignIn, initiateEmailSignUp } from '@/firebase';
 
 export default function LandingPage() {
@@ -72,7 +63,6 @@ export default function LandingPage() {
                 </span>
               </div>
               <div className="space-y-6 pt-10 max-w-sm">
-                {/* Medium Font Scale Heading */}
                 <h1 className="text-3xl lg:text-5xl font-black leading-tight tracking-tighter">
                   Build <br />
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-blue-400 to-teal-400">Financial</span> <br />

@@ -67,9 +67,17 @@ export default function TransactionsPage() {
     deleteDocumentNonBlocking(docRef);
   };
 
+  const getFriendlyCategory = (category: string) => {
+    const cat = (category || '').toLowerCase();
+    if (cat.includes('food') || cat.includes('din')) return `${category} 🍔`;
+    if (cat.includes('travel') || cat.includes('transp')) return `${category} 🚗`;
+    if (cat.includes('shop')) return `${category} 🛍`;
+    return category;
+  };
+
   const getCategoryColor = (category: string) => {
     const cat = (category || 'Misc').toLowerCase();
-    // High-contrast legible mapping for both light and dark themes
+    // High-contrast mapping for perfect visibility in both themes
     if (cat.includes('grocer')) return 'bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-900/40 dark:text-emerald-300';
     if (cat.includes('din') || cat.includes('food')) return 'bg-orange-100 text-orange-900 border-orange-300 dark:bg-orange-900/40 dark:text-orange-300';
     if (cat.includes('util')) return 'bg-blue-100 text-blue-900 border-blue-300 dark:bg-blue-900/40 dark:text-blue-300';
@@ -146,7 +154,7 @@ export default function TransactionsPage() {
                     <TableCell className="font-semibold text-sm">{tx.description}</TableCell>
                     <TableCell>
                       <Badge variant="outline" className={cn("font-bold text-[10px] uppercase border px-2 py-0.5 shadow-sm", getCategoryColor(tx.category))}>
-                        {tx.category}
+                        {getFriendlyCategory(tx.category)}
                       </Badge>
                     </TableCell>
                     <TableCell className={cn("text-right font-black tabular-nums", tx.amount < 0 ? "text-destructive" : "text-emerald-600")}>
