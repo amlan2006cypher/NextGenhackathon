@@ -90,9 +90,9 @@ export default function LandingPage() {
               </div>
               
               <div className="space-y-6 pt-10">
-                <h1 className="text-5xl lg:text-6xl font-black leading-[0.95] tracking-tighter animate-in fade-in slide-in-from-left-4 duration-500 ease-out delay-150">
+                <h1 className="text-6xl lg:text-8xl font-black leading-[0.9] tracking-tighter animate-in fade-in slide-in-from-left-4 duration-500 ease-out delay-150">
                   Build <br />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-blue-400 to-teal-400">Financial</span> <br />
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-blue-400 to-teal-400 drop-shadow-sm">Financial</span> <br />
                   Momentum.
                 </h1>
                 <p className="text-lg text-slate-400 font-medium max-w-[280px] leading-relaxed animate-in fade-in slide-in-from-left-4 duration-500 ease-out delay-200">
@@ -112,7 +112,7 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              {/* Bottom Left Aligned Footer */}
+              {/* Bottom Left Aligned Footer - Inside Brand Panel */}
               <div className="space-y-2 animate-in fade-in duration-700 delay-300">
                 <div className="flex items-center gap-2 text-slate-500/80">
                   <ShieldCheck className="h-3.5 w-3.5" />
@@ -171,7 +171,7 @@ export default function LandingPage() {
                 </div>
 
                 <Button 
-                  className="w-full h-14 font-bold text-sm bg-gradient-to-r from-blue-600 to-teal-500 hover:from-blue-700 hover:to-teal-600 text-white rounded-2xl shadow-xl shadow-blue-600/20 transition-all duration-300 ease-in-out hover:scale-[1.02] active:scale-[0.98] group mt-4 overflow-hidden relative border-none" 
+                  className="w-full h-14 font-bold text-sm bg-[radial-gradient(circle,_var(--tw-gradient-stops))] from-teal-400 to-blue-600 hover:scale-[1.02] active:scale-[0.98] text-white rounded-2xl shadow-xl shadow-blue-600/20 transition-all duration-300 ease-in-out group mt-4 overflow-hidden relative border-none" 
                   type="submit" 
                   disabled={isProcessing}
                 >
