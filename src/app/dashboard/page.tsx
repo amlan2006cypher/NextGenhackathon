@@ -112,6 +112,19 @@ export default function Dashboard() {
     return `${category} 📦`;
   };
 
+  const getCategoryColor = (category: string) => {
+    const cat = (category || 'Misc').toLowerCase();
+    if (cat.includes('grocer')) return 'bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-900/40 dark:text-emerald-300';
+    if (cat.includes('din') || cat.includes('food')) return 'bg-orange-100 text-orange-900 border-orange-300 dark:bg-orange-900/40 dark:text-orange-300';
+    if (cat.includes('util')) return 'bg-blue-100 text-blue-900 border-blue-300 dark:bg-blue-900/40 dark:text-blue-300';
+    if (cat.includes('rent') || cat.includes('mort')) return 'bg-indigo-100 text-indigo-900 border-indigo-300 dark:bg-indigo-900/40 dark:text-indigo-300';
+    if (cat.includes('transp')) return 'bg-slate-100 text-slate-900 border-slate-300 dark:bg-slate-800 dark:text-slate-200';
+    if (cat.includes('shop')) return 'bg-pink-100 text-pink-900 border-pink-300 dark:bg-pink-900/40 dark:text-pink-300';
+    if (cat.includes('entert')) return 'bg-purple-100 text-purple-900 border-purple-300 dark:bg-purple-900/40 dark:text-purple-300';
+    if (cat.includes('health')) return 'bg-rose-100 text-rose-900 border-rose-300 dark:bg-rose-900/40 dark:text-rose-300';
+    return 'bg-muted text-muted-foreground border-border';
+  };
+
   if (isAuthLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -272,13 +285,16 @@ export default function Dashboard() {
                       <div key={tx.id} className="flex items-center justify-between p-5 hover:bg-muted/30 transition-colors gap-4">
                         <div className="flex items-center gap-4 min-w-0 flex-1">
                           <div className={cn(
-                            "w-10 h-10 rounded-xl flex items-center justify-center font-bold text-xs uppercase border shrink-0 soft-shadow bg-muted/20"
+                            "w-10 h-10 rounded-xl flex items-center justify-center font-bold text-xs uppercase border shrink-0 soft-shadow",
+                            getCategoryColor(tx.category || 'Misc')
                           )}>
                             {(tx.category || '??').substring(0, 2)}
                           </div>
                           <div className="min-w-0 flex-1">
                             <p className="text-sm font-bold truncate">{tx.description}</p>
-                            <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-1 font-medium">{getFriendlyCategory(tx.category || 'Misc')}</p>
+                            <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-1 font-medium">
+                              {getFriendlyCategory(tx.category || 'Misc')}
+                            </p>
                           </div>
                         </div>
                         <div className="text-right shrink-0">
