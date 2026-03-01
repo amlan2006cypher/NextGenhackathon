@@ -115,13 +115,35 @@ export default function Dashboard() {
         streak++;
       } else {
         // Only break if it's not today (allow user to fix today's overspending before day ends?)
-        // Actually, logic is usually strict: if you failed yesterday, streak ends.
         if (i === 0) return 0; 
         break;
       }
     }
     return streak;
   }, [transactions, overview]);
+
+  const getFriendlyCategory = (category: string) => {
+    const cat = (category || '').toLowerCase();
+    if (cat.includes('food') || cat.includes('din')) return `${category} 🍔`;
+    if (cat.includes('travel') || cat.includes('transp')) return `${category} 🚗`;
+    if (cat.includes('shop')) return `${category} 🛍️`;
+    if (cat.includes('grocer')) return `${category} 🛒`;
+    if (cat.includes('util')) return `${category} ⚡`;
+    if (cat.includes('rent') || cat.includes('mort')) return `${category} 🏠`;
+    if (cat.includes('entert')) return `${category} 🎬`;
+    if (cat.includes('health')) return `${category} 🏥`;
+    if (cat.includes('educ')) return `${category} 🎓`;
+    if (cat.includes('insur')) return `${category} 🛡️`;
+    if (cat.includes('salary') || cat.includes('incom')) return `${category} 💰`;
+    if (cat.includes('invest')) return `${category} 📈`;
+    if (cat.includes('person')) return `${category} ✨`;
+    if (cat.includes('pet')) return `${category} 🐾`;
+    if (cat.includes('home')) return `${category} 🛠️`;
+    if (cat.includes('subscr')) return `${category} 📺`;
+    if (cat.includes('debt')) return `${category} 💳`;
+    if (cat.includes('gift') || cat.includes('donat')) return `${category} 🎁`;
+    return `${category} 📦`;
+  };
 
   if (isAuthLoading) {
     return (
@@ -301,7 +323,7 @@ export default function Dashboard() {
                           </div>
                           <div className="min-w-0 flex-1">
                             <p className="text-sm font-bold truncate">{tx.description}</p>
-                            <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-1 font-medium">{tx.category || 'Misc'}</p>
+                            <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-1 font-medium">{getFriendlyCategory(tx.category || 'Misc')}</p>
                           </div>
                         </div>
                         <div className="text-right shrink-0">
