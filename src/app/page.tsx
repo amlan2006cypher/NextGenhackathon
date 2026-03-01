@@ -77,8 +77,8 @@ export default function LandingPage() {
                   <Wallet className="h-6 w-6 text-blue-400" />
                 </div>
                 <span className="text-2xl font-black tracking-tighter">
-                  <span className="text-white">Be</span>
-                  <span className="text-blue-400">Kanjoos</span>
+                  <span className="text-blue-500">Be</span>
+                  <span className="text-teal-400">Kanjoos</span>
                 </span>
               </div>
               
@@ -89,7 +89,7 @@ export default function LandingPage() {
                   Momentum.
                 </h1>
                 <p className="text-lg text-slate-400 font-medium max-w-[280px] leading-relaxed animate-in fade-in slide-in-from-left-4 duration-500 ease-out delay-200">
-                  The terminal for smart budgeting and intelligent insights.
+                  Track smart, spend smart.
                 </p>
               </div>
             </div>
@@ -98,7 +98,7 @@ export default function LandingPage() {
               <div className="flex items-center gap-4">
                 <div className="flex -space-x-4">
                   {[CreditCard, Smartphone, TrendingUp].map((Icon, i) => (
-                    <div key={i} className="w-12 h-12 rounded-2xl bg-white/5 backdrop-blur-md border border-white/10 flex items-center justify-center shadow-2xl transition-all duration-500 ease-out hover:-translate-y-2 hover:bg-white/10 hover:shadow-blue-500/10">
+                    <div key={i} className="w-12 h-12 rounded-full bg-white/5 backdrop-blur-md border border-white/10 flex items-center justify-center shadow-2xl transition-all duration-500 ease-out hover:-translate-y-[2px] hover:bg-white/10 hover:shadow-blue-500/10">
                       <Icon className="h-5 w-5 text-blue-300" />
                     </div>
                   ))}
@@ -120,7 +120,7 @@ export default function LandingPage() {
           <div className="w-full md:w-1/2 bg-white p-10 lg:p-14 flex flex-col justify-center relative">
             <div className="max-w-sm mx-auto w-full space-y-10 animate-in slide-in-from-right-4 duration-500 ease-out">
               <div className="space-y-3">
-                <h2 className="text-4xl font-black text-slate-900 tracking-tighter">
+                <h2 className="text-4xl font-black tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-teal-500 pb-1">
                   {authMode === 'login' ? 'Welcome Back' : 'Get Started'}
                 </h2>
                 <p className="text-slate-500 font-medium text-sm">
@@ -194,7 +194,7 @@ export default function LandingPage() {
                     <span className="w-full border-t border-slate-100" />
                   </div>
                   <div className="relative flex justify-center text-[10px] uppercase font-black tracking-[0.3em] text-slate-300">
-                    <span className="bg-white px-4">Instant Access</span>
+                    <span className="bg-white px-4">OR</span>
                   </div>
                 </div>
 
