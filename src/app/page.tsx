@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Wallet, ShieldCheck, TrendingUp, Smartphone, CreditCard, Loader2, ArrowRight } from 'lucide-react';
+import { Wallet, ShieldCheck, TrendingUp, Smartphone, CreditCard, Loader2, ArrowRight, BrainCircuit, Zap, Activity } from 'lucide-react';
 import { useAuth, initiateAnonymousSignIn, useUser, initiateEmailSignIn, initiateEmailSignUp } from '@/firebase';
 import { cn } from '@/lib/utils';
 
@@ -52,15 +52,23 @@ export default function LandingPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] font-body selection:bg-blue-100 selection:text-blue-900">
-      <main className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8">
-        <div className="max-w-5xl w-full bg-white rounded-[2.5rem] overflow-hidden soft-shadow flex flex-col md:flex-row min-h-[650px] animate-in fade-in slide-in-from-bottom-4 duration-500 ease-in-out border border-slate-200/60 shadow-2xl">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] font-body selection:bg-blue-100 selection:text-blue-900 overflow-x-hidden">
+      
+      {/* SECTION 1: HERO & LOGIN */}
+      <section className="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-12 relative overflow-hidden">
+        {/* Background Gradients */}
+        <div className="absolute top-0 left-0 w-full h-full pointer-events-none">
+          <div className="absolute top-[-10%] right-[-10%] w-[50%] h-[50%] bg-blue-500/5 rounded-full blur-[120px]" />
+          <div className="absolute bottom-[-10%] left-[-10%] w-[50%] h-[50%] bg-teal-500/5 rounded-full blur-[120px]" />
+        </div>
+
+        <div className="max-w-5xl w-full bg-white rounded-[2.5rem] overflow-hidden soft-shadow flex flex-col md:flex-row min-h-[700px] animate-in fade-in slide-in-from-bottom-6 duration-500 ease-in-out border border-slate-200/60 relative z-10">
           
           {/* Left Side: Immersive Brand Panel */}
           <div className="w-full md:w-1/2 bg-[#0F172A] p-10 lg:p-14 flex flex-col justify-between text-white relative overflow-hidden group">
             
             {/* Subtle Noise Texture Overlay */}
-            <div className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-overlay" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3%3Cfilter id='noiseFilter'%3%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3%3C/filter%3%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3%3C/svg%3")` }} />
+            <div className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-overlay" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3%3Cfilter id='noiseFilter'%3%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3%3C/filter%3%23rect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3%3C/svg%3")` }} />
 
             {/* Central Radial Light Source */}
             <div className="absolute -left-1/4 top-1/4 w-[150%] h-[150%] bg-blue-500/10 rounded-full blur-[120px] pointer-events-none" />
@@ -94,17 +102,17 @@ export default function LandingPage() {
             </div>
 
             <div className="relative z-10 space-y-12">
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-4 -translate-y-1.5">
                 <div className="flex -space-x-4">
                   {[CreditCard, Smartphone, TrendingUp].map((Icon, i) => (
-                    <div key={i} className="w-12 h-12 rounded-full bg-white/5 backdrop-blur-md border border-white/10 flex items-center justify-center shadow-2xl transition-all duration-500 ease-out hover:-translate-y-[2px] hover:bg-white/10 hover:shadow-blue-500/10">
+                    <div key={i} className="w-12 h-12 rounded-full bg-white/5 backdrop-blur-md border border-white/10 flex items-center justify-center shadow-2xl transition-all duration-500 ease-out hover:-translate-y-2 hover:bg-white/10 hover:shadow-blue-500/20">
                       <Icon className="h-5 w-5 text-blue-300" />
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* Bottom Left Aligned Footer - Anchored inside panel */}
+              {/* Bottom Left Aligned Footer */}
               <div className="space-y-2 animate-in fade-in duration-700 delay-300">
                 <div className="flex items-center gap-2 text-slate-500/80">
                   <ShieldCheck className="h-3.5 w-3.5" />
@@ -210,7 +218,94 @@ export default function LandingPage() {
             </div>
           </div>
         </div>
-      </main>
+      </section>
+
+      {/* SECTION 2: FEATURES */}
+      <section className="py-24 px-4 bg-white">
+        <div className="container mx-auto max-w-6xl space-y-16">
+          <div className="text-center space-y-4">
+            <h2 className="text-xs font-black uppercase tracking-[0.4em] text-blue-600">The BeKanjoos Advantage</h2>
+            <h3 className="text-4xl md:text-5xl font-black tracking-tighter">Budgeting built for the <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-teal-500">modern era</span>.</h3>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="p-8 rounded-[2rem] bg-slate-50 border border-slate-100 soft-shadow hover:-translate-y-2 transition-all duration-300 space-y-6">
+              <div className="w-14 h-14 rounded-2xl bg-blue-600 flex items-center justify-center shadow-lg shadow-blue-600/20">
+                <BrainCircuit className="h-7 w-7 text-white" />
+              </div>
+              <div className="space-y-2">
+                <h4 className="text-xl font-bold tracking-tight">AI Intelligence</h4>
+                <p className="text-slate-500 text-sm leading-relaxed">Auto-categorization that learns your habits. Stop tagging, start analyzing.</p>
+              </div>
+            </div>
+
+            <div className="p-8 rounded-[2rem] bg-slate-50 border border-slate-100 soft-shadow hover:-translate-y-2 transition-all duration-300 space-y-6">
+              <div className="w-14 h-14 rounded-2xl bg-teal-500 flex items-center justify-center shadow-lg shadow-teal-500/20">
+                <Activity className="h-7 w-7 text-white" />
+              </div>
+              <div className="space-y-2">
+                <h4 className="text-xl font-bold tracking-tight">Real-time Pulse</h4>
+                <p className="text-slate-500 text-sm leading-relaxed">Instant feedback on your spending velocity. Know exactly where your money flows.</p>
+              </div>
+            </div>
+
+            <div className="p-8 rounded-[2rem] bg-slate-50 border border-slate-100 soft-shadow hover:-translate-y-2 transition-all duration-300 space-y-6">
+              <div className="w-14 h-14 rounded-2xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-600/20">
+                <Zap className="h-7 w-7 text-white" />
+              </div>
+              <div className="space-y-2">
+                <h4 className="text-xl font-bold tracking-tight">Smart Planning</h4>
+                <p className="text-slate-500 text-sm leading-relaxed">AI-driven budget recommendations that adjust to your lifestyle goals automatically.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 3: TRUST & CTA */}
+      <section className="py-24 px-4 bg-[#F8FAFC]">
+        <div className="container mx-auto max-w-5xl rounded-[3rem] bg-[#0F172A] p-12 md:p-20 text-center relative overflow-hidden soft-shadow">
+          {/* Background effects */}
+          <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl" />
+          <div className="absolute bottom-0 left-0 w-64 h-64 bg-teal-500/10 rounded-full blur-3xl" />
+
+          <div className="relative z-10 space-y-8">
+            <h2 className="text-3xl md:text-5xl font-black text-white tracking-tighter leading-tight">
+              Ready to take total control of your <br className="hidden md:block" />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-teal-400">financial destiny?</span>
+            </h2>
+            <p className="text-slate-400 text-lg max-w-2xl mx-auto">
+              Join thousands of smart spenders who use BeKanjoos to build wealth and gain clarity.
+            </p>
+            <div className="pt-4">
+              <Button 
+                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                className="h-16 px-10 rounded-2xl bg-white text-[#0F172A] font-bold text-lg hover:bg-slate-100 transition-all hover:scale-105"
+              >
+                Get Started Now <ArrowRight className="ml-2 h-5 w-5" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FINAL FOOTER */}
+      <footer className="py-12 border-t border-slate-200 bg-white">
+        <div className="container mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="flex items-center gap-2">
+            <Wallet className="h-5 w-5 text-blue-600" />
+            <span className="font-bold tracking-tighter">BeKanjoos</span>
+          </div>
+          <p className="text-slate-400 text-xs font-medium">
+            &copy; 2024 BeKanjoos Terminal. Enterprise Grade Security.
+          </p>
+          <div className="flex items-center gap-6">
+            <button className="text-slate-500 text-xs font-bold hover:text-blue-600 transition-colors">Privacy</button>
+            <button className="text-slate-500 text-xs font-bold hover:text-blue-600 transition-colors">Terms</button>
+            <button className="text-slate-500 text-xs font-bold hover:text-blue-600 transition-colors">Support</button>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
