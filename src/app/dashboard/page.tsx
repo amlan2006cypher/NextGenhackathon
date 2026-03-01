@@ -204,7 +204,9 @@ export default function Dashboard() {
             </div>
             <div className="flex flex-col">
               <span className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground">Savings Streak</span>
-              <span className="text-sm font-black tracking-tight text-foreground">{savingsStreak} DAYS</span>
+              <span className="text-sm font-black tracking-tight text-foreground">
+                <CountUp end={savingsStreak} duration={800} suffix=" DAYS" />
+              </span>
             </div>
           </div>
         </div>
@@ -335,13 +337,17 @@ export default function Dashboard() {
           <div className="space-y-8">
             <AIInsights transactions={transactions || []} />
             
-            {/* Activity Log: Limited to 5 items with View More */}
+            {/* Activity Log: Limited to 5 items with Eye-Catching View All */}
             <Card className="soft-shadow border-none overflow-hidden bg-card">
               <CardHeader className="p-6 border-b flex flex-row items-center justify-between">
                 <CardTitle className="text-lg font-bold">Activity Log</CardTitle>
-                <Button variant="ghost" size="sm" asChild className="text-[10px] font-black uppercase tracking-widest text-primary hover:bg-primary/5">
+                <Button 
+                  size="sm" 
+                  asChild 
+                  className="h-8 rounded-full bg-primary text-[10px] font-black uppercase tracking-widest text-primary-foreground hover:bg-primary/90 shadow-md transition-all active:scale-95 px-5"
+                >
                   <Link href="/transactions" className="flex items-center gap-1.5">
-                    View All <ArrowRight className="h-3 w-3" />
+                    View All <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </Button>
               </CardHeader>
