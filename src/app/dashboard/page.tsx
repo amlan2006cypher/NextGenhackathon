@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useMemo, useState, useEffect } from 'react';
@@ -7,6 +6,7 @@ import { SpendingSummary } from '@/components/dashboard/spending-summary';
 import { MonthlyTrendChart } from '@/components/dashboard/monthly-trend-chart';
 import { DailySpendingChart } from '@/components/dashboard/daily-spending-chart';
 import { SmartInsights } from '@/components/dashboard/smart-insights';
+import { AIInsights } from '@/components/dashboard/ai-insights';
 import { SavingsGauge } from '@/components/dashboard/savings-gauge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -244,6 +244,10 @@ export default function Dashboard() {
           </div>
           
           <div className="space-y-8">
+            {/* AI Insights (Placeholder) */}
+            <AIInsights transactions={transactions || []} />
+
+            {/* Activity Log */}
             <Card className="soft-shadow border-none bg-card rounded-[1.5rem] overflow-hidden">
               <CardHeader className="p-6 border-b border-border/10">
                 <CardTitle className="text-lg font-bold">Activity Log</CardTitle>
