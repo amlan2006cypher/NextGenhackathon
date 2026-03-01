@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -55,7 +54,7 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] font-body selection:bg-blue-100 selection:text-blue-900">
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8">
-        <div className="max-w-5xl w-full bg-white rounded-[2rem] overflow-hidden soft-shadow flex flex-col md:flex-row min-h-[650px] animate-in fade-in slide-in-from-bottom-4 duration-300 ease-in-out border border-slate-100">
+        <div className="max-w-5xl w-full bg-white rounded-[2.5rem] overflow-hidden soft-shadow flex flex-col md:flex-row min-h-[650px] animate-in fade-in slide-in-from-bottom-4 duration-500 ease-in-out border border-slate-200/60 shadow-2xl">
           
           {/* Left Side: Immersive Brand Panel */}
           <div className="w-full md:w-1/2 bg-[#0F172A] p-10 lg:p-14 flex flex-col justify-between text-white relative overflow-hidden group">
