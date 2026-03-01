@@ -10,7 +10,7 @@ import { AIInsights } from '@/components/dashboard/ai-insights';
 import { SavingsGauge } from '@/components/dashboard/savings-gauge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Receipt, TrendingUp, Loader2, Target, ShieldCheck, Activity, Wallet } from 'lucide-react';
+import { Receipt, TrendingUp, Loader2, Target, ShieldCheck, Activity, Wallet, ArrowUpCircle, ArrowDownCircle } from 'lucide-react';
 import { AddTransactionDialog } from '@/components/transactions/add-transaction-dialog';
 import { EditGoalsDialog } from '@/components/dashboard/edit-goals-dialog';
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
@@ -136,7 +136,7 @@ export default function Dashboard() {
         
         {/* Greeting */}
         <div className="space-y-1">
-          <h1 className="text-3xl font-black tracking-tight text-blue-600">
+          <h1 className="text-3xl font-black tracking-tight text-primary">
             Hello, {displayName}
           </h1>
           <p className="text-muted-foreground text-[13px] font-medium">
@@ -144,37 +144,55 @@ export default function Dashboard() {
           </p>
         </div>
 
-        {/* Hero Section */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-blue-600 to-indigo-600 text-primary-foreground rounded-[2rem] soft-shadow p-8 sm:p-10">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-16 -mt-16 blur-3xl pointer-events-none" />
-          <div className="relative flex flex-col gap-8">
-            <div className="space-y-1">
+        {/* Hero Savings Panel */}
+        <div className="relative overflow-hidden bg-gradient-to-br from-blue-600 via-blue-700 to-teal-500 text-primary-foreground rounded-[2.5rem] soft-shadow p-8 sm:p-12">
+          {/* Decorative fintech elements */}
+          <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full -mr-20 -mt-20 blur-3xl pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-64 h-64 bg-teal-300/10 rounded-full -ml-16 -mb-16 blur-2xl pointer-events-none" />
+          
+          <div className="relative flex flex-col gap-10">
+            {/* Savings Hero Section */}
+            <div className="space-y-3">
               <div className="flex items-center gap-2 opacity-90">
-                <ShieldCheck className="h-4 w-4" />
-                <span className="text-[10px] font-bold uppercase tracking-[0.2em]">Safety Margin</span>
+                <ShieldCheck className="h-5 w-5" />
+                <span className="text-[11px] font-bold uppercase tracking-[0.2em]">Current Safety Margin</span>
               </div>
-              <div className="flex items-baseline gap-3">
-                <span className="text-4xl sm:text-6xl font-black tracking-tighter">
+              <div className="flex flex-col sm:flex-row sm:items-baseline gap-4">
+                <span className="text-5xl sm:text-7xl font-black tracking-tighter">
                   ₹<CountUp end={financialStats.safetyMargin} duration={500} />
                 </span>
-                <Badge variant="secondary" className="bg-white/20 text-white border-none text-xs font-bold px-2 py-0.5">
-                  {financialStats.safetyMargin >= (overview?.targetSafetyMargin || 0) ? 'Healthy' : 'Low Buffer'}
+                <Badge variant="secondary" className="bg-white/20 text-white border-none text-[10px] font-bold px-3 py-1 uppercase tracking-widest w-fit">
+                  {financialStats.safetyMargin >= (overview?.targetSafetyMargin || 0) ? 'Capital Secure' : 'Low Buffer'}
                 </Badge>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="flex flex-col justify-center bg-white/10 backdrop-blur-xl p-4 rounded-2xl border border-white/10 shadow-lg">
-                <span className="text-[9px] font-bold uppercase tracking-widest opacity-80 mb-1">Inflow</span>
-                <span className="text-xl font-black">₹<CountUp end={financialStats.totalIncome} duration={500} /></span>
+            {/* Income & Expense Breakdown */}
+            <div className="flex flex-col lg:flex-row gap-8 lg:items-end justify-between">
+              <div className="flex flex-wrap gap-6 sm:gap-12">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-1.5 opacity-70">
+                    <ArrowUpCircle className="h-3.5 w-3.5 text-teal-200" />
+                    <span className="text-[9px] font-bold uppercase tracking-widest">Monthly Inflow</span>
+                  </div>
+                  <p className="text-2xl font-bold">₹<CountUp end={financialStats.totalIncome} duration={500} /></p>
+                </div>
+                
+                <div className="w-px h-10 bg-white/10 hidden sm:block self-center" />
+                
+                <div className="space-y-1">
+                  <div className="flex items-center gap-1.5 opacity-70">
+                    <ArrowDownCircle className="h-3.5 w-3.5 text-rose-200" />
+                    <span className="text-[9px] font-bold uppercase tracking-widest">Monthly Outflow</span>
+                  </div>
+                  <p className="text-2xl font-bold">₹<CountUp end={financialStats.totalSpent} duration={500} /></p>
+                </div>
               </div>
-              <div className="flex flex-col justify-center bg-white/10 backdrop-blur-xl p-4 rounded-2xl border border-white/10 shadow-lg">
-                <span className="text-[9px] font-bold uppercase tracking-widest opacity-80 mb-1">Outflow</span>
-                <span className="text-xl font-black">₹<CountUp end={financialStats.totalSpent} duration={500} /></span>
-              </div>
-              <div className="lg:col-span-2 flex items-center gap-3">
-                <EditGoalsDialog triggerClassName="flex-1 bg-white text-primary border-none hover:bg-white/90 shadow-lg h-12 font-bold text-xs rounded-2xl" />
-                <AddTransactionDialog triggerClassName="flex-1 bg-white text-primary border-none hover:bg-white/90 shadow-lg h-12 font-bold text-xs rounded-2xl" />
+
+              {/* Action Buttons */}
+              <div className="flex flex-wrap gap-3 w-full lg:w-auto">
+                <EditGoalsDialog triggerClassName="flex-1 bg-white/10 backdrop-blur-md text-white border-white/20 hover:bg-white/20 shadow-lg h-12 font-bold text-xs rounded-2xl px-6" />
+                <AddTransactionDialog triggerClassName="flex-1 bg-white text-blue-600 border-none hover:bg-white/90 shadow-xl h-12 font-bold text-xs rounded-2xl px-6" />
               </div>
             </div>
           </div>
@@ -244,7 +262,7 @@ export default function Dashboard() {
           </div>
           
           <div className="space-y-8">
-            {/* AI Insights (Placeholder) */}
+            {/* AI Insights Placeholder */}
             <AIInsights transactions={transactions || []} />
 
             {/* Activity Log */}
