@@ -12,7 +12,7 @@ import { SmartInsights } from '@/components/dashboard/smart-insights';
 import { AIInsights } from '@/components/dashboard/ai-insights';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Loader2, ShieldCheck, Activity, ArrowDownCircle, Flame, AlertTriangle, Target, ArrowRight, Zap, TrendingUp, Wallet } from 'lucide-react';
+import { Loader2, ShieldCheck, Activity, ArrowDownCircle, AlertTriangle, Target, ArrowRight, Zap, TrendingUp, Wallet } from 'lucide-react';
 import { AddTransactionDialog } from '@/components/transactions/add-transaction-dialog';
 import { EditGoalsDialog } from '@/components/dashboard/edit-goals-dialog';
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
@@ -20,7 +20,7 @@ import { collection, query, orderBy, doc } from 'firebase/firestore';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { CountUp } from '@/components/ui/count-up';
-import { format, parseISO, subDays, isSameMonth, getDaysInMonth } from 'date-fns';
+import { format, parseISO, isSameMonth } from 'date-fns';
 
 export default function Dashboard() {
   const { user, isUserLoading: isAuthLoading } = useUser();
@@ -89,39 +89,6 @@ export default function Dashboard() {
     };
   }, [transactions, overview]);
 
-  const savingsStreak = useMemo(() => {
-    if (!transactions || !overview?.globalMonthlyBudget) return 0;
-    
-    const now = new Date();
-    const daysInMonth = getDaysInMonth(now);
-    const dailyLimit = (overview.globalMonthlyBudget) / daysInMonth;
-    
-    const dailyExpenses: Record<string, number> = {};
-    transactions.forEach(t => {
-      if (t.amount < 0 && t.date) {
-        const dStr = typeof t.date === 'string' ? t.date.split('T')[0] : format(t.date, 'yyyy-MM-dd');
-        dailyExpenses[dStr] = (dailyExpenses[dStr] || 0) + Math.abs(t.amount);
-      }
-    });
-    
-    let streak = 0;
-    const today = new Date();
-    for (let i = 0; i < 365; i++) {
-      const checkDate = subDays(today, i);
-      const dStr = format(checkDate, 'yyyy-MM-dd');
-      const spent = dailyExpenses[dStr] || 0;
-      
-      if (spent <= dailyLimit) {
-        streak++;
-      } else {
-        // Only break if it's not today (allow user to fix today's overspending before day ends?)
-        if (i === 0) return 0; 
-        break;
-      }
-    }
-    return streak;
-  }, [transactions, overview]);
-
   const getFriendlyCategory = (category: string) => {
     const cat = (category || '').toLowerCase();
     if (cat.includes('food') || cat.includes('din')) return `${category} 🍔`;
@@ -158,7 +125,7 @@ export default function Dashboard() {
       <TopNav />
       <main className="container mx-auto px-4 py-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
         
-        {/* Header Greeting & Savings Streak */}
+        {/* Header Greeting */}
         <div className="flex flex-row items-center justify-between gap-4">
           <div className="space-y-1">
             <h1 className="text-3xl font-black tracking-tight text-primary">
@@ -167,18 +134,6 @@ export default function Dashboard() {
             <p className="text-muted-foreground text-[13px] font-medium">
               Financial terminal active.
             </p>
-          </div>
-
-          <div className="bg-white/80 dark:bg-card/80 backdrop-blur-md border border-primary/10 px-4 py-2 rounded-2xl flex items-center gap-3 soft-shadow">
-            <div className="w-8 h-8 rounded-full bg-orange-500/10 flex items-center justify-center shrink-0">
-              <Flame className="h-4 w-4 text-orange-500" />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground">Savings Streak</span>
-              <span className="text-sm font-black tracking-tight text-foreground">
-                <CountUp end={savingsStreak} duration={800} suffix=" DAYS" />
-              </span>
-            </div>
           </div>
         </div>
 
