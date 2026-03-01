@@ -221,12 +221,15 @@ export default function LandingPage() {
                 color: "bg-indigo-600"
               }
             ].map((feature, i) => (
-              <div key={i} className="bg-slate-900 text-white p-8 rounded-[2rem] soft-shadow border border-white/5 transition-all hover:-translate-y-2 group">
+              <div 
+                key={i} 
+                className="bg-white text-slate-900 dark:bg-slate-800 dark:text-white p-8 rounded-[2rem] soft-shadow border border-slate-100 dark:border-white/5 transition-all hover:-translate-y-2 group"
+              >
                 <div className={cn("w-14 h-14 rounded-2xl flex items-center justify-center mb-6 text-white shadow-lg", feature.color)}>
                   <feature.icon className="h-7 w-7" />
                 </div>
                 <h3 className="text-xl font-bold mb-3 tracking-tight">{feature.title}</h3>
-                <p className="text-sm text-slate-400 leading-relaxed">
+                <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
                   {feature.desc}
                 </p>
               </div>
