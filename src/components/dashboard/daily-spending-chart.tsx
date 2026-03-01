@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useMemo, useState, useEffect } from 'react';
@@ -260,7 +259,7 @@ export function DailySpendingChart({ transactions }: DailySpendingChartProps) {
                 />
                 <Bar 
                   dataKey="amount" 
-                  radius={[6, 6, 0, 0]}
+                  radius={0}
                   animationDuration={800}
                   barSize={30}
                 >
