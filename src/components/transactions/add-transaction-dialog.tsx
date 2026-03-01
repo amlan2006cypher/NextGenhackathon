@@ -5,12 +5,13 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Plus, Loader2, Sparkles, CheckCircle2 } from 'lucide-react';
+import { Plus, Loader2, Sparkles, CheckCircle2, ArrowUpCircle, ArrowDownCircle } from 'lucide-react';
 import { useUser, useFirestore, setDocumentNonBlocking } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { aiCategorizeTransaction } from '@/ai/flows/ai-categorize-transaction-flow';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 interface AddTransactionDialogProps {
   triggerClassName?: string;
@@ -24,6 +25,7 @@ export function AddTransactionDialog({ triggerClassName }: AddTransactionDialogP
   const [isSaving, setIsSaving] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [aiResult, setAiResult] = useState<string | null>(null);
+  const [type, setType] = useState<'expense' | 'income'>('expense');
   
   const [formData, setFormData] = useState({
     description: '',
@@ -45,7 +47,6 @@ export function AddTransactionDialog({ triggerClassName }: AddTransactionDialogP
     setIsAnalyzing(true);
     setAiResult(null);
 
-    // Force a 1-second "Analyzing..." animation as requested
     const analysisDelay = new Promise(resolve => setTimeout(resolve, 1000));
     
     try {
@@ -80,37 +81,25 @@ export function AddTransactionDialog({ triggerClassName }: AddTransactionDialogP
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!db || !user) {
-      toast({
-        variant: "destructive",
-        title: "Session Error",
-        description: "Please sign in again."
-      });
+      toast({ variant: "destructive", title: "Session Error", description: "Please sign in again." });
       return;
     }
 
     const rawAmount = parseFloat(formData.amount);
     if (isNaN(rawAmount) || rawAmount === 0) {
-      toast({
-        variant: "destructive",
-        title: "Missing Amount",
-        description: "Please enter a valid amount."
-      });
+      toast({ variant: "destructive", title: "Missing Amount", description: "Please enter a valid amount." });
       return;
     }
 
     if (!formData.category) {
-      toast({
-        variant: "destructive",
-        title: "Category required",
-        description: "Please enter a category."
-      });
+      toast({ variant: "destructive", title: "Category required", description: "Please enter a category." });
       return;
     }
 
     setIsSaving(true);
     
-    // Expenses are stored as negative numbers internally
-    const finalAmount = rawAmount > 0 ? -rawAmount : rawAmount;
+    // Store Expenses as negative, Income as positive
+    const finalAmount = type === 'expense' ? -Math.abs(rawAmount) : Math.abs(rawAmount);
 
     const transactionsRef = collection(db, 'users', user.uid, 'transactions');
     const newDocRef = doc(transactionsRef);
@@ -126,7 +115,7 @@ export function AddTransactionDialog({ triggerClassName }: AddTransactionDialogP
       amount: finalAmount,
       category: categoryName,
       date: formData.date,
-      type: 'expense',
+      type: type,
       isManuallyEntered: true,
       categoryId: categoryId || 'misc',
       createdAt: now,
@@ -135,7 +124,6 @@ export function AddTransactionDialog({ triggerClassName }: AddTransactionDialogP
 
     try {
       setDocumentNonBlocking(newDocRef, newTx, { merge: true });
-      
       toast({
         title: "Transaction Saved",
         description: `Successfully added ₹${Math.abs(rawAmount).toLocaleString('en-IN')}.`
@@ -148,13 +136,10 @@ export function AddTransactionDialog({ triggerClassName }: AddTransactionDialogP
         date: new Date().toISOString().split('T')[0]
       });
       setAiResult(null);
+      setType('expense');
       setIsOpen(false);
     } catch (err) {
-      toast({
-        variant: "destructive",
-        title: "Save failed",
-        description: "An unexpected error occurred."
-      });
+      toast({ variant: "destructive", title: "Save failed", description: "An unexpected error occurred." });
     } finally {
       setIsSaving(false);
     }
@@ -171,17 +156,30 @@ export function AddTransactionDialog({ triggerClassName }: AddTransactionDialogP
         <DialogHeader>
           <DialogTitle className="text-xl font-black tracking-tight">New Transaction</DialogTitle>
           <DialogDescription className="text-xs font-bold uppercase tracking-widest opacity-60">
-            Record your spending quickly.
+            Record your spending or income quickly.
           </DialogDescription>
         </DialogHeader>
         
-        <form onSubmit={handleSubmit} className="space-y-6 py-4">
+        <div className="flex justify-center py-2">
+          <Tabs value={type} onValueChange={(v) => setType(v as 'expense' | 'income')} className="w-full">
+            <TabsList className="grid w-full grid-cols-2 h-12 bg-muted/30 p-1 rounded-xl">
+              <TabsTrigger value="expense" className="rounded-lg data-[state=active]:bg-destructive data-[state=active]:text-destructive-foreground gap-2 text-[10px] font-black uppercase tracking-widest">
+                <ArrowDownCircle className="h-4 w-4" /> Expense
+              </TabsTrigger>
+              <TabsTrigger value="income" className="rounded-lg data-[state=active]:bg-emerald-600 data-[state=active]:text-white gap-2 text-[10px] font-black uppercase tracking-widest">
+                <ArrowUpCircle className="h-4 w-4" /> Income
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-6 py-2">
           <div className="grid gap-5">
             <div className="grid gap-2">
               <Label htmlFor="description" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Description</Label>
               <Input
                 id="description"
-                placeholder="e.g. Dinner with friends"
+                placeholder="e.g. Monthly Salary or Coffee"
                 value={formData.description}
                 onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                 required
@@ -233,7 +231,7 @@ export function AddTransactionDialog({ triggerClassName }: AddTransactionDialogP
               <div className="relative">
                 <Input
                   id="category"
-                  placeholder="e.g. Dining Out"
+                  placeholder="e.g. Salary or Dining Out"
                   value={formData.category}
                   onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
                   required
@@ -262,11 +260,14 @@ export function AddTransactionDialog({ triggerClassName }: AddTransactionDialogP
           <DialogFooter className="pt-2">
             <Button 
               type="submit" 
-              className="w-full h-14 font-black rounded-2xl text-lg shadow-xl hover:scale-[1.02] transition-transform" 
+              className={cn(
+                "w-full h-14 font-black rounded-2xl text-lg shadow-xl hover:scale-[1.02] transition-transform",
+                type === 'income' ? "bg-emerald-600 hover:bg-emerald-700" : "bg-primary"
+              )} 
               disabled={isSaving || isAnalyzing}
             >
               {isSaving ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : null}
-              {isSaving ? "Saving..." : "Save Transaction"}
+              {isSaving ? "Saving..." : `Save ${type === 'income' ? 'Income' : 'Transaction'}`}
             </Button>
           </DialogFooter>
         </form>

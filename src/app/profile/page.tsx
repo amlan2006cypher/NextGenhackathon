@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useRef, useMemo } from 'react';
@@ -108,10 +107,10 @@ export default function ProfilePage() {
     if (!transactions) return { totalSaved: 0, highestSavingsMonth: '---', avgMonthlyExpense: 0 };
 
     const monthlyData: Record<string, { income: number; expense: number }> = {};
-    let totalSaved = 0;
+    let netBalance = 0;
 
     transactions.forEach(t => {
-      totalSaved += t.amount;
+      netBalance += t.amount;
       try {
         const d = typeof t.date === 'string' ? parseISO(t.date) : t.date;
         const monthKey = format(d, 'yyyy-MM');
@@ -138,7 +137,12 @@ export default function ProfilePage() {
       ? savingsByMonth.reduce((sum, m) => sum + m.expense, 0) / savingsByMonth.length
       : 0;
 
-    return { totalSaved, highestSavingsMonth: highestMonth, avgMonthlyExpense: avgExpense };
+    // Total Saved is the net balance, but we show 0 if it's negative (since you can't have negative savings in a friendly UI)
+    return { 
+      totalSaved: Math.max(0, netBalance), 
+      highestSavingsMonth: highestMonth, 
+      avgMonthlyExpense: avgExpense 
+    };
   }, [transactions]);
 
   const handleSave = async () => {
@@ -196,7 +200,6 @@ export default function ProfilePage() {
       <TopNav />
       <main className="container mx-auto px-4 py-8 animate-in fade-in slide-in-from-bottom-6 duration-700">
         
-        {/* Hero Section with Large Avatar & Transition Background */}
         <div className="relative mb-8 rounded-[2rem] overflow-hidden soft-shadow bg-gradient-to-r from-blue-700 via-indigo-700 to-teal-500 h-48 sm:h-64 flex items-center px-8 sm:px-12">
           <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32 blur-3xl pointer-events-none" />
           <div className="flex flex-col sm:flex-row items-center gap-6 relative z-10">
@@ -228,10 +231,8 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        {/* 60/40 Grid Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
           
-          {/* Identity & Settings Column (60%) */}
           <div className="lg:col-span-3 space-y-8">
             <Card className="soft-shadow border-none bg-card rounded-[1.5rem] overflow-hidden">
               <CardHeader className="p-8 border-b border-border/10">
@@ -340,17 +341,15 @@ export default function ProfilePage() {
             </Card>
           </div>
 
-          {/* Financial Performance Column (40%) */}
           <div className="lg:col-span-2 space-y-8">
             <h2 className="text-xs font-black uppercase tracking-[0.2em] text-muted-foreground px-1 flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-primary" /> Performance Data
             </h2>
 
-            {/* Monthly Income Highlight Card */}
             <Card className="soft-shadow border-none bg-primary text-primary-foreground rounded-[1.5rem] overflow-hidden">
               <CardHeader className="p-6 pb-2">
                 <p className="text-[10px] font-black uppercase tracking-[0.2em] opacity-80 flex items-center gap-2">
-                  <Wallet className="h-3 w-3" /> Monthly Income
+                  <Wallet className="h-3 w-3" /> Monthly Inflow Setting
                 </p>
               </CardHeader>
               <CardContent className="p-6 pt-0">
@@ -358,7 +357,6 @@ export default function ProfilePage() {
               </CardContent>
             </Card>
 
-            {/* Savings Goal & Total Saved (Teal Accent) */}
             <Card className="soft-shadow border-none bg-card rounded-[1.5rem] overflow-hidden">
               <CardContent className="p-6 space-y-6">
                 <div className="space-y-4">
@@ -384,7 +382,6 @@ export default function ProfilePage() {
               </CardContent>
             </Card>
 
-            {/* Efficiency Index Section */}
             <Card className="soft-shadow border-none bg-card rounded-[1.5rem] overflow-hidden">
               <CardHeader className="p-6 border-b border-border/5">
                 <CardTitle className="text-sm font-bold flex items-center gap-2 uppercase tracking-widest">
@@ -403,10 +400,9 @@ export default function ProfilePage() {
               </CardContent>
             </Card>
 
-            {/* Premium Tip Card */}
             <div className="bg-primary/5 rounded-[1.5rem] p-6 border border-primary/10">
               <p className="text-[10px] font-bold uppercase tracking-widest text-primary leading-relaxed">
-                Tip: Your current average monthly expense is ₹{Math.round(stats.avgMonthlyExpense).toLocaleString('en-IN')}. Set a budget 10% below this to maximize your savings velocity.
+                Tip: Record your income (salary, gifts, dividends) to see your actual savings grow. Current average monthly expense is ₹{Math.round(stats.avgMonthlyExpense).toLocaleString('en-IN')}.
               </p>
             </div>
           </div>
