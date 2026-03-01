@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useMemo, useState, useEffect } from 'react';
@@ -18,6 +19,7 @@ import { collection, query, orderBy, doc } from 'firebase/firestore';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { CountUp } from '@/components/ui/count-up';
+import { format, parseISO, subDays } from 'date-fns';
 
 export default function Dashboard() {
   const { user, isUserLoading: isAuthLoading } = useUser();
@@ -60,26 +62,15 @@ export default function Dashboard() {
 
   const getCategoryColor = (category: string) => {
     const cat = (category || 'Misc').toLowerCase();
-    if (cat.includes('grocer')) return 'bg-emerald-100 text-emerald-700 border-emerald-200';
-    if (cat.includes('din') || cat.includes('food')) return 'bg-orange-100 text-orange-700 border-orange-200';
-    if (cat.includes('util')) return 'bg-blue-100 text-blue-700 border-blue-200';
-    if (cat.includes('rent') || cat.includes('mort')) return 'bg-indigo-100 text-indigo-700 border-indigo-200';
-    if (cat.includes('transp')) return 'bg-slate-100 text-slate-700 border-slate-200';
-    if (cat.includes('shop')) return 'bg-pink-100 text-pink-700 border-pink-200';
-    if (cat.includes('entert')) return 'bg-purple-100 text-purple-700 border-purple-200';
-    if (cat.includes('health')) return 'bg-rose-100 text-rose-700 border-rose-200';
-    if (cat.includes('edu')) return 'bg-cyan-100 text-cyan-700 border-cyan-200';
-    if (cat.includes('trav')) return 'bg-teal-100 text-teal-700 border-teal-200';
-    if (cat.includes('insur')) return 'bg-amber-100 text-amber-700 border-amber-200';
-    if (cat.includes('salary') || cat.includes('income')) return 'bg-lime-100 text-lime-700 border-lime-200';
-    if (cat.includes('invest')) return 'bg-violet-100 text-violet-700 border-violet-200';
-    if (cat.includes('subs')) return 'bg-sky-100 text-sky-700 border-sky-200';
-    if (cat.includes('debt')) return 'bg-slate-200 text-slate-800 border-slate-300';
-    if (cat.includes('gift')) return 'bg-fuchsia-100 text-fuchsia-700 border-fuchsia-200';
-    if (cat.includes('pet')) return 'bg-yellow-100 text-yellow-700 border-yellow-200';
-    if (cat.includes('home')) return 'bg-zinc-100 text-zinc-700 border-zinc-200';
-    if (cat.includes('personal')) return 'bg-rose-50 text-rose-600 border-rose-100';
-    return 'bg-muted text-muted-foreground border-border';
+    if (cat.includes('grocer')) return 'bg-emerald-50 text-emerald-900 border-emerald-200';
+    if (cat.includes('din') || cat.includes('food')) return 'bg-orange-50 text-orange-900 border-orange-200';
+    if (cat.includes('util')) return 'bg-blue-50 text-blue-900 border-blue-200';
+    if (cat.includes('rent') || cat.includes('mort')) return 'bg-indigo-50 text-indigo-900 border-indigo-200';
+    if (cat.includes('transp')) return 'bg-slate-50 text-slate-900 border-slate-200';
+    if (cat.includes('shop')) return 'bg-pink-50 text-pink-900 border-pink-200';
+    if (cat.includes('entert')) return 'bg-purple-50 text-purple-900 border-purple-200';
+    if (cat.includes('health')) return 'bg-rose-50 text-rose-900 border-rose-200';
+    return 'bg-muted/50 text-muted-foreground border-border';
   };
 
   const financialStats = useMemo(() => {
@@ -121,6 +112,38 @@ export default function Dashboard() {
     };
   }, [transactions, budgets, overview]);
 
+  // Savings Streak Logic
+  const savingsStreak = useMemo(() => {
+    if (!transactions || !overview?.globalMonthlyBudget) return 0;
+    
+    const dailyLimit = (overview.globalMonthlyBudget || 30000) / 30;
+    const dailyExpenses: Record<string, number> = {};
+    
+    transactions.forEach(t => {
+      if (t.amount < 0 && t.date) {
+        const dStr = typeof t.date === 'string' ? t.date.split('T')[0] : format(t.date, 'yyyy-MM-dd');
+        dailyExpenses[dStr] = (dailyExpenses[dStr] || 0) + Math.abs(t.amount);
+      }
+    });
+
+    let streak = 0;
+    const today = new Date();
+    
+    for (let i = 0; i < 365; i++) {
+      const checkDate = subDays(today, i);
+      const dStr = format(checkDate, 'yyyy-MM-dd');
+      const spent = dailyExpenses[dStr] || 0;
+      
+      if (spent <= dailyLimit) {
+        streak++;
+      } else {
+        if (i === 0) return 0; // Reset immediately if overspent today
+        break;
+      }
+    }
+    return streak;
+  }, [transactions, overview]);
+
   if (isAuthLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -134,14 +157,25 @@ export default function Dashboard() {
       <TopNav />
       <main className="container mx-auto px-4 py-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-300 ease-in-out">
         
-        {/* Greeting */}
-        <div className="space-y-1 animate-in fade-in slide-in-from-left-4 duration-300 ease-in-out delay-75">
-          <h1 className="text-3xl font-black tracking-tight text-primary">
-            Hello, {displayName}
-          </h1>
-          <p className="text-muted-foreground text-[13px] font-medium">
-            Here's your financial overview today.
-          </p>
+        {/* Greeting & Streak */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 animate-in fade-in slide-in-from-left-4 duration-300 ease-in-out delay-75">
+          <div className="space-y-1">
+            <h1 className="text-3xl font-black tracking-tight text-primary">
+              Hello, {displayName}
+            </h1>
+            <p className="text-muted-foreground text-[13px] font-medium">
+              Here's your financial overview today.
+            </p>
+          </div>
+          {savingsStreak > 0 && (
+            <div className="flex items-center gap-2 px-4 py-2 bg-card rounded-2xl soft-shadow border border-orange-100 animate-in zoom-in-95 duration-500">
+              <span className="text-lg">🔥</span>
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-widest text-orange-600">Savings Streak</p>
+                <p className="text-sm font-bold">{savingsStreak} Days</p>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Hero Savings Panel */}
@@ -259,7 +293,6 @@ export default function Dashboard() {
           
           <div className="space-y-8">
             <AIInsights transactions={transactions || []} />
-            {/* Activity Log Boxed */}
             <Card className="border-none bg-card rounded-[1.5rem] overflow-hidden transition-all duration-300 ease-in-out soft-shadow">
               <CardHeader className="p-6 border-b border-border/10">
                 <CardTitle className="text-lg font-bold">Activity Log</CardTitle>
