@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -11,7 +10,7 @@ interface CountUpProps {
   decimals?: number;
 }
 
-export function CountUp({ end, duration = 500, prefix = '', suffix = '', decimals = 0 }: CountUpProps) {
+export function CountUp({ end, duration = 1500, prefix = '', suffix = '', decimals = 0 }: CountUpProps) {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
