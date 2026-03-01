@@ -157,7 +157,7 @@ export default function Dashboard() {
       <TopNav />
       <main className="container mx-auto px-4 py-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-300 ease-in-out">
         
-        {/* Greeting & Streak */}
+        {/* Greeting */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 animate-in fade-in slide-in-from-left-4 duration-300 ease-in-out delay-75">
           <div className="space-y-1">
             <h1 className="text-3xl font-black tracking-tight text-primary">
@@ -167,36 +167,40 @@ export default function Dashboard() {
               Here's your financial overview today.
             </p>
           </div>
-          {savingsStreak > 0 && (
-            <div className="flex items-center gap-2 px-4 py-2 bg-card rounded-2xl soft-shadow border border-orange-100 animate-in zoom-in-95 duration-500">
-              <span className="text-lg">🔥</span>
-              <div>
-                <p className="text-[10px] font-black uppercase tracking-widest text-orange-600">Savings Streak</p>
-                <p className="text-sm font-bold">{savingsStreak} Days</p>
-              </div>
-            </div>
-          )}
         </div>
 
         {/* Hero Savings Panel */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-blue-700 to-teal-400 text-primary-foreground rounded-[2.5rem] soft-shadow p-8 sm:p-12 transition-all duration-300 ease-in-out hover:scale-[1.005]">
+        <div className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-blue-700 to-teal-400 text-primary-foreground rounded-[2.5rem] soft-shadow p-8 sm:p-12 transition-all duration-300 ease-in-out">
           <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full -mr-20 -mt-20 blur-3xl pointer-events-none" />
           <div className="absolute bottom-0 left-0 w-64 h-64 bg-teal-300/10 rounded-full -ml-16 -mb-16 blur-2xl pointer-events-none" />
           
           <div className="relative flex flex-col gap-10">
-            <div className="space-y-3">
-              <div className="flex items-center gap-2 opacity-90">
-                <ShieldCheck className="h-5 w-5" />
-                <span className="text-[11px] font-bold uppercase tracking-[0.2em]">Current Safety Margin</span>
+            <div className="flex justify-between items-start">
+              <div className="space-y-3">
+                <div className="flex items-center gap-2 opacity-90">
+                  <ShieldCheck className="h-5 w-5" />
+                  <span className="text-[11px] font-bold uppercase tracking-[0.2em]">Current Safety Margin</span>
+                </div>
+                <div className="flex flex-col sm:flex-row sm:items-baseline gap-4">
+                  <span className="text-5xl sm:text-7xl font-black tracking-tighter">
+                    ₹<CountUp end={financialStats.safetyMargin} duration={800} />
+                  </span>
+                  <Badge variant="secondary" className="bg-white/20 text-white border-none text-[10px] font-bold px-3 py-1 uppercase tracking-widest w-fit">
+                    {financialStats.safetyMargin >= (overview?.targetSafetyMargin || 0) ? 'Capital Secure' : 'Low Buffer'}
+                  </Badge>
+                </div>
               </div>
-              <div className="flex flex-col sm:flex-row sm:items-baseline gap-4">
-                <span className="text-5xl sm:text-7xl font-black tracking-tighter">
-                  ₹<CountUp end={financialStats.safetyMargin} duration={800} />
-                </span>
-                <Badge variant="secondary" className="bg-white/20 text-white border-none text-[10px] font-bold px-3 py-1 uppercase tracking-widest w-fit">
-                  {financialStats.safetyMargin >= (overview?.targetSafetyMargin || 0) ? 'Capital Secure' : 'Low Buffer'}
-                </Badge>
-              </div>
+
+              {/* Elegant Streak Pill */}
+              {savingsStreak > 0 && (
+                <div className="bg-white/10 backdrop-blur-md border border-white/20 px-4 py-2 rounded-2xl flex items-center gap-2 animate-in fade-in slide-in-from-right-2 duration-500">
+                  <span className="text-lg">🔥</span>
+                  <div className="flex flex-col">
+                    <span className="text-[8px] font-black uppercase tracking-[0.2em] text-white/70">Discipline Streak</span>
+                    <span className="text-xs font-black tracking-widest text-white">{savingsStreak} DAYS</span>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="flex flex-col lg:flex-row gap-8 lg:items-end justify-between">

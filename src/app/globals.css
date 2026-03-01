@@ -61,12 +61,13 @@
 
 @layer utilities {
   .soft-shadow {
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45), 0 15px 25px -10px rgba(0, 0, 0, 0.3);
+    /* Prominent but refined stationary shadow */
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
   
   .dark .soft-shadow {
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 10px 25px -10px rgba(0, 0, 0, 0.7);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6), 0 10px 25px -10px rgba(0, 0, 0, 0.5);
   }
 
   .animate-blob {
