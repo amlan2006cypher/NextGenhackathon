@@ -203,7 +203,7 @@ export default function Dashboard() {
         </section>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 animate-in fade-in duration-300 delay-200">
-          <Card className="soft-shadow border-none bg-card hover:translate-y-[-2px] hover:shadow-lg transition-all duration-300 ease-in-out rounded-[1.5rem]">
+          <Card className="border-none bg-card hover:translate-y-[-2px] hover:shadow-lg transition-all duration-300 ease-in-out rounded-[1.5rem]">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Budget Velocity</p>
@@ -222,7 +222,7 @@ export default function Dashboard() {
 
           <SavingsGauge current={financialStats.safetyMargin} goal={financialStats.targetSafetyMargin} />
 
-          <Card className="soft-shadow border-none bg-card hover:translate-y-[-2px] hover:shadow-lg transition-all duration-300 ease-in-out rounded-[1.5rem]">
+          <Card className="border-none bg-card hover:translate-y-[-2px] hover:shadow-lg transition-all duration-300 ease-in-out rounded-[1.5rem]">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Liquid Target</p>
@@ -233,7 +233,7 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="soft-shadow border-none bg-primary text-primary-foreground hover:translate-y-[-2px] hover:shadow-lg transition-all duration-300 ease-in-out rounded-[1.5rem]">
+          <Card className="border-none bg-primary text-primary-foreground hover:translate-y-[-2px] hover:shadow-lg transition-all duration-300 ease-in-out rounded-[1.5rem]">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <p className="text-[10px] font-bold uppercase tracking-widest opacity-80">Health Index</p>
@@ -256,7 +256,7 @@ export default function Dashboard() {
           
           <div className="space-y-8">
             <AIInsights transactions={transactions || []} />
-            <Card className="soft-shadow border-none bg-card rounded-[1.5rem] overflow-hidden transition-all duration-300 ease-in-out hover:shadow-lg">
+            <Card className="border-none bg-card rounded-[1.5rem] overflow-hidden transition-all duration-300 ease-in-out hover:shadow-lg">
               <CardHeader className="p-6 border-b border-border/10">
                 <CardTitle className="text-lg font-bold">Activity Log</CardTitle>
               </CardHeader>
