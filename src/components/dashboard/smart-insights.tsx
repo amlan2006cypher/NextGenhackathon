@@ -133,8 +133,8 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
   }, [transactions, overview]);
 
   if (!insights) return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full">
-      {[1, 2, 3].map((i) => (
+    <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 w-full">
+      {[1, 2, 3, 4].map((i) => (
         <Card key={i} className="h-32 bg-card/50 border-dashed border-2 flex items-center justify-center soft-shadow opacity-50">
           <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground italic">Awaiting data...</p>
         </Card>
@@ -144,11 +144,11 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 w-full">
-      {/* Highest Spending Category */}
+      {/* Top Spending Category */}
       <Card className="animate-in fade-in slide-in-from-bottom-4 duration-800 shadow-none border-none bg-card hover:-translate-y-1 transition-all duration-300 rounded-2xl soft-shadow overflow-hidden group">
         <CardHeader className="pb-2 px-6 pt-6">
           <CardTitle className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2">
-            <Tag className="h-3 w-3 text-primary" /> Core Outflow
+            <Tag className="h-3 w-3 text-primary" /> Top Spending Category
           </CardTitle>
         </CardHeader>
         <CardContent className="px-6 pb-6">
@@ -161,11 +161,11 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
         </CardContent>
       </Card>
 
-      {/* Month-over-Month Velocity */}
+      {/* Trend */}
       <Card className="animate-in fade-in slide-in-from-bottom-4 duration-800 delay-100 shadow-none border-none bg-card hover:-translate-y-1 transition-all duration-300 rounded-2xl soft-shadow overflow-hidden group">
         <CardHeader className="pb-2 px-6 pt-6">
           <CardTitle className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2">
-            <TrendingUp className="h-3 w-3 text-primary" /> Velocity
+            <TrendingUp className="h-3 w-3 text-primary" /> Trend
           </CardTitle>
         </CardHeader>
         <CardContent className="px-6 pb-6">
@@ -191,11 +191,11 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
         </CardContent>
       </Card>
 
-      {/* Peak Spending Window */}
+      {/* Busiest Day */}
       <Card className="animate-in fade-in slide-in-from-bottom-4 duration-800 delay-200 shadow-none border-none bg-card hover:-translate-y-1 transition-all duration-300 rounded-2xl soft-shadow overflow-hidden group">
         <CardHeader className="pb-2 px-6 pt-6">
           <CardTitle className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2">
-            <Zap className="h-3 w-3 text-amber-500" /> Peak Window
+            <Zap className="h-3 w-3 text-amber-500" /> Busiest Day
           </CardTitle>
         </CardHeader>
         <CardContent className="px-6 pb-6">
@@ -208,11 +208,11 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
         </CardContent>
       </Card>
 
-      {/* Daily Spending Limit */}
+      {/* Daily Limit */}
       <Card className="animate-in fade-in slide-in-from-bottom-4 duration-800 delay-300 shadow-none border-none bg-card hover:-translate-y-1 transition-all duration-300 rounded-2xl soft-shadow overflow-hidden group">
         <CardHeader className="pb-2 px-6 pt-6">
           <CardTitle className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2">
-            <Target className="h-3 w-3 text-primary" /> Daily Cap
+            <Target className="h-3 w-3 text-primary" /> Daily Limit
           </CardTitle>
         </CardHeader>
         <CardContent className="px-6 pb-6">

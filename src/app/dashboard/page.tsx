@@ -73,9 +73,7 @@ export default function Dashboard() {
     const inflow = overview?.monthlyInflow || 0;
     const budget = overview?.globalMonthlyBudget || 0;
     
-    // Logic: ideal saving = income - budget
     const idealSaving = inflow - budget;
-    // Logic: actual savings = income - outflow
     const actualSaving = inflow - currentMonthSpent;
     
     const budgetUsage = budget > 0 ? (currentMonthSpent / budget) * 100 : 0;
