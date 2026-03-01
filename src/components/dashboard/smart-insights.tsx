@@ -213,7 +213,7 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
           </CardTitle>
         </CardHeader>
         <CardContent className="px-6 pb-6">
-          <div className="text-xl font-black tracking-tight text-foreground group-hover:text-amber-500 transition-colors">
+          <div className="text-xl font-black tracking-tight text-amber-500 transition-colors">
             {insights.frequentDay.day}s
           </div>
           <p className="text-[11px] text-muted-foreground mt-1 font-bold tracking-tight">
