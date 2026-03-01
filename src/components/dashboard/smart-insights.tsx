@@ -2,9 +2,10 @@
 
 import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { TrendingUp, Calendar, Tag, ArrowUpRight, ArrowDownRight, Minus } from 'lucide-react';
+import { TrendingUp, Calendar, Tag, ArrowUpRight, ArrowDownRight, Minus, Zap } from 'lucide-react';
 import { startOfMonth, subMonths, isSameMonth, parseISO, getDay } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { CountUp } from '@/components/ui/count-up';
 
 interface Transaction {
   id: string;
@@ -28,7 +29,8 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
     // 1. Highest Spending Category
     const categoryTotals: Record<string, number> = {};
     expenses.forEach(t => {
-      categoryTotals[t.category] = (categoryTotals[t.category] || 0) + Math.abs(t.amount);
+      const cat = t.category || 'Miscellaneous';
+      categoryTotals[cat] = (categoryTotals[cat] || 0) + Math.abs(t.amount);
     });
     const highestCategory = Object.entries(categoryTotals).reduce((a, b) => a[1] > b[1] ? a : b);
 
@@ -38,11 +40,17 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
     const lastMonth = startOfMonth(subMonths(now, 1));
 
     const currentTotal = expenses
-      .filter(t => isSameMonth(parseISO(t.date), currentMonth))
+      .filter(t => {
+        const d = typeof t.date === 'string' ? parseISO(t.date) : t.date;
+        return isSameMonth(d, currentMonth);
+      })
       .reduce((sum, t) => sum + Math.abs(t.amount), 0);
     
     const lastTotal = expenses
-      .filter(t => isSameMonth(parseISO(t.date), lastMonth))
+      .filter(t => {
+        const d = typeof t.date === 'string' ? parseISO(t.date) : t.date;
+        return isSameMonth(d, lastMonth);
+      })
       .reduce((sum, t) => sum + Math.abs(t.amount), 0);
 
     const momPercent = lastTotal === 0 ? 0 : ((currentTotal - lastTotal) / lastTotal) * 100;
@@ -52,7 +60,8 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
     const dayCounts: Record<number, number> = {};
     expenses.forEach(t => {
       try {
-        const day = getDay(parseISO(t.date));
+        const d = typeof t.date === 'string' ? parseISO(t.date) : t.date;
+        const day = getDay(d);
         dayCounts[day] = (dayCounts[day] || 0) + 1;
       } catch (e) {
         // Skip invalid dates
@@ -82,27 +91,37 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
     };
   }, [transactions]);
 
-  if (!insights) return null;
+  if (!insights) return (
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full">
+      {[1, 2, 3].map((i) => (
+        <Card key={i} className="h-32 bg-card/50 border-dashed border-2 flex items-center justify-center soft-shadow opacity-50">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground italic">Awaiting data...</p>
+        </Card>
+      ))}
+    </div>
+  );
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full">
-      {/* Core Category */}
-      <Card className="animate-in fade-in slide-in-from-bottom-2 duration-300 delay-75 shadow-none border-none bg-card hover:-translate-y-0.5 transition-all duration-300 rounded-2xl soft-shadow">
+      {/* Highest Spending Category */}
+      <Card className="animate-in fade-in slide-in-from-bottom-4 duration-800 shadow-none border-none bg-card hover:-translate-y-1 transition-all duration-300 rounded-2xl soft-shadow overflow-hidden group">
         <CardHeader className="pb-2">
           <CardTitle className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2">
-            <Tag className="h-3 w-3 text-primary" /> Core Category
+            <Tag className="h-3 w-3 text-primary" /> Core Outflow
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-lg font-black truncate tracking-tight">{insights.highestCategory.name}</div>
-          <p className="text-[10px] text-muted-foreground mt-1 uppercase font-bold tracking-tighter">
-            ₹{insights.highestCategory.amount.toLocaleString('en-IN')} impact
-          </p>
+          <div className="text-xl font-black truncate tracking-tight text-foreground group-hover:text-primary transition-colors">
+            {insights.highestCategory.name}
+          </div>
+          <div className="text-[11px] text-muted-foreground mt-1 font-bold tracking-tight">
+            ₹<CountUp end={insights.highestCategory.amount} duration={800} /> impact recorded
+          </div>
         </CardContent>
       </Card>
 
-      {/* Velocity */}
-      <Card className="animate-in fade-in slide-in-from-bottom-2 duration-300 delay-100 shadow-none border-none bg-card hover:-translate-y-0.5 transition-all duration-300 rounded-2xl soft-shadow">
+      {/* Month-over-Month Velocity */}
+      <Card className="animate-in fade-in slide-in-from-bottom-4 duration-800 delay-100 shadow-none border-none bg-card hover:-translate-y-1 transition-all duration-300 rounded-2xl soft-shadow overflow-hidden group">
         <CardHeader className="pb-2">
           <CardTitle className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2">
             <TrendingUp className="h-3 w-3 text-primary" /> Velocity
@@ -111,36 +130,39 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
         <CardContent>
           <div className="flex items-center gap-2">
             <div className={cn(
-              "text-lg font-black tracking-tight",
-              insights.mom.percent > 0 ? "text-destructive" : insights.mom.percent < 0 ? "text-green-600" : "text-foreground"
+              "text-xl font-black tracking-tight",
+              insights.mom.percent > 0 ? "text-destructive" : insights.mom.percent < 0 ? "text-emerald-600" : "text-foreground"
             )}>
-              {insights.mom.percent > 0 ? '+' : ''}{insights.mom.percent.toFixed(1)}%
+              {insights.mom.percent > 0 ? '+' : ''}
+              <CountUp end={insights.mom.percent} decimals={1} duration={800} />%
             </div>
             {insights.mom.percent > 0 ? (
-              <ArrowUpRight className="h-4 w-4 text-destructive" />
+              <ArrowUpRight className="h-4 w-4 text-destructive animate-pulse" />
             ) : insights.mom.percent < 0 ? (
-              <ArrowDownRight className="h-4 w-4 text-green-600" />
+              <ArrowDownRight className="h-4 w-4 text-emerald-600" />
             ) : (
               <Minus className="h-4 w-4 text-muted-foreground" />
             )}
           </div>
-          <p className="text-[10px] text-muted-foreground mt-1 uppercase font-bold tracking-tighter">
-            vs last period
+          <p className="text-[11px] text-muted-foreground mt-1 font-bold tracking-tight">
+            Relative to previous period
           </p>
         </CardContent>
       </Card>
 
-      {/* Peak Window */}
-      <Card className="animate-in fade-in slide-in-from-bottom-2 duration-300 delay-150 shadow-none border-none bg-card hover:-translate-y-0.5 transition-all duration-300 rounded-2xl soft-shadow">
+      {/* Peak Spending Window */}
+      <Card className="animate-in fade-in slide-in-from-bottom-4 duration-800 delay-200 shadow-none border-none bg-card hover:-translate-y-1 transition-all duration-300 rounded-2xl soft-shadow overflow-hidden group">
         <CardHeader className="pb-2">
           <CardTitle className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2">
-            <Calendar className="h-3 w-3 text-primary" /> Peak Window
+            <Zap className="h-3 w-3 text-amber-500" /> Peak Window
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-lg font-black tracking-tight">{insights.frequentDay.day}</div>
-          <p className="text-[10px] text-muted-foreground mt-1 uppercase font-bold tracking-tighter">
-            {insights.frequentDay.count} events recorded
+          <div className="text-xl font-black tracking-tight text-foreground group-hover:text-amber-500 transition-colors">
+            {insights.frequentDay.day}s
+          </div>
+          <p className="text-[11px] text-muted-foreground mt-1 font-bold tracking-tight">
+            <CountUp end={insights.frequentDay.count} duration={800} /> events detected
           </p>
         </CardContent>
       </Card>

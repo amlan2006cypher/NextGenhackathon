@@ -62,7 +62,10 @@
 @layer utilities {
   .soft-shadow {
     /* Prominent but balanced stationary shadow - multi-layered for depth */
-    box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.2), 0 10px 20px -12px rgba(0, 0, 0, 0.15);
+    /* Refined for "minimised darkness" while remaining bold */
+    box-shadow: 
+      0 10px 25px -5px rgba(0, 0, 0, 0.15), 
+      0 8px 10px -6px rgba(0, 0, 0, 0.1);
   }
   
   .dark .soft-shadow {
