@@ -2,16 +2,18 @@
 "use client";
 
 import { useMemo } from 'react';
+import Link from 'next/link';
 import { TopNav } from '@/components/nav/top-nav';
 import { SpendingSummary } from '@/components/dashboard/spending-summary';
 import { MonthlyTrendChart } from '@/components/dashboard/monthly-trend-chart';
 import { DailySpendingChart } from '@/components/dashboard/daily-spending-chart';
-import { SmartInsights } from '@/components/dashboard/smart-insights';
 import { AIInsights } from '@/components/dashboard/ai-insights';
 import { SavingsGauge } from '@/components/dashboard/savings-gauge';
+import { SmartInsights } from '@/components/dashboard/smart-insights';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Loader2, ShieldCheck, Activity, ArrowUpCircle, ArrowDownCircle, Flame, AlertTriangle, Target } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Loader2, ShieldCheck, Activity, ArrowUpCircle, ArrowDownCircle, Flame, AlertTriangle, Target, ArrowRight } from 'lucide-react';
 import { AddTransactionDialog } from '@/components/transactions/add-transaction-dialog';
 import { EditGoalsDialog } from '@/components/dashboard/edit-goals-dialog';
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
@@ -102,9 +104,8 @@ export default function Dashboard() {
       currentMonthSpent: 0
     };
     
-    let spent = 0;
     let currentMonthSpent = 0;
-    let income = 0;
+    let incomeFromTx = 0;
     const now = new Date();
     
     transactions.forEach(t => {
@@ -112,25 +113,28 @@ export default function Dashboard() {
       const tDate = t.date ? (typeof t.date === 'string' ? parseISO(t.date) : t.date) : null;
       
       if (amount < 0) {
-        spent += Math.abs(amount);
         if (tDate && isSameMonth(tDate, now)) {
           currentMonthSpent += Math.abs(amount);
         }
       } else {
-        income += amount;
+        incomeFromTx += amount;
       }
     });
 
+    // Use manual inflow if set, otherwise fallback to recorded income transactions
+    const inflow = overview?.monthlyInflow || incomeFromTx;
     const totalBudget = overview?.globalMonthlyBudget || budgets?.reduce((sum, b) => sum + (b.budgetedAmount || 0), 0) || 0;
     const targetSafetyMargin = overview?.targetSafetyMargin || 0;
-    const safetyMargin = totalBudget - currentMonthSpent;
+    
+    // Safety Margin = Income - Current Month Expenses
+    const safetyMargin = inflow - currentMonthSpent;
     
     const budgetUsage = totalBudget > 0 ? (currentMonthSpent / totalBudget) * 100 : 0;
     let healthScore = Math.max(0, Math.min(100, 100 - (budgetUsage > 100 ? (budgetUsage - 100) * 2 : budgetUsage / 2)));
 
     return { 
-      totalSpent: spent, 
-      totalIncome: income, 
+      totalSpent: currentMonthSpent, 
+      totalIncome: inflow, 
       totalBudget, 
       safetyMargin,
       targetSafetyMargin,
@@ -183,6 +187,7 @@ export default function Dashboard() {
       <TopNav />
       <main className="container mx-auto px-4 py-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
         
+        {/* Header Greeting & Savings Streak */}
         <div className="flex flex-row items-center justify-between gap-4">
           <div className="space-y-1">
             <h1 className="text-3xl font-black tracking-tight text-primary">
@@ -204,6 +209,7 @@ export default function Dashboard() {
           </div>
         </div>
 
+        {/* Red Overspending Alert */}
         {financialStats.currentMonthSpent > 10000 && (
           <div className="bg-rose-600 text-white rounded-[2rem] p-6 flex items-center gap-4 soft-shadow animate-in slide-in-from-top-4 duration-500">
             <div className="bg-white/20 p-3 rounded-2xl">
@@ -218,6 +224,7 @@ export default function Dashboard() {
           </div>
         )}
 
+        {/* Hero Section: Safety Margin */}
         <div className="relative overflow-hidden bg-gradient-to-br from-blue-700 via-indigo-700 to-teal-500 text-primary-foreground rounded-[2.5rem] soft-shadow p-8 sm:p-12 transition-all duration-300">
           <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full -mr-20 -mt-20 blur-3xl pointer-events-none" />
           <div className="relative flex flex-col gap-10">
@@ -241,14 +248,14 @@ export default function Dashboard() {
                 <div className="space-y-1">
                   <div className="flex items-center gap-1.5 opacity-70">
                     <ArrowUpCircle className="h-3.5 w-3.5 text-teal-200" />
-                    <span className="text-[9px] font-bold uppercase tracking-widest">Inflow</span>
+                    <span className="text-[9px] font-bold uppercase tracking-widest">Monthly Inflow</span>
                   </div>
                   <p className="text-2xl font-bold">₹<CountUp end={financialStats.totalIncome} duration={800} /></p>
                 </div>
                 <div className="space-y-1">
                   <div className="flex items-center gap-1.5 opacity-70">
                     <ArrowDownCircle className="h-3.5 w-3.5 text-rose-200" />
-                    <span className="text-[9px] font-bold uppercase tracking-widest">Outflow</span>
+                    <span className="text-[9px] font-bold uppercase tracking-widest">Monthly Outflow</span>
                   </div>
                   <p className="text-2xl font-bold">₹<CountUp end={financialStats.currentMonthSpent} duration={800} /></p>
                 </div>
@@ -262,6 +269,7 @@ export default function Dashboard() {
           </div>
         </div>
 
+        {/* Storytelling: Pulse Indicators */}
         <section className="space-y-4">
           <div className="flex items-center gap-2 px-1">
             <Activity className="h-4 w-4 text-primary" />
@@ -270,6 +278,7 @@ export default function Dashboard() {
           <SmartInsights transactions={transactions || []} />
         </section>
 
+        {/* Progress & Health Gauges */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <Card className="soft-shadow border-none bg-card">
             <CardContent className="p-6">
@@ -313,6 +322,7 @@ export default function Dashboard() {
           </Card>
         </div>
 
+        {/* Detailed Analysis & Activity Log */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-8">
             <DailySpendingChart transactions={transactions || []} />
@@ -324,14 +334,21 @@ export default function Dashboard() {
           
           <div className="space-y-8">
             <AIInsights transactions={transactions || []} />
+            
+            {/* Activity Log: Limited to 5 items with View More */}
             <Card className="soft-shadow border-none overflow-hidden bg-card">
-              <CardHeader className="p-6 border-b">
+              <CardHeader className="p-6 border-b flex flex-row items-center justify-between">
                 <CardTitle className="text-lg font-bold">Activity Log</CardTitle>
+                <Button variant="ghost" size="sm" asChild className="text-[10px] font-black uppercase tracking-widest text-primary hover:bg-primary/5">
+                  <Link href="/transactions" className="flex items-center gap-1.5">
+                    View All <ArrowRight className="h-3 w-3" />
+                  </Link>
+                </Button>
               </CardHeader>
               <CardContent className="p-0">
                 <div className="divide-y">
                   {transactions?.length ? (
-                    transactions.slice(0, 10).map((tx) => (
+                    transactions.slice(0, 5).map((tx) => (
                       <div key={tx.id} className="flex items-center justify-between p-5 hover:bg-muted/30 transition-colors gap-4 group">
                         <div className="flex items-center gap-4 min-w-0 flex-1">
                           <div className={cn(

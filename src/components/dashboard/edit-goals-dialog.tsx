@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Target, ShieldCheck, Loader2, Edit2 } from 'lucide-react';
+import { Target, ShieldCheck, Loader2, Edit2, Wallet } from 'lucide-react';
 import { useUser, useFirestore, useDoc, useMemoFirebase, setDocumentNonBlocking } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
@@ -33,6 +33,7 @@ export function EditGoalsDialog({ triggerClassName }: EditGoalsDialogProps) {
   const [formData, setFormData] = useState({
     globalMonthlyBudget: '',
     targetSafetyMargin: '',
+    monthlyInflow: '',
   });
 
   useEffect(() => {
@@ -40,6 +41,7 @@ export function EditGoalsDialog({ triggerClassName }: EditGoalsDialogProps) {
       setFormData({
         globalMonthlyBudget: overview.globalMonthlyBudget?.toString() || '',
         targetSafetyMargin: overview.targetSafetyMargin?.toString() || '',
+        monthlyInflow: overview.monthlyInflow?.toString() || '',
       });
     }
   }, [overview]);
@@ -50,6 +52,7 @@ export function EditGoalsDialog({ triggerClassName }: EditGoalsDialogProps) {
 
     const budgetValue = parseFloat(formData.globalMonthlyBudget);
     const marginValue = parseFloat(formData.targetSafetyMargin);
+    const inflowValue = parseFloat(formData.monthlyInflow);
 
     if (isNaN(budgetValue) || budgetValue < 0) {
       toast({ variant: "destructive", title: "Invalid budget amount" });
@@ -62,6 +65,7 @@ export function EditGoalsDialog({ triggerClassName }: EditGoalsDialogProps) {
       userId: user.uid,
       globalMonthlyBudget: budgetValue,
       targetSafetyMargin: isNaN(marginValue) ? 0 : marginValue,
+      monthlyInflow: isNaN(inflowValue) ? 0 : inflowValue,
       updatedAt: new Date().toISOString()
     };
 
@@ -103,9 +107,24 @@ export function EditGoalsDialog({ triggerClassName }: EditGoalsDialogProps) {
         <form onSubmit={handleSubmit} className="space-y-4 py-4">
           <div className="grid gap-5">
             <div className="grid gap-2">
+              <Label htmlFor="monthlyInflow" className="font-semibold flex items-center gap-2">
+                <Wallet className="h-4 w-4 text-teal-600" />
+                Monthly Income / Inflow (₹)
+              </Label>
+              <Input
+                id="monthlyInflow"
+                type="number"
+                placeholder="e.g. 75000"
+                value={formData.monthlyInflow}
+                onChange={(e) => setFormData(prev => ({ ...prev, monthlyInflow: e.target.value }))}
+                required
+              />
+              <p className="text-[10px] text-muted-foreground">Your primary monthly take-home income.</p>
+            </div>
+            <div className="grid gap-2">
               <Label htmlFor="globalMonthlyBudget" className="font-semibold flex items-center gap-2">
                 <Target className="h-4 w-4 text-primary" />
-                Monthly Budget Goal (₹)
+                Monthly Spending Limit (₹)
               </Label>
               <Input
                 id="globalMonthlyBudget"
