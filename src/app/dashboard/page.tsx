@@ -146,11 +146,11 @@ export default function Dashboard() {
             <div className="space-y-4">
               <div className="flex items-center gap-2 opacity-90">
                 <Target className="h-5 w-5" />
-                <span className="text-[11px] font-bold uppercase tracking-[0.2em]">Monthly Spending Limit</span>
+                <span className="text-[11px] font-bold uppercase tracking-[0.2em]">Budget Remaining</span>
               </div>
               <div className="flex flex-col sm:flex-row sm:items-baseline gap-4">
                 <span className="text-5xl sm:text-7xl font-black tracking-tighter">
-                  ₹<CountUp end={stats.monthlyBudget} duration={800} />
+                  ₹<CountUp end={stats.monthlyBudget - stats.currentMonthSpent} duration={800} />
                 </span>
                 <Badge variant="secondary" className="bg-white/20 text-white border-none text-[10px] font-bold px-3 py-1 uppercase tracking-widest w-fit">
                   Budget Active
