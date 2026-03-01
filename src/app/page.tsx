@@ -314,43 +314,53 @@ export default function LandingPage() {
       </section>
 
       {/* SECTION 3: GET STARTED CTA */}
-      <section className="pt-4 pb-12 px-4 bg-[#F8FAFC]">
+      <section className="pt-4 pb-16 px-4 bg-[#F8FAFC]">
         <div className="container mx-auto max-w-5xl">
-          <div className="bg-[radial-gradient(circle_at_center,_#0f172a_0%,_#020617_60%)] rounded-[2.5rem] py-10 px-8 sm:py-12 sm:px-14 text-white soft-shadow text-center space-y-8 relative overflow-hidden">
-            {/* Subtle Noise Texture Overlay */}
-            <div className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-overlay" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3%3Cfilter id='noiseFilter'%3%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3%3C/filter%23rect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3%3C/svg%3")` }} />
+          <div className="bg-[radial-gradient(circle_at_center,_#1e293b_0%,_#0f172a_100%)] rounded-[2rem] py-16 px-10 sm:py-24 sm:px-16 text-white soft-shadow text-center space-y-10 relative overflow-hidden group">
             
-            <div className="relative z-10 space-y-4">
-              <h2 className="text-4xl md:text-5xl font-black tracking-tighter">Ready to gain total <br /> <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-teal-400">financial control?</span></h2>
-              <p className="text-lg text-slate-400 font-medium max-w-xl mx-auto">Join thousands of users who are already building momentum with BeKanjoos.</p>
+            {/* Ambient Lighting Layers */}
+            <div className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-overlay" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3%3Cfilter id='noiseFilter'%3%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3%3C/filter%23rect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3%3C/svg%3")` }} />
+            <div className="absolute -top-1/2 -left-1/4 w-[150%] h-[150%] bg-blue-500/5 rounded-full blur-[120px] pointer-events-none opacity-50" />
+            <div className="absolute -bottom-1/2 -right-1/4 w-[150%] h-[150%] bg-teal-500/5 rounded-full blur-[120px] pointer-events-none opacity-50" />
+            
+            <div className="relative z-10 space-y-6">
+              <h2 className="text-4xl md:text-6xl font-black tracking-tighter leading-tight">
+                Ready to gain total <br /> 
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-teal-400 drop-shadow-md brightness-110">
+                  financial control?
+                </span>
+              </h2>
+              <p className="text-lg md:text-xl text-slate-400 font-medium max-w-2xl mx-auto leading-relaxed">
+                Join thousands of users who are already building momentum with the next generation of financial intelligence.
+              </p>
             </div>
             
-            <div className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <div className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-6">
               <Button 
                 size="lg" 
-                className="h-14 px-10 rounded-2xl bg-blue-600 text-white font-bold text-lg hover:scale-105 transition-all shadow-xl shadow-blue-600/20"
+                className="h-16 px-12 rounded-2xl bg-blue-600 text-white font-bold text-xl hover:scale-105 transition-all shadow-2xl shadow-blue-600/30"
                 onClick={scrollToTop}
               >
-                Get Started Now <ArrowRight className="ml-2 h-5 w-5" />
+                Get Started Now <ArrowRight className="ml-2 h-6 w-6" />
               </Button>
               <Button 
                 variant="outline" 
                 size="lg" 
-                className="h-14 px-10 rounded-2xl border-white/10 bg-white/5 text-white font-bold text-lg hover:bg-white/10 transition-all backdrop-blur-sm"
+                className="h-16 px-12 rounded-2xl border-white/10 bg-white/5 text-white font-bold text-xl hover:bg-white/10 transition-all backdrop-blur-md"
                 onClick={handleAnonymousSignIn}
               >
                 Try Guest Access
               </Button>
             </div>
 
-            <div className="relative z-10 pt-4 flex items-center justify-center gap-8 opacity-40">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="h-5 w-5 text-teal-400" />
-                <span className="text-xs font-bold uppercase tracking-widest text-white">Safe & Secure</span>
+            <div className="relative z-10 pt-8 flex items-center justify-center gap-12 opacity-40">
+              <div className="flex items-center gap-3">
+                <ShieldCheck className="h-6 w-6 text-teal-400" />
+                <span className="text-[11px] font-black uppercase tracking-[0.3em] text-white">Safe & Secure</span>
               </div>
-              <div className="flex items-center gap-2">
-                <Zap className="h-5 w-5 text-teal-400" />
-                <span className="text-xs font-bold uppercase tracking-widest text-white">Instant Setup</span>
+              <div className="flex items-center gap-3">
+                <Zap className="h-6 w-6 text-teal-400" />
+                <span className="text-[11px] font-black uppercase tracking-[0.3em] text-white">Instant Setup</span>
               </div>
             </div>
           </div>
@@ -361,7 +371,7 @@ export default function LandingPage() {
       <footer className="py-6 border-t border-slate-200 bg-white">
         <div className="container mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-2">
-            <span className="font-bold tracking-tighter text-xl">BeKanjoos</span>
+            <span className="font-bold tracking-tighter text-xl text-slate-900">BeKanjoos</span>
           </div>
           <p className="text-slate-400 text-xs font-medium">
             &copy; 2024 BeKanjoos Terminal. Enterprise Grade Security.
