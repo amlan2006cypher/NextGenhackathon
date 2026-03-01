@@ -145,7 +145,7 @@ export default function Dashboard() {
         </div>
 
         {/* Hero Section */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-primary via-indigo-600 to-indigo-700 text-primary-foreground rounded-[2rem] soft-shadow p-8 sm:p-10">
+        <div className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-blue-600 to-indigo-600 text-primary-foreground rounded-[2rem] soft-shadow p-8 sm:p-10">
           <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-16 -mt-16 blur-3xl pointer-events-none" />
           <div className="relative flex flex-col gap-8">
             <div className="space-y-1">
