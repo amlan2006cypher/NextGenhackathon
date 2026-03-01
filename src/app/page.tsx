@@ -54,14 +54,14 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] font-body selection:bg-blue-100 selection:text-blue-900">
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8">
-        <div className="max-w-5xl w-full bg-white rounded-[2rem] overflow-hidden soft-shadow flex flex-col md:row min-h-[650px] animate-in fade-in zoom-in-95 duration-700 border border-slate-100 flex-col md:flex-row">
+        <div className="max-w-5xl w-full bg-white rounded-[2rem] overflow-hidden soft-shadow flex flex-col md:flex-row min-h-[650px] animate-in fade-in zoom-in-95 duration-700 border border-slate-100">
           
           {/* Left Side: Brand Panel */}
           <div className="w-full md:w-1/2 bg-[#0F172A] p-10 lg:p-14 flex flex-col justify-between text-white relative overflow-hidden">
-            {/* Animated Modern Blobs */}
-            <div className="absolute top-0 -left-20 w-72 h-72 bg-blue-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob" />
-            <div className="absolute top-0 -right-20 w-72 h-72 bg-teal-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000" />
-            <div className="absolute -bottom-20 left-20 w-72 h-72 bg-purple-600 rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-blob animation-delay-4000" />
+            {/* Animated Modern Blobs - Indigo, Blue, Teal */}
+            <div className="absolute top-0 -left-20 w-72 h-72 bg-indigo-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob" />
+            <div className="absolute top-0 -right-20 w-72 h-72 bg-blue-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000" />
+            <div className="absolute -bottom-20 left-20 w-72 h-72 bg-teal-500 rounded-full mix-blend-multiply filter blur-3xl opacity-15 animate-blob animation-delay-4000" />
             
             <div className="relative z-10 space-y-12">
               <div className="flex items-center gap-3">
@@ -77,7 +77,7 @@ export default function LandingPage() {
               <div className="space-y-6 pt-10">
                 <h1 className="text-5xl lg:text-6xl font-black leading-[0.95] tracking-tighter">
                   Build <br />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-teal-400">Financial</span> <br />
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-blue-400 to-teal-400">Financial</span> <br />
                   Momentum.
                 </h1>
                 <p className="text-lg text-slate-400 font-medium max-w-[280px] leading-relaxed">
@@ -97,7 +97,7 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              {/* Bottom Left Aligned Footer - FIXED INSIDE LEFT BOX */}
+              {/* Bottom Left Aligned Footer - Anchored inside panel */}
               <div className="space-y-2">
                 <div className="flex items-center gap-2 text-slate-500">
                   <ShieldCheck className="h-3.5 w-3.5" />

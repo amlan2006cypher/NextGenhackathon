@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useMemo, useState, useEffect } from 'react';
@@ -145,7 +144,7 @@ export default function Dashboard() {
           </p>
         </div>
 
-        {/* Hero Savings Panel */}
+        {/* Hero Savings Panel - Indigo to Blue to Teal Gradient */}
         <div className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-blue-700 to-teal-500 text-primary-foreground rounded-[2.5rem] soft-shadow p-8 sm:p-12">
           {/* Decorative fintech elements */}
           <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full -mr-20 -mt-20 blur-3xl pointer-events-none" />
@@ -199,7 +198,7 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Local Insights */}
+        {/* Pulse Indicators */}
         <section className="space-y-4">
           <div className="flex items-center gap-2 px-1">
             <Activity className="h-4 w-4 text-primary" />
