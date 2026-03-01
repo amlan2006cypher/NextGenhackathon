@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
@@ -7,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Search, Trash2, Filter, ReceiptText, Loader2, ArrowDownRight, Target } from 'lucide-react';
+import { Search, Trash2, ReceiptText, Loader2 } from 'lucide-react';
 import { AddTransactionDialog } from '@/components/transactions/add-transaction-dialog';
 import { Badge } from '@/components/ui/badge';
 import { useUser, useFirestore, useCollection, useMemoFirebase, deleteDocumentNonBlocking } from '@/firebase';
@@ -70,15 +69,16 @@ export default function TransactionsPage() {
 
   const getCategoryColor = (category: string) => {
     const cat = (category || 'Misc').toLowerCase();
-    if (cat.includes('grocer')) return 'bg-emerald-50 text-emerald-900 border-emerald-300';
-    if (cat.includes('din') || cat.includes('food')) return 'bg-orange-50 text-orange-900 border-orange-300';
-    if (cat.includes('util')) return 'bg-blue-50 text-blue-900 border-blue-300';
-    if (cat.includes('rent') || cat.includes('mort')) return 'bg-indigo-50 text-indigo-900 border-indigo-300';
-    if (cat.includes('transp')) return 'bg-slate-50 text-slate-900 border-slate-300';
-    if (cat.includes('shop')) return 'bg-pink-50 text-pink-900 border-pink-300';
-    if (cat.includes('entert')) return 'bg-purple-50 text-purple-900 border-purple-300';
-    if (cat.includes('health')) return 'bg-rose-50 text-rose-900 border-rose-300';
-    return 'bg-muted/50 text-muted-foreground border-border';
+    // Use high-contrast colors for visibility in both light and dark modes
+    if (cat.includes('grocer')) return 'bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-900/30 dark:text-emerald-400';
+    if (cat.includes('din') || cat.includes('food')) return 'bg-orange-100 text-orange-900 border-orange-300 dark:bg-orange-900/30 dark:text-orange-400';
+    if (cat.includes('util')) return 'bg-blue-100 text-blue-900 border-blue-300 dark:bg-blue-900/30 dark:text-blue-400';
+    if (cat.includes('rent') || cat.includes('mort')) return 'bg-indigo-100 text-indigo-900 border-indigo-300 dark:bg-indigo-900/30 dark:text-indigo-400';
+    if (cat.includes('transp')) return 'bg-slate-100 text-slate-900 border-slate-300 dark:bg-slate-800 dark:text-slate-300';
+    if (cat.includes('shop')) return 'bg-pink-100 text-pink-900 border-pink-300 dark:bg-pink-900/30 dark:text-pink-400';
+    if (cat.includes('entert')) return 'bg-purple-100 text-purple-900 border-purple-300 dark:bg-purple-900/30 dark:text-purple-400';
+    if (cat.includes('health')) return 'bg-rose-100 text-rose-900 border-rose-300 dark:bg-rose-900/30 dark:text-rose-400';
+    return 'bg-muted text-muted-foreground border-border dark:bg-muted/30';
   };
 
   return (
@@ -91,40 +91,72 @@ export default function TransactionsPage() {
               <ReceiptText className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">History</h1>
-              <p className="text-sm text-muted-foreground">Review your financial records.</p>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Records</h1>
+              <p className="text-sm text-muted-foreground">Detailed transaction logs.</p>
             </div>
           </div>
           <AddTransactionDialog triggerClassName="soft-shadow" />
         </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Card className="border-none bg-primary text-primary-foreground soft-shadow">
-            <CardHeader className="pb-2"><CardTitle className="text-[10px] font-bold uppercase tracking-widest">Monthly Spending</CardTitle></CardHeader>
-            <CardContent><div className="text-2xl font-black">₹<CountUp end={stats.monthlySpent} duration={800} /></div></CardContent>
+          <Card className="soft-shadow border-none bg-primary text-primary-foreground">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-[10px] font-bold uppercase tracking-widest">Monthly Spent</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-black">₹<CountUp end={stats.monthlySpent} duration={800} /></div>
+            </CardContent>
           </Card>
-          <Card className="border-none bg-card soft-shadow">
-            <CardHeader className="pb-2"><CardTitle className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Remaining Budget</CardTitle></CardHeader>
-            <CardContent><div className={cn("text-2xl font-black", stats.remainingBalance < 0 ? "text-destructive" : "text-emerald-600")}>₹<CountUp end={stats.remainingBalance} duration={800} /></div></CardContent>
+          <Card className="soft-shadow border-none">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Remaining Budget</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className={cn("text-2xl font-black", stats.remainingBalance < 0 ? "text-destructive" : "text-emerald-600")}>
+                ₹<CountUp end={stats.remainingBalance} duration={800} />
+              </div>
+            </CardContent>
           </Card>
         </div>
-        <Card className="overflow-hidden border-none bg-card soft-shadow">
+
+        <Card className="soft-shadow border-none overflow-hidden">
           <CardHeader className="border-b py-4">
             <div className="relative w-full sm:max-w-[300px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="Search..." className="pl-9 bg-muted/30 border-none" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+              <Input placeholder="Filter entries..." className="pl-9 bg-muted/30 border-none" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
             </div>
           </CardHeader>
           <CardContent className="p-0 overflow-x-auto">
             <Table>
-              <TableHeader><TableRow><TableHead>Date</TableHead><TableHead>Description</TableHead><TableHead>Category</TableHead><TableHead className="text-right">Amount</TableHead><TableHead className="text-center">Action</TableHead></TableRow></TableHeader>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Description</TableHead>
+                  <TableHead>Category</TableHead>
+                  <TableHead className="text-right">Amount</TableHead>
+                  <TableHead className="text-center">Action</TableHead>
+                </TableRow>
+              </TableHeader>
               <TableBody>
-                {isLoading ? <TableRow><TableCell colSpan={5} className="h-48 text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary/30" /></TableCell></TableRow> : filteredTransactions.map((tx) => (
+                {isLoading ? (
+                  <TableRow><TableCell colSpan={5} className="h-48 text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary/30" /></TableCell></TableRow>
+                ) : filteredTransactions.map((tx) => (
                   <TableRow key={tx.id} className="group hover:bg-muted/20 transition-colors">
                     <TableCell className="text-xs text-muted-foreground">{mounted ? new Date(tx.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : ''}</TableCell>
                     <TableCell className="font-semibold text-sm">{tx.description}</TableCell>
-                    <TableCell><Badge variant="outline" className={cn("font-bold text-[9px] uppercase border", getCategoryColor(tx.category))}>{tx.category}</Badge></TableCell>
-                    <TableCell className={cn("text-right font-black", tx.amount < 0 ? "text-destructive" : "text-emerald-600")}>{tx.amount < 0 ? '-' : '+'}₹{Math.abs(tx.amount || 0).toLocaleString('en-IN')}</TableCell>
-                    <TableCell className="text-center"><Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleDelete(tx.id)}><Trash2 className="h-4 w-4" /></Button></TableCell>
+                    <TableCell>
+                      <Badge variant="outline" className={cn("font-bold text-[10px] uppercase border px-2 py-0.5", getCategoryColor(tx.category))}>
+                        {tx.category}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className={cn("text-right font-black tabular-nums", tx.amount < 0 ? "text-destructive" : "text-emerald-600")}>
+                      {tx.amount < 0 ? '-' : '+'}₹{Math.abs(tx.amount || 0).toLocaleString('en-IN')}
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:bg-destructive/10" onClick={() => handleDelete(tx.id)}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
