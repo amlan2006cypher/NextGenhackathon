@@ -7,11 +7,26 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { ShieldCheck, TrendingUp, Smartphone, CreditCard, Loader2, Eye, EyeOff, AlertCircle } from 'lucide-react';
+import { 
+  ShieldCheck, 
+  TrendingUp, 
+  Smartphone, 
+  CreditCard, 
+  Loader2, 
+  Eye, 
+  EyeOff, 
+  AlertCircle,
+  BrainCircuit,
+  Trophy,
+  Zap,
+  ArrowRight,
+  Target
+} from 'lucide-react';
 import { useAuth, initiateAnonymousSignIn, useUser } from '@/firebase';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
 import { BKLogo } from '@/components/brand/bk-logo';
+import { cn } from '@/lib/utils';
 
 export default function LandingPage() {
   const router = useRouter();
@@ -51,7 +66,6 @@ export default function LandingPage() {
         await createUserWithEmailAndPassword(auth, email, password);
       }
     } catch (error: any) {
-      // Handle specific Firebase Auth error codes for intelligent prompting
       if (error.code === 'auth/email-already-in-use') {
         setSmartPrompt({
           message: "An account already exists with this email.",
@@ -59,8 +73,6 @@ export default function LandingPage() {
           targetMode: 'login'
         });
       } else if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
-        // In modern Firebase, invalid-credential is used for both for security
-        // but if we are in login mode and it fails, we offer signup as a helpful path
         if (authMode === 'login') {
           setSmartPrompt({
             message: "No account found with this email.",
@@ -96,6 +108,11 @@ export default function LandingPage() {
     initiateAnonymousSignIn(auth, () => setIsProcessing(false));
   };
 
+  const scrollToAuth = () => {
+    const authSection = document.getElementById('get-started');
+    authSection?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   if (isUserLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
@@ -105,9 +122,120 @@ export default function LandingPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-background overflow-x-hidden">
-      <section className="min-h-screen flex items-center justify-center p-4 lg:p-12 relative overflow-hidden">
-        <div className="max-w-5xl w-full bg-white rounded-[2.5rem] overflow-hidden soft-shadow flex flex-col md:flex-row min-h-[700px] animate-in fade-in slide-in-from-bottom-6 border border-slate-200/60 relative z-10">
+    <div className="min-h-screen flex flex-col bg-background overflow-x-hidden selection:bg-primary/20">
+      
+      {/* Navbar Overlay */}
+      <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-6 lg:px-12 pointer-events-none">
+        <div className="pointer-events-auto">
+          <BKLogo size={48} className="items-start" />
+        </div>
+        <div className="pointer-events-auto">
+          <Button 
+            variant="ghost" 
+            className="font-bold text-xs uppercase tracking-widest hidden sm:flex"
+            onClick={scrollToAuth}
+          >
+            Sign In
+          </Button>
+        </div>
+      </nav>
+
+      {/* Hero Section */}
+      <section className="relative min-h-screen flex flex-col items-center justify-center text-center px-4 pt-20">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(59,130,246,0.05),transparent_50%)]" />
+        <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-indigo-500/10 rounded-full blur-[100px] animate-blob" />
+        <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-teal-500/10 rounded-full blur-[100px] animate-blob" style={{ animationDelay: '2s' }} />
+
+        <div className="max-w-5xl mx-auto space-y-8 relative z-10">
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-primary/10 rounded-full border border-primary/20 text-primary animate-in fade-in slide-in-from-bottom-2 duration-500">
+            <Zap className="h-3 w-3" />
+            <span className="text-[10px] font-black uppercase tracking-widest">Next-Gen Wealth Management</span>
+          </div>
+
+          <h1 className="text-6xl md:text-8xl lg:text-[110px] font-black leading-[0.9] tracking-tighter animate-in fade-in slide-in-from-bottom-4 duration-700">
+            Build <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-500 to-teal-400">Financial</span> <br />
+            Momentum.
+          </h1>
+
+          <p className="text-lg md:text-xl text-muted-foreground font-medium max-w-2xl mx-auto leading-relaxed animate-in fade-in slide-in-from-bottom-6 duration-1000">
+            Automate your discipline. Master your flow. BeKanjoos uses AI to turn every rupee into a strategic win.
+          </p>
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-8 animate-in fade-in slide-in-from-bottom-8 duration-1000">
+            <Button 
+              size="lg" 
+              className="h-16 px-10 rounded-2xl font-black text-sm uppercase tracking-widest bg-primary text-white shadow-2xl hover:scale-[1.02] transition-all group"
+              onClick={scrollToAuth}
+            >
+              Get Started Now <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </Button>
+            <Button 
+              size="lg" 
+              variant="outline" 
+              className="h-16 px-10 rounded-2xl font-black text-sm uppercase tracking-widest border-slate-200 hover:bg-slate-50 transition-all"
+              onClick={() => {
+                document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            >
+              Explore Features
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Features Grid */}
+      <section id="features" className="py-24 bg-slate-50/50">
+        <div className="container mx-auto px-4">
+          <div className="text-center space-y-4 mb-16">
+            <h2 className="text-xs font-black uppercase tracking-[0.3em] text-primary">Master Your Money</h2>
+            <p className="text-4xl font-black tracking-tight">AI-Powered Discipline.</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {[
+              {
+                title: "AI Categorization",
+                desc: "Every transaction is automatically identified and sorted using Gemini AI.",
+                icon: BrainCircuit,
+                color: "bg-blue-500"
+              },
+              {
+                title: "Budget Mini-Game",
+                desc: "Stay disciplined with daily AI-generated missions and spending challenges.",
+                icon: Trophy,
+                color: "bg-amber-500"
+              },
+              {
+                title: "Trend Analytics",
+                desc: "Spot behavioral patterns and overspending trends before they impact your goals.",
+                icon: TrendingUp,
+                color: "bg-teal-500"
+              },
+              {
+                title: "Secure Terminal",
+                desc: "Your data is private, encrypted, and isolated under your own secure profile.",
+                icon: ShieldCheck,
+                color: "bg-indigo-600"
+              }
+            ].map((feature, i) => (
+              <div key={i} className="bg-white p-8 rounded-[2rem] soft-shadow border border-slate-100 transition-all hover:-translate-y-2 group">
+                <div className={cn("w-14 h-14 rounded-2xl flex items-center justify-center mb-6 text-white shadow-lg", feature.color)}>
+                  <feature.icon className="h-7 w-7" />
+                </div>
+                <h3 className="text-xl font-bold mb-3 tracking-tight">{feature.title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  {feature.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Auth / Get Started Section */}
+      <section id="get-started" className="min-h-screen flex items-center justify-center p-4 lg:p-12 relative overflow-hidden">
+        <div className="max-w-5xl w-full bg-white rounded-[2.5rem] overflow-hidden soft-shadow flex flex-col md:flex-row min-h-[700px] border border-slate-200/60 relative z-10">
           <div className="w-full md:w-1/2 bg-[#0F172A] p-10 lg:p-14 flex flex-col justify-between text-white relative overflow-hidden group">
             <div className="absolute top-[-10%] left-[-10%] w-[80%] h-[80%] bg-indigo-600/20 rounded-full mix-blend-screen filter blur-3xl opacity-40 animate-blob" />
             <div className="relative z-10 space-y-12">
@@ -228,6 +356,21 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      {/* Footer */}
+      <footer className="py-12 border-t border-slate-100 text-center">
+        <div className="container mx-auto px-4 flex flex-col items-center gap-6">
+          <BKLogo size={32} />
+          <div className="flex gap-8 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
+            <button className="hover:text-primary transition-colors">Privacy Policy</button>
+            <button className="hover:text-primary transition-colors">Terms of Service</button>
+            <button className="hover:text-primary transition-colors">Security</button>
+          </div>
+          <p className="text-[10px] text-muted-foreground font-medium">
+            © {new Date().getFullYear()} BeKanjoos. All rights reserved.
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }
