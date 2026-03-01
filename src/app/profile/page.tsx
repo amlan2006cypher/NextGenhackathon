@@ -406,25 +406,29 @@ export default function ProfilePage() {
                 Tip: Record your income (salary, gifts, dividends) to see your actual savings grow. Current average monthly expense is ₹{Math.round(stats.avgMonthlyExpense).toLocaleString('en-IN')}.
               </p>
             </div>
+          </div>
+        </div>
 
-            {/* Delete Account Section */}
-            <Card className="soft-shadow border-rose-500/20 bg-rose-500/5 rounded-[1.5rem] overflow-hidden">
-              <CardHeader className="p-8">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-rose-500/10 rounded-xl">
-                    <AlertTriangle className="h-5 w-5 text-rose-500" />
-                  </div>
-                  <CardTitle className="text-xl font-bold text-rose-600">Danger Zone</CardTitle>
+        {/* Full-width Danger Zone at the bottom */}
+        <div className="mt-12">
+          <Card className="soft-shadow border-rose-500/20 bg-rose-500/5 rounded-[1.5rem] overflow-hidden">
+            <CardHeader className="p-8">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-rose-500/10 rounded-xl">
+                  <AlertTriangle className="h-5 w-5 text-rose-500" />
                 </div>
-              </CardHeader>
-              <CardContent className="px-8 pb-8">
-                <p className="text-sm text-muted-foreground leading-relaxed mb-6">
-                  Permanently delete your account and all associated financial data. This action is irreversible and requires password verification for your security.
+                <CardTitle className="text-xl font-bold text-rose-600">Danger Zone</CardTitle>
+              </div>
+            </CardHeader>
+            <CardContent className="px-8 pb-8">
+              <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+                <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
+                  Permanently delete your account and all associated financial data. This action is irreversible and requires password verification for your security. Once deleted, your records cannot be recovered.
                 </p>
                 
                 <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
                   <DialogTrigger asChild>
-                    <Button variant="destructive" className="w-full h-12 px-8 rounded-2xl font-black text-xs uppercase tracking-widest soft-shadow">
+                    <Button variant="destructive" className="w-full md:w-auto h-12 px-10 rounded-2xl font-black text-xs uppercase tracking-widest soft-shadow">
                       <Trash2 className="h-4 w-4 mr-2" /> Delete My Account
                     </Button>
                   </DialogTrigger>
@@ -471,9 +475,9 @@ export default function ProfilePage() {
                     </DialogFooter>
                   </DialogContent>
                 </Dialog>
-              </CardContent>
-            </Card>
-          </div>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </main>
     </div>
