@@ -7,13 +7,10 @@ import { TopNav } from '@/components/nav/top-nav';
 import { SpendingSummary } from '@/components/dashboard/spending-summary';
 import { MonthlyTrendChart } from '@/components/dashboard/monthly-trend-chart';
 import { DailySpendingChart } from '@/components/dashboard/daily-spending-chart';
-import { AIInsights } from '@/components/dashboard/ai-insights';
 import { SavingsGauge } from '@/components/dashboard/savings-gauge';
-import { SmartInsights } from '@/components/dashboard/smart-insights';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
-import { Loader2, ShieldCheck, Activity, ArrowUpCircle, ArrowDownCircle, Flame, AlertTriangle, Target, ArrowRight, Zap, TrendingUp } from 'lucide-react';
+import { Loader2, ShieldCheck, Activity, ArrowDownCircle, Flame, AlertTriangle, Target, ArrowRight, Zap, TrendingUp, Wallet } from 'lucide-react';
 import { AddTransactionDialog } from '@/components/transactions/add-transaction-dialog';
 import { EditGoalsDialog } from '@/components/dashboard/edit-goals-dialog';
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
@@ -37,13 +34,6 @@ export default function Dashboard() {
 
   const { data: transactions, isLoading: isDataLoading } = useCollection(transactionsQuery);
 
-  const budgetsQuery = useMemoFirebase(() => {
-    if (!db || !user) return null;
-    return collection(db, 'users', user.uid, 'budgets');
-  }, [db, user]);
-
-  const { data: budgets } = useCollection(budgetsQuery);
-
   const overviewRef = useMemoFirebase(() => {
     if (!db || !user) return null;
     return doc(db, 'users', user.uid, 'financialOverview', 'main');
@@ -56,42 +46,6 @@ export default function Dashboard() {
     const firstName = rawName.split(' ')[0];
     return firstName.charAt(0).toUpperCase() + firstName.slice(1).toLowerCase();
   }, [user]);
-
-  const getFriendlyCategory = (category: string) => {
-    const cat = (category || '').toLowerCase();
-    if (cat.includes('food') || cat.includes('din')) return `${category} 🍔`;
-    if (cat.includes('travel') || cat.includes('transp')) return `${category} 🚗`;
-    if (cat.includes('shop')) return `${category} 🛍️`;
-    if (cat.includes('grocer')) return `${category} 🛒`;
-    if (cat.includes('util')) return `${category} ⚡`;
-    if (cat.includes('rent') || cat.includes('mort')) return `${category} 🏠`;
-    if (cat.includes('entert')) return `${category} 🎬`;
-    if (cat.includes('health')) return `${category} 🏥`;
-    if (cat.includes('educ')) return `${category} 🎓`;
-    if (cat.includes('insur')) return `${category} 🛡️`;
-    if (cat.includes('salary') || cat.includes('incom')) return `${category} 💰`;
-    if (cat.includes('invest')) return `${category} 📈`;
-    if (cat.includes('person')) return `${category} ✨`;
-    if (cat.includes('pet')) return `${category} 🐾`;
-    if (cat.includes('home')) return `${category} 🛠️`;
-    if (cat.includes('subscr')) return `${category} 📺`;
-    if (cat.includes('debt')) return `${category} 💳`;
-    if (cat.includes('gift') || cat.includes('donat')) return `${category} 🎁`;
-    return `${category} 📦`;
-  };
-
-  const getCategoryColor = (category: string) => {
-    const cat = (category || 'Misc').toLowerCase();
-    if (cat.includes('grocer')) return 'bg-emerald-50 text-emerald-900 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400';
-    if (cat.includes('din') || cat.includes('food')) return 'bg-orange-50 text-orange-900 border-orange-200 dark:bg-orange-900/20 dark:text-orange-400';
-    if (cat.includes('util')) return 'bg-blue-50 text-blue-900 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400';
-    if (cat.includes('rent') || cat.includes('mort')) return 'bg-indigo-50 text-indigo-900 border-indigo-200 dark:bg-indigo-900/20 dark:text-indigo-400';
-    if (cat.includes('transp')) return 'bg-slate-50 text-slate-900 border-slate-200 dark:bg-slate-800 dark:text-slate-300';
-    if (cat.includes('shop')) return 'bg-pink-50 text-pink-900 border-pink-200 dark:bg-pink-900/20 dark:text-pink-400';
-    if (cat.includes('entert')) return 'bg-purple-50 text-purple-900 border-purple-200 dark:bg-purple-900/20 dark:text-purple-400';
-    if (cat.includes('health')) return 'bg-rose-50 text-rose-900 border-rose-200 dark:bg-rose-900/20 dark:text-rose-400';
-    return 'bg-muted/50 text-muted-foreground border-border';
-  };
 
   const financialStats = useMemo(() => {
     if (!transactions) return { 
@@ -117,7 +71,9 @@ export default function Dashboard() {
     const inflow = overview?.monthlyInflow || 0;
     const budget = overview?.globalMonthlyBudget || 0;
     
+    // Logic: ideal saving = income - budget
     const idealSaving = inflow - budget;
+    // Logic: actual savings = income - outflow
     const actualSaving = inflow - currentMonthSpent;
     
     const budgetUsage = budget > 0 ? (currentMonthSpent / budget) * 100 : 0;
@@ -175,7 +131,7 @@ export default function Dashboard() {
               Hello, {displayName}
             </h1>
             <p className="text-muted-foreground text-[13px] font-medium">
-              Your financial terminal is live.
+              Financial terminal active.
             </p>
           </div>
 
@@ -194,7 +150,7 @@ export default function Dashboard() {
 
         {/* Overspending Alert */}
         {financialStats.currentMonthSpent > 10000 && (
-          <div className="bg-rose-600 text-white rounded-[2rem] p-6 flex items-center gap-4 soft-shadow">
+          <div className="bg-rose-600 text-white rounded-[2rem] p-6 flex items-center gap-4 soft-shadow animate-in zoom-in-95 duration-500">
             <div className="bg-white/20 p-3 rounded-2xl">
               <AlertTriangle className="h-6 w-6" />
             </div>
@@ -316,14 +272,13 @@ export default function Dashboard() {
                       <div key={tx.id} className="flex items-center justify-between p-5 hover:bg-muted/30 transition-colors gap-4">
                         <div className="flex items-center gap-4 min-w-0 flex-1">
                           <div className={cn(
-                            "w-10 h-10 rounded-xl flex items-center justify-center font-bold text-xs uppercase border shrink-0 soft-shadow",
-                            getCategoryColor(tx.category)
+                            "w-10 h-10 rounded-xl flex items-center justify-center font-bold text-xs uppercase border shrink-0 soft-shadow bg-muted/20"
                           )}>
                             {(tx.category || '??').substring(0, 2)}
                           </div>
                           <div className="min-w-0 flex-1">
                             <p className="text-sm font-bold truncate">{tx.description}</p>
-                            <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-1 font-medium">{getFriendlyCategory(tx.category || 'Misc')}</p>
+                            <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-1 font-medium">{tx.category || 'Misc'}</p>
                           </div>
                         </div>
                         <div className="text-right shrink-0">
