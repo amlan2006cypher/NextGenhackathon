@@ -315,9 +315,9 @@ export default function LandingPage() {
       {/* SECTION 3: GET STARTED CTA */}
       <section className="pt-4 pb-24 px-4 bg-[#F8FAFC]">
         <div className="container mx-auto max-w-5xl">
-          <div className="bg-[radial-gradient(circle_at_center,_#111827_0%,_#020617_20%)] rounded-[2.5rem] p-12 sm:p-20 text-white soft-shadow text-center space-y-10 relative overflow-hidden">
+          <div className="bg-[radial-gradient(circle_at_center,_#1e3a8a_0%,_#172554_60%)] rounded-[2.5rem] p-12 sm:p-20 text-white soft-shadow text-center space-y-10 relative overflow-hidden">
             {/* Subtle Noise Texture Overlay */}
-            <div className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-overlay" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3%3Cfilter id='noiseFilter'%3%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3%3C/filter%3%23rect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3%3C/svg%3")` }} />
+            <div className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-overlay" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3%3Cfilter id='noiseFilter'%3%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3%3C/filter%23rect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3%3C/svg%3")` }} />
             
             <div className="relative z-10 space-y-4">
               <h2 className="text-4xl md:text-6xl font-black tracking-tighter">Ready to gain total <br /> <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-teal-400">financial control?</span></h2>
