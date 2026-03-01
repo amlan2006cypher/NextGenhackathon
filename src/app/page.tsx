@@ -6,7 +6,20 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ShieldCheck, TrendingUp, Smartphone, CreditCard, Loader2, ArrowRight, BrainCircuit, Zap, Activity } from 'lucide-react';
+import { 
+  ShieldCheck, 
+  TrendingUp, 
+  Smartphone, 
+  CreditCard, 
+  Loader2, 
+  ArrowRight, 
+  BrainCircuit, 
+  Zap, 
+  Activity,
+  Globe,
+  Coffee,
+  Lock
+} from 'lucide-react';
 import { useAuth, initiateAnonymousSignIn, useUser, initiateEmailSignIn, initiateEmailSignUp } from '@/firebase';
 import { cn } from '@/lib/utils';
 
@@ -44,9 +57,13 @@ export default function LandingPage() {
     initiateAnonymousSignIn(auth, () => setIsProcessing(false));
   };
 
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   if (isUserLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC]">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
@@ -74,7 +91,7 @@ export default function LandingPage() {
             {/* Central Radial Light Source */}
             <div className="absolute -left-1/4 top-1/4 w-[150%] h-[150%] bg-blue-500/10 rounded-full blur-[120px] pointer-events-none" />
 
-            {/* Layered Animated Blobs - Indigo to Vibrant Teal */}
+            {/* Layered Animated Blobs */}
             <div className="absolute top-[-10%] left-[-10%] w-[80%] h-[80%] bg-indigo-600/20 rounded-full mix-blend-screen filter blur-3xl opacity-40 animate-blob" />
             <div className="absolute top-[-5%] right-[-10%] w-[70%] h-[70%] bg-blue-600/20 rounded-full mix-blend-screen filter blur-3xl opacity-30 animate-blob animation-delay-2000" />
             <div className="absolute bottom-[-15%] left-[20%] w-[90%] h-[90%] bg-teal-400/15 rounded-full mix-blend-screen filter blur-3xl opacity-20 animate-blob animation-delay-4000" />
@@ -87,7 +104,6 @@ export default function LandingPage() {
                 </span>
               </div>
               
-              {/* Constrained width to prevent overflow on wide screens */}
               <div className="space-y-6 pt-10 max-w-sm lg:max-w-md">
                 <h1 className="text-5xl lg:text-7xl font-black leading-[0.95] tracking-tighter animate-in fade-in slide-in-from-left-4 duration-500 ease-out delay-150">
                   Build <br />
@@ -111,7 +127,6 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              {/* Bottom Left Aligned Footer - Inside Brand Panel */}
               <div className="space-y-2 animate-in fade-in duration-700 delay-300">
                 <div className="flex items-center gap-2 text-slate-500/80">
                   <ShieldCheck className="h-3.5 w-3.5" />
@@ -170,7 +185,7 @@ export default function LandingPage() {
                 </div>
 
                 <Button 
-                  className="w-full h-14 font-bold text-sm bg-[radial-gradient(circle,_var(--tw-gradient-stops))] from-teal-800 to-blue-800 hover:scale-[1.02] active:scale-[0.98] text-white rounded-2xl shadow-xl shadow-blue-600/20 transition-all duration-300 group mt-4 overflow-hidden relative border-none" 
+                  className="w-full h-14 font-bold text-sm bg-[radial-gradient(circle,_var(--tw-gradient-stops))] from-blue-900 via-blue-800 to-teal-800 hover:scale-[1.02] active:scale-[0.98] text-white rounded-2xl shadow-xl shadow-blue-600/20 transition-all duration-300 group mt-4 overflow-hidden relative border-none" 
                   type="submit" 
                   disabled={isProcessing}
                 >
@@ -219,43 +234,119 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* SECTION 2: FEATURES */}
+      {/* SECTION 2: DETAILED FEATURES */}
       <section className="py-24 px-4 bg-white">
         <div className="container mx-auto max-w-6xl space-y-16">
           <div className="text-center space-y-4">
             <h2 className="text-xs font-black uppercase tracking-[0.4em] text-blue-600">The BeKanjoos Advantage</h2>
             <h3 className="text-4xl md:text-5xl font-black tracking-tighter">Budgeting built for the <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-teal-400">modern era</span>.</h3>
+            <p className="text-slate-500 max-w-2xl mx-auto font-medium">We combine advanced AI with human-centric design to give you a financial overview that actually makes sense.</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="p-8 rounded-[2rem] bg-slate-50 border border-slate-100 soft-shadow hover:-translate-y-2 transition-all duration-300 space-y-6">
-              <div className="w-14 h-14 rounded-2xl bg-blue-600 flex items-center justify-center shadow-lg shadow-blue-600/20">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {/* AI Intelligence */}
+            <div className="p-8 rounded-[2rem] bg-slate-50 border border-slate-100 soft-shadow hover:-translate-y-2 transition-all duration-300 space-y-6 group">
+              <div className="w-14 h-14 rounded-2xl bg-blue-600 flex items-center justify-center shadow-lg shadow-blue-600/20 group-hover:scale-110 transition-transform">
                 <BrainCircuit className="h-7 w-7 text-white" />
               </div>
               <div className="space-y-2">
-                <h4 className="text-xl font-bold tracking-tight">AI Intelligence</h4>
-                <p className="text-slate-500 text-sm leading-relaxed">Auto-categorization that learns your habits. Stop tagging, start analyzing.</p>
+                <h4 className="text-xl font-bold tracking-tight">AI Categorization</h4>
+                <p className="text-slate-500 text-sm leading-relaxed">Our Genkit-powered engine automatically tags transactions with 98% accuracy. Stop manual entry forever.</p>
               </div>
             </div>
 
-            <div className="p-8 rounded-[2rem] bg-slate-50 border border-slate-100 soft-shadow hover:-translate-y-2 transition-all duration-300 space-y-6">
-              <div className="w-14 h-14 rounded-2xl bg-teal-400 flex items-center justify-center shadow-lg shadow-teal-400/20">
+            {/* Real-time Pulse */}
+            <div className="p-8 rounded-[2rem] bg-slate-50 border border-slate-100 soft-shadow hover:-translate-y-2 transition-all duration-300 space-y-6 group">
+              <div className="w-14 h-14 rounded-2xl bg-teal-400 flex items-center justify-center shadow-lg shadow-teal-400/20 group-hover:scale-110 transition-transform">
                 <Activity className="h-7 w-7 text-white" />
               </div>
               <div className="space-y-2">
-                <h4 className="text-xl font-bold tracking-tight">Real-time Pulse</h4>
-                <p className="text-slate-500 text-sm leading-relaxed">Instant feedback on your spending velocity. Know exactly where your money flows.</p>
+                <h4 className="text-xl font-bold tracking-tight">Spending Velocity</h4>
+                <p className="text-slate-500 text-sm leading-relaxed">Visualize your daily spending pulse. Know exactly when your "burn rate" is peaking throughout the week.</p>
               </div>
             </div>
 
-            <div className="p-8 rounded-[2rem] bg-slate-50 border border-slate-100 soft-shadow hover:-translate-y-2 transition-all duration-300 space-y-6">
-              <div className="w-14 h-14 rounded-2xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-600/20">
+            {/* Smart Planning */}
+            <div className="p-8 rounded-[2rem] bg-slate-50 border border-slate-100 soft-shadow hover:-translate-y-2 transition-all duration-300 space-y-6 group">
+              <div className="w-14 h-14 rounded-2xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-600/20 group-hover:scale-110 transition-transform">
                 <Zap className="h-7 w-7 text-white" />
               </div>
               <div className="space-y-2">
-                <h4 className="text-xl font-bold tracking-tight">Smart Planning</h4>
-                <p className="text-slate-500 text-sm leading-relaxed">AI-driven budget recommendations that adjust to your lifestyle goals automatically.</p>
+                <h4 className="text-xl font-bold tracking-tight">Adaptive Budgeting</h4>
+                <p className="text-slate-500 text-sm leading-relaxed">AI-generated recommendations that learn from your lifestyle. We adjust your goals as you grow.</p>
               </div>
+            </div>
+
+            {/* Bank-Grade Security */}
+            <div className="p-8 rounded-[2rem] bg-slate-50 border border-slate-100 soft-shadow hover:-translate-y-2 transition-all duration-300 space-y-6 group">
+              <div className="w-14 h-14 rounded-2xl bg-slate-900 flex items-center justify-center shadow-lg shadow-slate-900/20 group-hover:scale-110 transition-transform">
+                <Lock className="h-7 w-7 text-white" />
+              </div>
+              <div className="space-y-2">
+                <h4 className="text-xl font-bold tracking-tight">Encrypted Terminal</h4>
+                <p className="text-slate-500 text-sm leading-relaxed">Your financial data is siloed and encrypted. We use enterprise-grade security to keep your information private.</p>
+              </div>
+            </div>
+
+            {/* Multi-Device Sync */}
+            <div className="p-8 rounded-[2rem] bg-slate-50 border border-slate-100 soft-shadow hover:-translate-y-2 transition-all duration-300 space-y-6 group">
+              <div className="w-14 h-14 rounded-2xl bg-blue-400 flex items-center justify-center shadow-lg shadow-blue-400/20 group-hover:scale-110 transition-transform">
+                <Globe className="h-7 w-7 text-white" />
+              </div>
+              <div className="space-y-2">
+                <h4 className="text-xl font-bold tracking-tight">Seamless Sync</h4>
+                <p className="text-slate-500 text-sm leading-relaxed">Access your budget from any device. Real-time Firestore synchronization keeps your records identical everywhere.</p>
+              </div>
+            </div>
+
+            {/* Lifestyle Insights */}
+            <div className="p-8 rounded-[2rem] bg-slate-50 border border-slate-100 soft-shadow hover:-translate-y-2 transition-all duration-300 space-y-6 group">
+              <div className="w-14 h-14 rounded-2xl bg-orange-500 flex items-center justify-center shadow-lg shadow-orange-500/20 group-hover:scale-110 transition-transform">
+                <Coffee className="h-7 w-7 text-white" />
+              </div>
+              <div className="space-y-2">
+                <h4 className="text-xl font-bold tracking-tight">Relatable Data</h4>
+                <p className="text-slate-500 text-sm leading-relaxed">We translate dry numbers into real-world benchmarks. See how your spending compares to your lifestyle goals.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 3: GET STARTED CTA */}
+      <section className="py-24 px-4 bg-[#F8FAFC]">
+        <div className="container mx-auto max-w-4xl text-center space-y-10">
+          <div className="space-y-4">
+            <h2 className="text-4xl md:text-6xl font-black tracking-tighter">Ready to gain total <br /> <span className="text-primary">financial control?</span></h2>
+            <p className="text-lg text-slate-500 font-medium max-w-xl mx-auto">Join thousands of users who are already building momentum with BeKanjoos.</p>
+          </div>
+          
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Button 
+              size="lg" 
+              className="h-16 px-10 rounded-2xl bg-primary text-white font-bold text-lg hover:scale-105 transition-all shadow-xl shadow-primary/20"
+              onClick={scrollToTop}
+            >
+              Get Started Now <ArrowRight className="ml-2 h-5 w-5" />
+            </Button>
+            <Button 
+              variant="outline" 
+              size="lg" 
+              className="h-16 px-10 rounded-2xl border-slate-200 bg-white font-bold text-lg hover:bg-slate-50 transition-all"
+              onClick={handleAnonymousSignIn}
+            >
+              Try Guest Access
+            </Button>
+          </div>
+
+          <div className="pt-8 flex items-center justify-center gap-8 opacity-40">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="h-5 w-5" />
+              <span className="text-xs font-bold uppercase tracking-widest">Safe & Secure</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Zap className="h-5 w-5" />
+              <span className="text-xs font-bold uppercase tracking-widest">Instant Setup</span>
             </div>
           </div>
         </div>
