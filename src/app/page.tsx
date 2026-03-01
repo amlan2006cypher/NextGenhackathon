@@ -358,7 +358,7 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="py-12 border-t border-slate-100 text-center">
+      <footer className="py-12 border-t border-slate-100 dark:border-background text-center">
         <div className="container mx-auto px-4 flex flex-col items-center gap-6">
           <BKLogo size={32} />
           <div className="flex gap-8 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
