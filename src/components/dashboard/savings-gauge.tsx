@@ -14,11 +14,12 @@ interface SavingsGaugeProps {
 export function SavingsGauge({ current, goal }: SavingsGaugeProps) {
   // We want to show how much of the BUDGET is used by the OUTFLOW
   const percentage = goal > 0 ? Math.min(100, Math.max(0, (current / goal) * 100)) : 0;
+  const remainingPercent = 100 - percentage;
   
   // Data for the gauge: [Spent portion, Remaining portion]
   const data = [
     { name: 'Spent', value: percentage },
-    { name: 'Remaining', value: 100 - percentage },
+    { name: 'Remaining', value: remainingPercent },
   ];
 
   const COLORS = [
@@ -31,7 +32,7 @@ export function SavingsGauge({ current, goal }: SavingsGaugeProps) {
       <CardHeader className="pb-0">
         <CardTitle className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
           <Target className="h-3.5 w-3.5 text-primary" />
-          Budget Utilization Meter
+          Budget Remaining Meter
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col items-center">
@@ -60,10 +61,10 @@ export function SavingsGauge({ current, goal }: SavingsGaugeProps) {
           {/* Central Progress Indicator */}
           <div className="absolute inset-0 flex flex-col items-center justify-end pb-10">
             <span className="text-4xl font-black tracking-tighter">
-              <CountUp end={percentage} decimals={0} suffix="%" duration={800} />
+              <CountUp end={remainingPercent} decimals={0} suffix="%" duration={800} />
             </span>
             <span className="text-[9px] font-bold uppercase text-muted-foreground tracking-widest">
-              Utilization
+              Remaining
             </span>
           </div>
         </div>
