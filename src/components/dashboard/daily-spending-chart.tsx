@@ -39,7 +39,7 @@ const COLORS = [
 export function DailySpendingChart({ transactions }: DailySpendingChartProps) {
   const [isMounted, setIsMounted] = useState(false);
   const [selectedMonthDate, setSelectedMonthDate] = useState<string>(format(new Date(), 'yyyy-MM'));
-  const [view, setView] = useState<string>("line");
+  const [view, setView] = useState<string>("bar");
 
   useEffect(() => {
     setIsMounted(true);
