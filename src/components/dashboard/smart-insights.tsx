@@ -4,7 +4,7 @@
 import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { TrendingUp, Tag, ArrowUpRight, ArrowDownRight, Minus, Zap, Target } from 'lucide-react';
-import { startOfMonth, subMonths, isSameMonth, parseISO, getDay, getDaysInMonth, getDate } from 'date-fns';
+import { startOfMonth, isSameMonth, parseISO, getDay, getDaysInMonth, getDate, format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { CountUp } from '@/components/ui/count-up';
 import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
@@ -70,10 +70,9 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
     });
     const highestCategory = Object.entries(categoryTotals).reduce((a, b) => a[1] > b[1] ? a : b);
 
-    // 2. Trend (Month-over-month increase)
+    // 2. Trend (Compare Current Month to Average Monthly Expenditure)
     const now = new Date();
     const currentMonthStart = startOfMonth(now);
-    const lastMonthStart = startOfMonth(subMonths(now, 1));
 
     const currentTotal = expenses
       .filter(t => {
@@ -82,14 +81,24 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
       })
       .reduce((sum, t) => sum + Math.abs(t.amount), 0);
     
-    const lastTotal = expenses
-      .filter(t => {
-        const d = typeof t.date === 'string' ? parseISO(t.date) : t.date;
-        return isSameMonth(d, lastMonthStart);
-      })
-      .reduce((sum, t) => sum + Math.abs(t.amount), 0);
+    // Group all expenses by month to find the historical average
+    const monthlyMap: Record<string, number> = {};
+    expenses.forEach(tx => {
+      try {
+        const d = typeof tx.date === 'string' ? parseISO(tx.date) : tx.date;
+        const key = format(d, 'yyyy-MM');
+        monthlyMap[key] = (monthlyMap[key] || 0) + Math.abs(tx.amount);
+      } catch (e) {
+        // Skip invalid dates
+      }
+    });
 
-    const momPercent = lastTotal === 0 ? 0 : ((currentTotal - lastTotal) / lastTotal) * 100;
+    const monthlyValues = Object.values(monthlyMap);
+    const averageExpense = monthlyValues.length > 0 
+      ? monthlyValues.reduce((sum, val) => sum + val, 0) / monthlyValues.length 
+      : 0;
+
+    const trendPercent = averageExpense === 0 ? 0 : ((currentTotal - averageExpense) / averageExpense) * 100;
 
     // 3. Busiest Day (Most frequent spending day)
     const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -124,10 +133,10 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
         name: highestCategory[0],
         amount: highestCategory[1],
       },
-      mom: {
-        percent: momPercent,
+      trend: {
+        percent: trendPercent,
         current: currentTotal,
-        last: lastTotal
+        average: averageExpense
       },
       frequentDay: {
         day: mostFreqDay,
@@ -177,21 +186,21 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
           <div className="flex items-center gap-2">
             <div className={cn(
               "text-xl font-black tracking-tight",
-              insights.mom.percent > 0 ? "text-destructive" : insights.mom.percent < 0 ? "text-emerald-600" : "text-foreground"
+              insights.trend.percent > 0 ? "text-destructive" : insights.trend.percent < 0 ? "text-emerald-600" : "text-foreground"
             )}>
-              {insights.mom.percent > 0 ? '+' : ''}
-              <CountUp end={insights.mom.percent} decimals={1} duration={800} />%
+              {insights.trend.percent > 0 ? '+' : ''}
+              <CountUp end={insights.trend.percent} decimals={1} duration={800} />%
             </div>
-            {insights.mom.percent > 0 ? (
+            {insights.trend.percent > 0 ? (
               <ArrowUpRight className="h-4 w-4 text-destructive animate-pulse" />
-            ) : insights.mom.percent < 0 ? (
+            ) : insights.trend.percent < 0 ? (
               <ArrowDownRight className="h-4 w-4 text-emerald-600" />
             ) : (
               <Minus className="h-4 w-4 text-muted-foreground" />
             )}
           </div>
           <p className="text-[11px] text-muted-foreground mt-1 font-bold tracking-tight">
-            Relative to previous period
+            Relative to monthly average
           </p>
         </CardContent>
       </Card>
