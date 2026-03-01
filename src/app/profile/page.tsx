@@ -31,7 +31,7 @@ import {
   Wallet, Target, TrendingUp, ArrowUpRight, Activity
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { format, parseISO, startOfMonth, isSameMonth } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { CountUp } from '@/components/ui/count-up';
 
 export default function ProfilePage() {
@@ -112,12 +112,16 @@ export default function ProfilePage() {
 
     transactions.forEach(t => {
       totalSaved += t.amount;
-      const d = typeof t.date === 'string' ? parseISO(t.date) : t.date;
-      const monthKey = format(d, 'yyyy-MM');
-      
-      if (!monthlyData[monthKey]) monthlyData[monthKey] = { income: 0, expense: 0 };
-      if (t.amount > 0) monthlyData[monthKey].income += t.amount;
-      else monthlyData[monthKey].expense += Math.abs(t.amount);
+      try {
+        const d = typeof t.date === 'string' ? parseISO(t.date) : t.date;
+        const monthKey = format(d, 'yyyy-MM');
+        
+        if (!monthlyData[monthKey]) monthlyData[monthKey] = { income: 0, expense: 0 };
+        if (t.amount > 0) monthlyData[monthKey].income += t.amount;
+        else monthlyData[monthKey].expense += Math.abs(t.amount);
+      } catch (e) {
+        // Skip invalid dates
+      }
     });
 
     const savingsByMonth = Object.entries(monthlyData).map(([month, data]) => ({
@@ -222,10 +226,11 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Responsive Grid: Left Column 60%, Right Column 40% on Large Screens */}
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
           
-          {/* Left Column: Identity & Settings */}
-          <div className="lg:col-span-2 space-y-8">
+          {/* Left Column (60%) - Identity & Settings */}
+          <div className="lg:col-span-3 space-y-8">
             <Card className="soft-shadow border-none bg-card rounded-[1.5rem] overflow-hidden">
               <CardHeader className="p-8 border-b border-border/10">
                 <div className="flex items-center gap-3">
@@ -333,12 +338,13 @@ export default function ProfilePage() {
             </Card>
           </div>
 
-          {/* Right Column: Performance Metrics */}
-          <div className="space-y-8">
+          {/* Right Column (40%) - Financial Performance */}
+          <div className="lg:col-span-2 space-y-8">
             <h2 className="text-xs font-black uppercase tracking-[0.2em] text-muted-foreground px-1 flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-primary" /> Performance Data
             </h2>
 
+            {/* Monthly Income Highlight */}
             <Card className="soft-shadow border-none bg-primary text-primary-foreground rounded-[1.5rem] overflow-hidden">
               <CardHeader className="p-6 pb-2">
                 <p className="text-[10px] font-black uppercase tracking-[0.2em] opacity-80 flex items-center gap-2">
@@ -350,21 +356,22 @@ export default function ProfilePage() {
               </CardContent>
             </Card>
 
+            {/* Savings Goal & Total Saved */}
             <Card className="soft-shadow border-none bg-card rounded-[1.5rem] overflow-hidden">
               <CardContent className="p-6 space-y-6">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Savings Goal</p>
+                      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Monthly Savings Goal</p>
                       <p className="text-xl font-black text-teal-500 mt-1">₹<CountUp end={overview?.targetSafetyMargin || 0} duration={800} /></p>
                     </div>
                     <div className="w-10 h-10 bg-teal-500/10 rounded-xl flex items-center justify-center">
                       <Target className="h-5 w-5 text-teal-600" />
                     </div>
                   </div>
-                  <div className="flex items-center justify-between pt-4 border-t">
+                  <div className="flex items-center justify-between pt-4 border-t border-border/10">
                     <div>
-                      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Total Saved</p>
+                      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Total Saved (All-time)</p>
                       <p className="text-xl font-black text-primary mt-1">₹<CountUp end={stats.totalSaved} duration={800} /></p>
                     </div>
                     <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center">
@@ -375,6 +382,7 @@ export default function ProfilePage() {
               </CardContent>
             </Card>
 
+            {/* Efficiency Stats */}
             <Card className="soft-shadow border-none bg-card rounded-[1.5rem] overflow-hidden">
               <CardHeader className="p-6 border-b border-border/5">
                 <CardTitle className="text-sm font-bold flex items-center gap-2 uppercase tracking-widest">
@@ -387,15 +395,16 @@ export default function ProfilePage() {
                   <p className="text-sm font-bold text-foreground">{stats.highestSavingsMonth}</p>
                 </div>
                 <div className="space-y-1">
-                  <p className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground">Avg Monthly Outflow</p>
+                  <p className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground">Average Monthly Expense</p>
                   <p className="text-sm font-bold text-foreground">₹<CountUp end={stats.avgMonthlyExpense} duration={800} /></p>
                 </div>
               </CardContent>
             </Card>
 
+            {/* Actionable Tip */}
             <div className="bg-primary/5 rounded-[1.5rem] p-6 border border-primary/10">
               <p className="text-[10px] font-bold uppercase tracking-widest text-primary leading-relaxed">
-                Tip: Your current average expense is ₹{Math.round(stats.avgMonthlyExpense).toLocaleString('en-IN')}. Set a budget 10% below this to maximize savings.
+                Tip: Your current average monthly expense is ₹{Math.round(stats.avgMonthlyExpense).toLocaleString('en-IN')}. Set a budget 10% below this to maximize your savings.
               </p>
             </div>
           </div>
