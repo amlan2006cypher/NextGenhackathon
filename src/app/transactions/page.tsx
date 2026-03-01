@@ -7,7 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Search, Trash2, Filter, ReceiptText, Loader2, Wallet, ArrowDownRight, Target } from 'lucide-react';
+import { Search, Trash2, Filter, ReceiptText, Loader2, ArrowDownRight, Target } from 'lucide-react';
+import { BKLogo } from '@/components/brand/bk-logo';
 import { AddTransactionDialog } from '@/components/transactions/add-transaction-dialog';
 import { Badge } from '@/components/ui/badge';
 import { useUser, useFirestore, useCollection, useMemoFirebase, deleteDocumentNonBlocking } from '@/firebase';
@@ -194,7 +195,7 @@ export default function TransactionsPage() {
                     <TableRow>
                       <TableCell colSpan={5} className="h-64 text-center">
                         <div className="flex flex-col items-center justify-center gap-4 text-muted-foreground">
-                          <Wallet className="h-10 w-10 opacity-20" />
+                          <BKLogo className="h-14 w-14 opacity-20 grayscale" />
                           <p className="font-bold text-sm uppercase tracking-widest text-foreground">No matching records found</p>
                         </div>
                       </TableCell>

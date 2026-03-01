@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -5,7 +6,8 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Wallet, ShieldCheck, TrendingUp, Smartphone, CreditCard, Loader2, ArrowRight, BrainCircuit, Zap, Activity } from 'lucide-react';
+import { BKLogo } from '@/components/brand/bk-logo';
+import { ShieldCheck, TrendingUp, Smartphone, CreditCard, Loader2, ArrowRight, BrainCircuit, Zap, Activity } from 'lucide-react';
 import { useAuth, initiateAnonymousSignIn, useUser, initiateEmailSignIn, initiateEmailSignUp } from '@/firebase';
 import { cn } from '@/lib/utils';
 
@@ -80,8 +82,8 @@ export default function LandingPage() {
             
             <div className="relative z-10 space-y-12">
               <div className="flex items-center gap-3 transition-transform duration-500 ease-out hover:translate-x-1">
-                <div className="w-11 h-11 bg-white/5 backdrop-blur-xl rounded-xl flex items-center justify-center border border-white/10 shadow-2xl group-hover:bg-white/10 transition-colors">
-                  <Wallet className="h-6 w-6 text-blue-500" />
+                <div className="w-12 h-12 bg-white/5 backdrop-blur-xl rounded-xl flex items-center justify-center border border-white/10 shadow-2xl group-hover:bg-white/10 transition-colors">
+                  <BKLogo className="h-8 w-8" />
                 </div>
                 <span className="text-2xl font-black tracking-tighter">
                   <span className="text-blue-500">Be</span>
@@ -92,7 +94,7 @@ export default function LandingPage() {
               <div className="space-y-6 pt-10">
                 <h1 className="text-6xl lg:text-8xl font-black leading-[0.9] tracking-tighter animate-in fade-in slide-in-from-left-4 duration-500 ease-out delay-150">
                   Build <br />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-blue-400 to-teal-300 drop-shadow-sm">Financial</span> <br />
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-blue-400 to-teal-300 drop-shadow-md brightness-110">Financial</span> <br />
                   Momentum.
                 </h1>
                 <p className="text-lg text-slate-400 font-medium max-w-[280px] leading-relaxed animate-in fade-in slide-in-from-left-4 duration-500 ease-out delay-200">
@@ -293,7 +295,7 @@ export default function LandingPage() {
       <footer className="py-12 border-t border-slate-200 bg-white">
         <div className="container mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-2">
-            <Wallet className="h-5 w-5 text-blue-600" />
+            <BKLogo className="h-6 w-6" />
             <span className="font-bold tracking-tighter">BeKanjoos</span>
           </div>
           <p className="text-slate-400 text-xs font-medium">
