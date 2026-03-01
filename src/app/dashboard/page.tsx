@@ -241,14 +241,6 @@ export default function Dashboard() {
               <SpendingSummary transactions={transactions || []} />
               <MonthlyTrendChart transactions={transactions || []} />
             </div>
-            
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 px-1">
-                <Zap className="h-4 w-4 text-primary" />
-                <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">Smart Insights</h2>
-              </div>
-              <SmartInsights transactions={transactions || []} />
-            </div>
           </div>
           
           <div className="space-y-8">
