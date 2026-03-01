@@ -85,15 +85,26 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="relative z-10 flex items-center gap-6 pb-4">
-               <div className="flex -space-x-3 transform -translate-y-[5px]">
-                 {[CreditCard, Smartphone, TrendingUp].map((Icon, i) => (
-                   <div key={i} className="w-12 h-12 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-lg transform hover:-translate-y-1 transition-transform">
-                     <Icon className="h-5 w-5 text-blue-100" />
-                   </div>
-                 ))}
-               </div>
-               <div className="h-px flex-1 bg-white/20" />
+            <div className="relative z-10 space-y-8">
+              <div className="flex items-center gap-6">
+                <div className="flex -space-x-3 transform -translate-y-[5px]">
+                  {[CreditCard, Smartphone, TrendingUp].map((Icon, i) => (
+                    <div key={i} className="w-12 h-12 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-lg transform hover:-translate-y-1 transition-transform">
+                      <Icon className="h-5 w-5 text-blue-100" />
+                    </div>
+                  ))}
+                </div>
+                <div className="h-px flex-1 bg-white/20" />
+              </div>
+
+              {/* Footer moved inside the box */}
+              <div className="text-[10px] font-medium tracking-tight text-white/60 space-y-1">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="h-3 w-3 text-teal-200/60" />
+                  <span>Secured by BeKanjoos Enterprise Grade Network</span>
+                </div>
+                <p>&copy; 2024 BeKanjoos Terminal. All rights reserved.</p>
+              </div>
             </div>
           </div>
 
@@ -191,14 +202,6 @@ export default function LandingPage() {
           </div>
         </div>
       </main>
-      
-      <div className="w-full max-w-5xl mx-auto pb-8 text-left text-[10px] font-medium tracking-tight text-slate-400 px-8">
-        <div className="flex items-center gap-2 mb-1">
-          <ShieldCheck className="h-3 w-3 text-teal-400/60" />
-          <span>Secured by BeKanjoos Enterprise Grade Network</span>
-        </div>
-        <p>&copy; 2024 BeKanjoos Terminal. All rights reserved.</p>
-      </div>
     </div>
   );
 }
