@@ -65,14 +65,14 @@ export default function LandingPage() {
 
   if (isUserLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC]">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] font-body selection:bg-blue-100 selection:text-blue-900 overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-background font-body selection:bg-blue-100 selection:text-blue-900 overflow-x-hidden">
       
       {/* SECTION 1: HERO & LOGIN */}
       <section className="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-12 relative overflow-hidden">
@@ -287,115 +287,9 @@ export default function LandingPage() {
                 <p className="text-slate-500 text-sm leading-relaxed">AI-generated recommendations that learn from your lifestyle. We adjust your goals as you grow.</p>
               </div>
             </div>
-
-            {/* Bank-Grade Security */}
-            <div className="p-8 rounded-[2rem] bg-slate-50 border border-slate-100 soft-shadow hover:-translate-y-2 transition-all duration-300 space-y-6 group">
-              <div className="w-14 h-14 rounded-2xl bg-slate-900 flex items-center justify-center shadow-lg shadow-slate-900/20 group-hover:scale-110 transition-transform">
-                <Lock className="h-7 w-7 text-white" />
-              </div>
-              <div className="space-y-2">
-                <h4 className="text-xl font-bold tracking-tight">Encrypted Terminal</h4>
-                <p className="text-slate-500 text-sm leading-relaxed">Your financial data is siloed and encrypted. We use enterprise-grade security to keep your information private.</p>
-              </div>
-            </div>
-
-            {/* Multi-Device Sync */}
-            <div className="p-8 rounded-[2rem] bg-slate-50 border border-slate-100 soft-shadow hover:-translate-y-2 transition-all duration-300 space-y-6 group">
-              <div className="w-14 h-14 rounded-2xl bg-blue-400 flex items-center justify-center shadow-lg shadow-blue-400/20 group-hover:scale-110 transition-transform">
-                <Globe className="h-7 w-7 text-white" />
-              </div>
-              <div className="space-y-2">
-                <h4 className="text-xl font-bold tracking-tight">Seamless Sync</h4>
-                <p className="text-slate-500 text-sm leading-relaxed">Access your budget from any device. Real-time Firestore synchronization keeps your records identical everywhere.</p>
-              </div>
-            </div>
-
-            {/* Lifestyle Insights */}
-            <div className="p-8 rounded-[2rem] bg-slate-50 border border-slate-100 soft-shadow hover:-translate-y-2 transition-all duration-300 space-y-6 group">
-              <div className="w-14 h-14 rounded-2xl bg-orange-500 flex items-center justify-center shadow-lg shadow-orange-500/20 group-hover:scale-110 transition-transform">
-                <Coffee className="h-7 w-7 text-white" />
-              </div>
-              <div className="space-y-2">
-                <h4 className="text-xl font-bold tracking-tight">Relatable Data</h4>
-                <p className="text-slate-500 text-sm leading-relaxed">We translate dry numbers into real-world benchmarks. See how your spending compares to your lifestyle goals.</p>
-              </div>
-            </div>
           </div>
         </div>
       </section>
-
-      {/* SECTION 3: GET STARTED CTA */}
-      <section className="pt-4 pb-16 px-4 bg-[#F8FAFC]">
-        <div className="container mx-auto max-w-5xl">
-          <div className="bg-[radial-gradient(circle_at_center,_#1e293b_0%,_#0f172a_100%)] rounded-[2rem] py-16 px-10 sm:py-24 sm:px-16 text-white soft-shadow text-center space-y-10 relative overflow-hidden group">
-            
-            {/* Ambient Lighting Layers */}
-            <div className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-overlay" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3%3Cfilter id='noiseFilter'%3%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3%3C/filter%23rect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3%3C/svg%3")` }} />
-            <div className="absolute -top-1/2 -left-1/4 w-[150%] h-[150%] bg-blue-500/5 rounded-full blur-[120px] pointer-events-none opacity-50" />
-            <div className="absolute -bottom-1/2 -right-1/4 w-[150%] h-[150%] bg-teal-500/5 rounded-full blur-[120px] pointer-events-none opacity-50" />
-            
-            <div className="relative z-10 space-y-6">
-              <h2 className="text-4xl md:text-6xl font-black tracking-tighter leading-tight">
-                Ready to gain total <br /> 
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-teal-400 drop-shadow-md brightness-110">
-                  financial control?
-                </span>
-              </h2>
-              <p className="text-lg md:text-xl text-slate-400 font-medium max-w-2xl mx-auto leading-relaxed">
-                Join thousands of users who are already building momentum with the next generation of financial intelligence.
-              </p>
-            </div>
-            
-            <div className="relative z-10 space-y-12">
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
-                <Button 
-                  size="lg" 
-                  className="h-16 px-12 rounded-2xl bg-blue-600 text-white font-bold text-xl hover:scale-105 transition-all shadow-2xl shadow-blue-600/30"
-                  onClick={scrollToTop}
-                >
-                  Get Started Now <ArrowRight className="ml-2 h-6 w-6" />
-                </Button>
-                <Button 
-                  variant="outline" 
-                  size="lg" 
-                  className="h-16 px-12 rounded-2xl border-white/10 bg-white/5 text-white font-bold text-xl hover:bg-white/10 transition-all backdrop-blur-md"
-                  onClick={handleAnonymousSignIn}
-                >
-                  Try Guest Access
-                </Button>
-              </div>
-
-              <div className="relative z-10 pt-8 flex items-center justify-center gap-12 opacity-40">
-                <div className="flex items-center gap-3">
-                  <ShieldCheck className="h-6 w-6 text-teal-400" />
-                  <span className="text-[11px] font-black uppercase tracking-[0.3em] text-white">Safe & Secure</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Zap className="h-6 w-6 text-teal-400" />
-                  <span className="text-[11px] font-black uppercase tracking-[0.3em] text-white">Instant Setup</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* FINAL FOOTER */}
-      <footer className="py-6 border-t border-slate-200 bg-white">
-        <div className="container mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-2">
-            <span className="font-bold tracking-tighter text-xl text-slate-900">BeKanjoos</span>
-          </div>
-          <p className="text-slate-400 text-xs font-medium">
-            &copy; 2024 BeKanjoos Terminal. Enterprise Grade Security.
-          </p>
-          <div className="flex items-center gap-6">
-            <button className="text-slate-500 text-xs font-bold hover:text-blue-600 transition-colors">Privacy</button>
-            <button className="text-slate-500 text-xs font-bold hover:text-blue-600 transition-colors">Terms</button>
-            <button className="text-slate-500 text-xs font-bold hover:text-blue-600 transition-colors">Support</button>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

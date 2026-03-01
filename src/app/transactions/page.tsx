@@ -74,8 +74,23 @@ export default function TransactionsPage() {
     deleteDocumentNonBlocking(docRef);
   };
 
+  const getCategoryColor = (category: string) => {
+    const cat = (category || 'Misc').toLowerCase();
+    if (cat.includes('grocer')) return 'bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400';
+    if (cat.includes('din') || cat.includes('food')) return 'bg-orange-100 text-orange-800 border-orange-200 dark:bg-orange-900/30 dark:text-orange-400';
+    if (cat.includes('util')) return 'bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-900/30 dark:text-blue-400';
+    if (cat.includes('rent') || cat.includes('mort')) return 'bg-indigo-100 text-indigo-800 border-indigo-200 dark:bg-indigo-900/30 dark:text-indigo-400';
+    if (cat.includes('transp')) return 'bg-slate-100 text-slate-800 border-slate-200 dark:bg-slate-800 dark:text-slate-300';
+    if (cat.includes('shop')) return 'bg-pink-100 text-pink-800 border-pink-200 dark:bg-pink-900/30 dark:text-pink-400';
+    if (cat.includes('entert')) return 'bg-purple-100 text-purple-800 border-purple-200 dark:bg-purple-900/30 dark:text-purple-400';
+    if (cat.includes('health')) return 'bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-900/30 dark:text-rose-400';
+    if (cat.includes('trav')) return 'bg-teal-100 text-teal-800 border-teal-200 dark:bg-teal-900/30 dark:text-teal-400';
+    if (cat.includes('salary') || cat.includes('income')) return 'bg-lime-100 text-lime-800 border-lime-200 dark:bg-lime-900/30 dark:text-lime-400';
+    return 'bg-muted text-muted-foreground border-border dark:bg-muted/30 dark:text-muted-foreground';
+  };
+
   return (
-    <div className="min-h-screen bg-background pb-12 subtle-gradient">
+    <div className="min-h-screen bg-background pb-12">
       <TopNav />
       <main className="container mx-auto px-4 py-8 space-y-6 animate-in fade-in duration-500">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -92,7 +107,7 @@ export default function TransactionsPage() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Card className="border-none soft-shadow bg-primary text-primary-foreground overflow-hidden">
+          <Card className="border-none bg-primary text-primary-foreground overflow-hidden">
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-[10px] font-bold uppercase tracking-widest opacity-80">Monthly Spending</CardTitle>
@@ -106,7 +121,7 @@ export default function TransactionsPage() {
             </CardContent>
           </Card>
 
-          <Card className="border-none soft-shadow bg-card overflow-hidden">
+          <Card className="border-none bg-card overflow-hidden">
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Remaining Budget</CardTitle>
@@ -124,7 +139,7 @@ export default function TransactionsPage() {
           </Card>
         </div>
 
-        <Card className="soft-shadow overflow-hidden border-none bg-card">
+        <Card className="overflow-hidden border-none bg-card">
           <CardHeader className="border-b py-4">
             <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
               <div className="relative w-full sm:max-w-[300px]">
@@ -167,7 +182,7 @@ export default function TransactionsPage() {
                       </TableCell>
                       <TableCell className="font-semibold text-sm max-w-[150px] sm:max-w-[250px] truncate">{tx.description}</TableCell>
                       <TableCell>
-                        <Badge variant="secondary" className="font-bold text-[9px] uppercase tracking-wide bg-accent/10 text-accent-foreground border-none">
+                        <Badge variant="outline" className={cn("font-bold text-[9px] uppercase tracking-wide border-none", getCategoryColor(tx.category))}>
                           {tx.category}
                         </Badge>
                       </TableCell>
