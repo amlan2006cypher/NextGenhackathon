@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Sparkles, Trophy, Loader2, RefreshCw, Zap, Star } from 'lucide-react';
+import { Sparkles, Trophy, Loader2, RefreshCw, Star } from 'lucide-react';
 import { getDailyChallenge, DailyChallengeOutput } from '@/ai/flows/ai-daily-challenge-flow';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -118,10 +118,6 @@ export function DailyChallenge({ dailyLimit, recentTransactions }: DailyChalleng
                 ))}
               </div>
             </div>
-
-            <Button className="w-full h-10 rounded-xl bg-primary text-white font-bold text-xs uppercase tracking-widest soft-shadow hover:scale-[1.02] active:scale-95 transition-all">
-              I'm In! Let's Go
-            </Button>
           </div>
         ) : (
           <div className="py-8 text-center text-muted-foreground italic text-xs">
