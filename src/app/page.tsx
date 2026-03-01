@@ -110,7 +110,7 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <form handleAuth={handleAuth} className="space-y-5">
+            <form onSubmit={handleAuth} className="space-y-5">
               <div className="space-y-2">
                 <Label htmlFor="email" className="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1">Email Address</Label>
                 <Input 
@@ -147,7 +147,6 @@ export default function LandingPage() {
                 className="w-full h-12 font-bold text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-lg shadow-blue-500/20 transition-all group mt-2" 
                 type="submit" 
                 disabled={isProcessing}
-                onClick={handleAuth}
               >
                 {isProcessing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Continue"}
                 {!isProcessing && <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />}
