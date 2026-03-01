@@ -10,7 +10,7 @@ import { AIInsights } from '@/components/dashboard/ai-insights';
 import { SavingsGauge } from '@/components/dashboard/savings-gauge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Receipt, TrendingUp, Loader2, Target, ShieldCheck, Activity, Wallet, ArrowUpCircle, ArrowDownCircle, Flame } from 'lucide-react';
+import { Receipt, TrendingUp, Loader2, Target, ShieldCheck, Activity, Wallet, ArrowUpCircle, ArrowDownCircle, Flame, AlertTriangle } from 'lucide-react';
 import { AddTransactionDialog } from '@/components/transactions/add-transaction-dialog';
 import { EditGoalsDialog } from '@/components/dashboard/edit-goals-dialog';
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
@@ -18,7 +18,7 @@ import { collection, query, orderBy, doc } from 'firebase/firestore';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { CountUp } from '@/components/ui/count-up';
-import { format, parseISO, subDays } from 'date-fns';
+import { format, parseISO, subDays, isSameMonth } from 'date-fns';
 
 export default function Dashboard() {
   const { user, isUserLoading: isAuthLoading } = useUser();
@@ -74,16 +74,24 @@ export default function Dashboard() {
       totalBudget: 0, 
       safetyMargin: 0,
       targetSafetyMargin: 0,
-      healthScore: 0
+      healthScore: 0,
+      currentMonthSpent: 0
     };
     
     let spent = 0;
+    let currentMonthSpent = 0;
     let income = 0;
+    const now = new Date();
     
     transactions.forEach(t => {
       const amount = t.amount || 0;
+      const tDate = t.date ? (typeof t.date === 'string' ? parseISO(t.date) : t.date) : null;
+      
       if (amount < 0) {
         spent += Math.abs(amount);
+        if (tDate && isSameMonth(tDate, now)) {
+          currentMonthSpent += Math.abs(amount);
+        }
       } else {
         income += amount;
       }
@@ -102,7 +110,8 @@ export default function Dashboard() {
       totalBudget, 
       safetyMargin,
       targetSafetyMargin,
-      healthScore
+      healthScore,
+      currentMonthSpent
     };
   }, [transactions, budgets, overview]);
 
@@ -150,7 +159,7 @@ export default function Dashboard() {
       <TopNav />
       <main className="container mx-auto px-4 py-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
         
-        {/* Header with Greeting and Streak */}
+        {/* Header with Greeting and Savings Streak */}
         <div className="flex flex-row items-center justify-between gap-4">
           <div className="space-y-1">
             <h1 className="text-3xl font-black tracking-tight text-primary">
@@ -161,7 +170,7 @@ export default function Dashboard() {
             </p>
           </div>
 
-          {/* Elegant Savings Streak Indicator */}
+          {/* Savings Streak Indicator */}
           {savingsStreak > 0 && (
             <div className="bg-white/80 dark:bg-card/80 backdrop-blur-md border border-primary/10 px-4 py-2 rounded-2xl flex items-center gap-3 soft-shadow animate-in slide-in-from-right-4 duration-500">
               <div className="w-8 h-8 rounded-full bg-orange-500/10 flex items-center justify-center">
@@ -174,6 +183,21 @@ export default function Dashboard() {
             </div>
           )}
         </div>
+
+        {/* Overspending Alert Card (Threshold: ₹10,000) */}
+        {financialStats.currentMonthSpent > 10000 && (
+          <div className="bg-rose-600 text-white rounded-[2rem] p-6 flex items-center gap-4 soft-shadow animate-in slide-in-from-top-4 duration-500">
+            <div className="bg-white/20 p-3 rounded-2xl">
+              <AlertTriangle className="h-6 w-6" />
+            </div>
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-widest">Spending Alert</h3>
+              <p className="text-xs font-medium opacity-90 leading-relaxed">
+                Warning: Your monthly outflow has crossed the ₹10,000 threshold. Current: ₹{financialStats.currentMonthSpent.toLocaleString('en-IN')}
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Hero Savings Panel */}
         <div className="relative overflow-hidden bg-gradient-to-br from-blue-700 via-indigo-700 to-teal-500 text-primary-foreground rounded-[2.5rem] soft-shadow p-8 sm:p-12 transition-all duration-300">

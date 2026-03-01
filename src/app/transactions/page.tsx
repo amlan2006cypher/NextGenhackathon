@@ -69,16 +69,16 @@ export default function TransactionsPage() {
 
   const getCategoryColor = (category: string) => {
     const cat = (category || 'Misc').toLowerCase();
-    // Use high-contrast colors for visibility in both light and dark modes
-    if (cat.includes('grocer')) return 'bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-900/30 dark:text-emerald-400';
-    if (cat.includes('din') || cat.includes('food')) return 'bg-orange-100 text-orange-900 border-orange-300 dark:bg-orange-900/30 dark:text-orange-400';
-    if (cat.includes('util')) return 'bg-blue-100 text-blue-900 border-blue-300 dark:bg-blue-900/30 dark:text-blue-400';
-    if (cat.includes('rent') || cat.includes('mort')) return 'bg-indigo-100 text-indigo-900 border-indigo-300 dark:bg-indigo-900/30 dark:text-indigo-400';
-    if (cat.includes('transp')) return 'bg-slate-100 text-slate-900 border-slate-300 dark:bg-slate-800 dark:text-slate-300';
-    if (cat.includes('shop')) return 'bg-pink-100 text-pink-900 border-pink-300 dark:bg-pink-900/30 dark:text-pink-400';
-    if (cat.includes('entert')) return 'bg-purple-100 text-purple-900 border-purple-300 dark:bg-purple-900/30 dark:text-purple-400';
-    if (cat.includes('health')) return 'bg-rose-100 text-rose-900 border-rose-300 dark:bg-rose-900/30 dark:text-rose-400';
-    return 'bg-muted text-muted-foreground border-border dark:bg-muted/30';
+    // High-contrast legible mapping for both light and dark themes
+    if (cat.includes('grocer')) return 'bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-900/40 dark:text-emerald-300';
+    if (cat.includes('din') || cat.includes('food')) return 'bg-orange-100 text-orange-900 border-orange-300 dark:bg-orange-900/40 dark:text-orange-300';
+    if (cat.includes('util')) return 'bg-blue-100 text-blue-900 border-blue-300 dark:bg-blue-900/40 dark:text-blue-300';
+    if (cat.includes('rent') || cat.includes('mort')) return 'bg-indigo-100 text-indigo-900 border-indigo-300 dark:bg-indigo-900/40 dark:text-indigo-300';
+    if (cat.includes('transp')) return 'bg-slate-100 text-slate-900 border-slate-300 dark:bg-slate-800 dark:text-slate-200';
+    if (cat.includes('shop')) return 'bg-pink-100 text-pink-900 border-pink-300 dark:bg-pink-900/40 dark:text-pink-300';
+    if (cat.includes('entert')) return 'bg-purple-100 text-purple-900 border-purple-300 dark:bg-purple-900/40 dark:text-purple-300';
+    if (cat.includes('health')) return 'bg-rose-100 text-rose-900 border-rose-300 dark:bg-rose-900/40 dark:text-rose-300';
+    return 'bg-muted text-muted-foreground border-border';
   };
 
   return (
@@ -145,7 +145,7 @@ export default function TransactionsPage() {
                     <TableCell className="text-xs text-muted-foreground">{mounted ? new Date(tx.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : ''}</TableCell>
                     <TableCell className="font-semibold text-sm">{tx.description}</TableCell>
                     <TableCell>
-                      <Badge variant="outline" className={cn("font-bold text-[10px] uppercase border px-2 py-0.5", getCategoryColor(tx.category))}>
+                      <Badge variant="outline" className={cn("font-bold text-[10px] uppercase border px-2 py-0.5 shadow-sm", getCategoryColor(tx.category))}>
                         {tx.category}
                       </Badge>
                     </TableCell>

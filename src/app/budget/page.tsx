@@ -92,7 +92,7 @@ export default function BudgetPlannerPage() {
   return (
     <div className="min-h-screen bg-background pb-12">
       <TopNav />
-      <main className="container mx-auto px-4 py-8 space-y-8 animate-in fade-in duration-500">
+      <main className="container mx-auto auto px-4 py-8 space-y-8 animate-in fade-in duration-500">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-primary/10 rounded-lg text-primary">
