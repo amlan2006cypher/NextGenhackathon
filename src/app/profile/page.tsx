@@ -10,17 +10,6 @@ import { Label } from '@/components/ui/label';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { 
-  AlertDialog, 
-  AlertDialogAction, 
-  AlertDialogCancel, 
-  AlertDialogContent, 
-  AlertDialogDescription, 
-  AlertDialogFooter, 
-  AlertDialogHeader, 
-  AlertDialogTitle, 
-  AlertDialogTrigger 
-} from '@/components/ui/alert-dialog';
-import { 
   Dialog, 
   DialogContent, 
   DialogDescription, 
@@ -351,73 +340,6 @@ export default function ProfilePage() {
                 </div>
               </CardFooter>
             </Card>
-
-            {/* Delete Account Section */}
-            <Card className="soft-shadow border-rose-500/20 bg-rose-500/5 rounded-[1.5rem] overflow-hidden">
-              <CardHeader className="p-8">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-rose-500/10 rounded-xl">
-                    <AlertTriangle className="h-5 w-5 text-rose-500" />
-                  </div>
-                  <CardTitle className="text-xl font-bold text-rose-600">Danger Zone</CardTitle>
-                </div>
-              </CardHeader>
-              <CardContent className="px-8 pb-8">
-                <p className="text-sm text-muted-foreground leading-relaxed mb-6">
-                  Permanently delete your account and all associated financial data. This action is irreversible and requires password verification for your security.
-                </p>
-                
-                <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-                  <DialogTrigger asChild>
-                    <Button variant="destructive" className="h-12 px-8 rounded-2xl font-black text-xs uppercase tracking-widest soft-shadow">
-                      <Trash2 className="h-4 w-4 mr-2" /> Delete Account
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="rounded-[2rem] p-8 soft-shadow border-none sm:max-w-md">
-                    <DialogHeader>
-                      <DialogTitle className="text-2xl font-black text-rose-600">Confirm Deletion</DialogTitle>
-                      <DialogDescription className="pt-2">
-                        To protect your account, please verify your password before we permanently remove your data.
-                      </DialogDescription>
-                    </DialogHeader>
-                    
-                    {!user?.isAnonymous && (
-                      <div className="py-6 space-y-4">
-                        <div className="space-y-2">
-                          <Label htmlFor="confirm-password text-[10px] font-black uppercase tracking-widest">Your Password</Label>
-                          <div className="relative">
-                            <Key className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                            <Input
-                              id="confirm-password"
-                              type="password"
-                              value={deletePassword}
-                              onChange={(e) => setDeletePassword(e.target.value)}
-                              placeholder="••••••••"
-                              className="h-12 pl-11 rounded-xl bg-muted/50 border-none"
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    <DialogFooter className="gap-3">
-                      <Button variant="ghost" onClick={() => setShowDeleteDialog(false)} className="rounded-xl font-bold h-12 px-6">
-                        Cancel
-                      </Button>
-                      <Button 
-                        variant="destructive" 
-                        onClick={handleDeleteAccount} 
-                        disabled={isDeleting || (!user?.isAnonymous && !deletePassword)}
-                        className="rounded-xl font-black h-12 px-8 uppercase text-xs tracking-widest shadow-lg"
-                      >
-                        {isDeleting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Trash2 className="h-4 w-4 mr-2" />}
-                        Confirm Purge
-                      </Button>
-                    </DialogFooter>
-                  </DialogContent>
-                </Dialog>
-              </CardContent>
-            </Card>
           </div>
 
           <div className="lg:col-span-2 space-y-8">
@@ -484,6 +406,73 @@ export default function ProfilePage() {
                 Tip: Record your income (salary, gifts, dividends) to see your actual savings grow. Current average monthly expense is ₹{Math.round(stats.avgMonthlyExpense).toLocaleString('en-IN')}.
               </p>
             </div>
+
+            {/* Delete Account Section */}
+            <Card className="soft-shadow border-rose-500/20 bg-rose-500/5 rounded-[1.5rem] overflow-hidden">
+              <CardHeader className="p-8">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-rose-500/10 rounded-xl">
+                    <AlertTriangle className="h-5 w-5 text-rose-500" />
+                  </div>
+                  <CardTitle className="text-xl font-bold text-rose-600">Danger Zone</CardTitle>
+                </div>
+              </CardHeader>
+              <CardContent className="px-8 pb-8">
+                <p className="text-sm text-muted-foreground leading-relaxed mb-6">
+                  Permanently delete your account and all associated financial data. This action is irreversible and requires password verification for your security.
+                </p>
+                
+                <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+                  <DialogTrigger asChild>
+                    <Button variant="destructive" className="w-full h-12 px-8 rounded-2xl font-black text-xs uppercase tracking-widest soft-shadow">
+                      <Trash2 className="h-4 w-4 mr-2" /> Delete My Account
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="rounded-[2rem] p-8 soft-shadow border-none sm:max-w-md">
+                    <DialogHeader>
+                      <DialogTitle className="text-2xl font-black text-rose-600">Confirm Deletion</DialogTitle>
+                      <DialogDescription className="pt-2">
+                        To protect your account, please verify your password before we permanently remove your data.
+                      </DialogDescription>
+                    </DialogHeader>
+                    
+                    {!user?.isAnonymous && (
+                      <div className="py-6 space-y-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="confirm-password" className="text-[10px] font-black uppercase tracking-widest">Your Password</Label>
+                          <div className="relative">
+                            <Key className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <Input
+                              id="confirm-password"
+                              type="password"
+                              value={deletePassword}
+                              onChange={(e) => setDeletePassword(e.target.value)}
+                              placeholder="••••••••"
+                              className="h-12 pl-11 rounded-xl bg-muted/50 border-none"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    <DialogFooter className="gap-3">
+                      <Button variant="ghost" onClick={() => setShowDeleteDialog(false)} className="rounded-xl font-bold h-12 px-6">
+                        Cancel
+                      </Button>
+                      <Button 
+                        variant="destructive" 
+                        onClick={handleDeleteAccount} 
+                        disabled={isDeleting || (!user?.isAnonymous && !deletePassword)}
+                        className="rounded-xl font-black h-12 px-8 uppercase text-xs tracking-widest shadow-lg"
+                      >
+                        {isDeleting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Trash2 className="h-4 w-4 mr-2" />}
+                        Confirm Purge
+                      </Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
+              </CardContent>
+            </Card>
           </div>
         </div>
       </main>
