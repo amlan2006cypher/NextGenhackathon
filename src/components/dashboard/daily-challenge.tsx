@@ -101,7 +101,7 @@ export function DailyChallenge({ dailyLimit, recentTransactions }: DailyChalleng
               </div>
             </div>
 
-            <div className="flex items-center justify-between p-4 bg-background/60 backdrop-blur-sm rounded-2xl border border-primary/10 soft-shadow">
+            <div className="flex items-center justify-between p-4 bg-background/60 backdrop-blur-sm rounded-2xl border border-primary/10">
               <div className="space-y-0.5">
                 <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">Mission Target</p>
                 <div className="text-lg font-black text-primary">
