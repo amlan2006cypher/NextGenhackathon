@@ -108,10 +108,6 @@ export function MonthlyTrendChart({ transactions }: MonthlyTrendChartProps) {
                   <stop offset="0%" stopColor="hsl(var(--primary))" />
                   <stop offset="100%" stopColor="hsl(var(--accent))" />
                 </linearGradient>
-                <linearGradient id="trendAreaGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.15} />
-                  <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
-                </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--muted))" opacity={0.1} />
               <XAxis 
@@ -150,8 +146,8 @@ export function MonthlyTrendChart({ transactions }: MonthlyTrendChartProps) {
                 dataKey="amount"
                 stroke="url(#trendLineGradient)"
                 strokeWidth={4}
-                fillOpacity={1}
-                fill="url(#trendAreaGradient)"
+                fillOpacity={0}
+                fill="transparent"
                 animationDuration={1000}
                 animationEasing="ease-in-out"
                 activeDot={{ 
