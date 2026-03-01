@@ -314,21 +314,21 @@ export default function LandingPage() {
       </section>
 
       {/* SECTION 3: GET STARTED CTA */}
-      <section className="pt-4 pb-16 px-4 bg-[#F8FAFC]">
+      <section className="pt-4 pb-12 px-4 bg-[#F8FAFC]">
         <div className="container mx-auto max-w-5xl">
-          <div className="bg-[radial-gradient(circle_at_center,_#0f172a_0%,_#020617_60%)] rounded-[2.5rem] p-10 sm:p-14 text-white soft-shadow text-center space-y-10 relative overflow-hidden">
+          <div className="bg-[radial-gradient(circle_at_center,_#0f172a_0%,_#020617_60%)] rounded-[2.5rem] py-10 px-8 sm:py-12 sm:px-14 text-white soft-shadow text-center space-y-8 relative overflow-hidden">
             {/* Subtle Noise Texture Overlay */}
             <div className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-overlay" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3%3Cfilter id='noiseFilter'%3%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3%3C/filter%23rect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3%3C/svg%3")` }} />
             
             <div className="relative z-10 space-y-4">
-              <h2 className="text-4xl md:text-6xl font-black tracking-tighter">Ready to gain total <br /> <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-teal-400">financial control?</span></h2>
+              <h2 className="text-4xl md:text-5xl font-black tracking-tighter">Ready to gain total <br /> <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-teal-400">financial control?</span></h2>
               <p className="text-lg text-slate-400 font-medium max-w-xl mx-auto">Join thousands of users who are already building momentum with BeKanjoos.</p>
             </div>
             
             <div className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-4">
               <Button 
                 size="lg" 
-                className="h-16 px-10 rounded-2xl bg-blue-600 text-white font-bold text-lg hover:scale-105 transition-all shadow-xl shadow-blue-600/20"
+                className="h-14 px-10 rounded-2xl bg-blue-600 text-white font-bold text-lg hover:scale-105 transition-all shadow-xl shadow-blue-600/20"
                 onClick={scrollToTop}
               >
                 Get Started Now <ArrowRight className="ml-2 h-5 w-5" />
@@ -336,14 +336,14 @@ export default function LandingPage() {
               <Button 
                 variant="outline" 
                 size="lg" 
-                className="h-16 px-10 rounded-2xl border-white/10 bg-white/5 text-white font-bold text-lg hover:bg-white/10 transition-all backdrop-blur-sm"
+                className="h-14 px-10 rounded-2xl border-white/10 bg-white/5 text-white font-bold text-lg hover:bg-white/10 transition-all backdrop-blur-sm"
                 onClick={handleAnonymousSignIn}
               >
                 Try Guest Access
               </Button>
             </div>
 
-            <div className="relative z-10 pt-8 flex items-center justify-center gap-8 opacity-40">
+            <div className="relative z-10 pt-4 flex items-center justify-center gap-8 opacity-40">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="h-5 w-5 text-teal-400" />
                 <span className="text-xs font-bold uppercase tracking-widest text-white">Safe & Secure</span>
