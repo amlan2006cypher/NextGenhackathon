@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -315,7 +316,7 @@ export default function LandingPage() {
       {/* SECTION 3: GET STARTED CTA */}
       <section className="pt-4 pb-16 px-4 bg-[#F8FAFC]">
         <div className="container mx-auto max-w-5xl">
-          <div className="bg-[radial-gradient(circle_at_center,_#1e3a8a_0%,_#172554_60%)] rounded-[2.5rem] p-10 sm:p-14 text-white soft-shadow text-center space-y-10 relative overflow-hidden">
+          <div className="bg-[radial-gradient(circle_at_center,_#0f172a_0%,_#020617_60%)] rounded-[2.5rem] p-10 sm:p-14 text-white soft-shadow text-center space-y-10 relative overflow-hidden">
             {/* Subtle Noise Texture Overlay */}
             <div className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-overlay" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3%3Cfilter id='noiseFilter'%3%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3%3C/filter%23rect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3%3C/svg%3")` }} />
             
