@@ -124,7 +124,7 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen flex flex-col bg-background overflow-x-hidden selection:bg-primary/20">
       
-      {/* Navbar Overlay - Changed fixed to absolute so it scrolls with the page */}
+      {/* Navbar Overlay */}
       <nav className="absolute top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-6 lg:px-12 pointer-events-none">
         <div className="pointer-events-auto">
           <BKLogo size={48} className="items-start" />
@@ -219,12 +219,12 @@ export default function LandingPage() {
                 color: "bg-indigo-600"
               }
             ].map((feature, i) => (
-              <div key={i} className="bg-white p-8 rounded-[2rem] soft-shadow border border-slate-100 transition-all hover:-translate-y-2 group">
+              <div key={i} className="bg-slate-900 text-white p-8 rounded-[2rem] soft-shadow border border-white/5 transition-all hover:-translate-y-2 group">
                 <div className={cn("w-14 h-14 rounded-2xl flex items-center justify-center mb-6 text-white shadow-lg", feature.color)}>
                   <feature.icon className="h-7 w-7" />
                 </div>
                 <h3 className="text-xl font-bold mb-3 tracking-tight">{feature.title}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
+                <p className="text-sm text-slate-400 leading-relaxed">
                   {feature.desc}
                 </p>
               </div>
@@ -270,7 +270,7 @@ export default function LandingPage() {
           <div className="w-full md:w-1/2 bg-white p-10 lg:p-14 flex flex-col justify-center">
             <div className="max-w-sm mx-auto w-full space-y-10">
               <div className="space-y-3 text-center md:text-left">
-                <h2 className="text-4xl font-black tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-teal-400">
+                <h2 className="text-4xl font-black tracking-tighter bg-clip-text text-transparent bg-gradient-r from-blue-600 to-teal-400">
                   {authMode === 'login' ? 'Welcome Back' : 'Get Started'}
                 </h2>
                 <p className="text-slate-500 font-medium text-sm">
