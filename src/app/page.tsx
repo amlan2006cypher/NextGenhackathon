@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -83,7 +82,7 @@ export default function LandingPage() {
           <div className="absolute bottom-[-10%] left-[-10%] w-[50%] h-[50%] bg-teal-500/5 rounded-full blur-[120px]" />
         </div>
 
-        <div className="max-w-5xl w-full bg-white rounded-[2.5rem] overflow-hidden soft-shadow hover:shadow-none transition-all duration-500 flex flex-col md:flex-row min-h-[700px] animate-in fade-in slide-in-from-bottom-6 border border-slate-200/60 relative z-10">
+        <div className="max-w-5xl w-full bg-white rounded-[2.5rem] overflow-hidden soft-shadow transition-all duration-500 flex flex-col md:flex-row min-h-[700px] animate-in fade-in slide-in-from-bottom-6 border border-slate-200/60 relative z-10">
           
           {/* Left Side: Immersive Brand Panel */}
           <div className="w-full md:w-1/2 bg-[#0F172A] p-10 lg:p-14 flex flex-col justify-between text-white relative overflow-hidden group">
@@ -108,7 +107,7 @@ export default function LandingPage() {
               </div>
               
               <div className="space-y-6 pt-10 max-w-sm lg:max-w-md">
-                <h1 className="text-6xl lg:text-8xl font-black leading-[0.9] tracking-tighter animate-in fade-in slide-in-from-left-4 duration-500 ease-out delay-150">
+                <h1 className="text-3xl lg:text-5xl font-black leading-tight tracking-tighter animate-in fade-in slide-in-from-left-4 duration-500 ease-out delay-150">
                   Build <br />
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-blue-400 to-teal-400 drop-shadow-md brightness-110">Financial</span> <br />
                   Momentum.
@@ -347,32 +346,34 @@ export default function LandingPage() {
               </p>
             </div>
             
-            <div className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-6">
-              <Button 
-                size="lg" 
-                className="h-16 px-12 rounded-2xl bg-blue-600 text-white font-bold text-xl hover:scale-105 transition-all shadow-2xl shadow-blue-600/30"
-                onClick={scrollToTop}
-              >
-                Get Started Now <ArrowRight className="ml-2 h-6 w-6" />
-              </Button>
-              <Button 
-                variant="outline" 
-                size="lg" 
-                className="h-16 px-12 rounded-2xl border-white/10 bg-white/5 text-white font-bold text-xl hover:bg-white/10 transition-all backdrop-blur-md"
-                onClick={handleAnonymousSignIn}
-              >
-                Try Guest Access
-              </Button>
-            </div>
-
-            <div className="relative z-10 pt-8 flex items-center justify-center gap-12 opacity-40">
-              <div className="flex items-center gap-3">
-                <ShieldCheck className="h-6 w-6 text-teal-400" />
-                <span className="text-[11px] font-black uppercase tracking-[0.3em] text-white">Safe & Secure</span>
+            <div className="relative z-10 space-y-12">
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
+                <Button 
+                  size="lg" 
+                  className="h-16 px-12 rounded-2xl bg-blue-600 text-white font-bold text-xl hover:scale-105 transition-all shadow-2xl shadow-blue-600/30"
+                  onClick={scrollToTop}
+                >
+                  Get Started Now <ArrowRight className="ml-2 h-6 w-6" />
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="lg" 
+                  className="h-16 px-12 rounded-2xl border-white/10 bg-white/5 text-white font-bold text-xl hover:bg-white/10 transition-all backdrop-blur-md"
+                  onClick={handleAnonymousSignIn}
+                >
+                  Try Guest Access
+                </Button>
               </div>
-              <div className="flex items-center gap-3">
-                <Zap className="h-6 w-6 text-teal-400" />
-                <span className="text-[11px] font-black uppercase tracking-[0.3em] text-white">Instant Setup</span>
+
+              <div className="relative z-10 pt-8 flex items-center justify-center gap-12 opacity-40">
+                <div className="flex items-center gap-3">
+                  <ShieldCheck className="h-6 w-6 text-teal-400" />
+                  <span className="text-[11px] font-black uppercase tracking-[0.3em] text-white">Safe & Secure</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <Zap className="h-6 w-6 text-teal-400" />
+                  <span className="text-[11px] font-black uppercase tracking-[0.3em] text-white">Instant Setup</span>
+                </div>
               </div>
             </div>
           </div>
