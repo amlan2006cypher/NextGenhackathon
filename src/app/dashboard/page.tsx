@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useMemo } from 'react';
@@ -79,7 +80,6 @@ export default function Dashboard() {
 
   const getCategoryColor = (category: string) => {
     const cat = (category || 'Misc').toLowerCase();
-    // High-contrast legible mapping
     if (cat.includes('grocer')) return 'bg-emerald-50 text-emerald-900 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400';
     if (cat.includes('din') || cat.includes('food')) return 'bg-orange-50 text-orange-900 border-orange-200 dark:bg-orange-900/20 dark:text-orange-400';
     if (cat.includes('util')) return 'bg-blue-50 text-blue-900 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400';
@@ -123,7 +123,7 @@ export default function Dashboard() {
 
     const totalBudget = overview?.globalMonthlyBudget || budgets?.reduce((sum, b) => sum + (b.budgetedAmount || 0), 0) || 0;
     const targetSafetyMargin = overview?.targetSafetyMargin || 0;
-    const safetyMargin = totalBudget - currentMonthSpent; // Show monthly remaining
+    const safetyMargin = totalBudget - currentMonthSpent;
     
     const budgetUsage = totalBudget > 0 ? (currentMonthSpent / totalBudget) * 100 : 0;
     let healthScore = Math.max(0, Math.min(100, 100 - (budgetUsage > 100 ? (budgetUsage - 100) * 2 : budgetUsage / 2)));
@@ -163,10 +163,7 @@ export default function Dashboard() {
       if (spent <= dailyLimit) {
         streak++;
       } else {
-        if (i === 0) {
-           // If today is over, streak is already 0
-           return 0;
-        }
+        if (i === 0) return 0;
         break;
       }
     }
@@ -186,7 +183,6 @@ export default function Dashboard() {
       <TopNav />
       <main className="container mx-auto px-4 py-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
         
-        {/* Header Greeting and Savings Streak */}
         <div className="flex flex-row items-center justify-between gap-4">
           <div className="space-y-1">
             <h1 className="text-3xl font-black tracking-tight text-primary">
@@ -197,7 +193,6 @@ export default function Dashboard() {
             </p>
           </div>
 
-          {/* Savings Streak Pillar - Elegant and Right Aligned */}
           <div className="bg-white/80 dark:bg-card/80 backdrop-blur-md border border-primary/10 px-4 py-2 rounded-2xl flex items-center gap-3 soft-shadow">
             <div className="w-8 h-8 rounded-full bg-orange-500/10 flex items-center justify-center shrink-0">
               <Flame className="h-4 w-4 text-orange-500" />
@@ -209,7 +204,6 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Overspending Alert Card (Threshold: ₹10,000) */}
         {financialStats.currentMonthSpent > 10000 && (
           <div className="bg-rose-600 text-white rounded-[2rem] p-6 flex items-center gap-4 soft-shadow animate-in slide-in-from-top-4 duration-500">
             <div className="bg-white/20 p-3 rounded-2xl">
@@ -224,7 +218,6 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* Hero Savings Panel */}
         <div className="relative overflow-hidden bg-gradient-to-br from-blue-700 via-indigo-700 to-teal-500 text-primary-foreground rounded-[2.5rem] soft-shadow p-8 sm:p-12 transition-all duration-300">
           <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full -mr-20 -mt-20 blur-3xl pointer-events-none" />
           <div className="relative flex flex-col gap-10">
