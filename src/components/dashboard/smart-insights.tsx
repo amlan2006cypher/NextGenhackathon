@@ -166,7 +166,7 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
           </CardTitle>
         </CardHeader>
         <CardContent className="px-6 pb-6">
-          <div className="text-xl font-black truncate tracking-tight text-foreground group-hover:text-primary transition-colors">
+          <div className="text-xl font-black truncate tracking-tight text-primary transition-colors">
             {getFriendlyCategory(insights.highestCategory.name)}
           </div>
           <div className="text-[11px] text-muted-foreground mt-1 font-bold tracking-tight">
@@ -230,7 +230,7 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
           </CardTitle>
         </CardHeader>
         <CardContent className="px-6 pb-6">
-          <div className="text-xl font-black tracking-tight text-foreground group-hover:text-primary transition-colors">
+          <div className="text-xl font-black tracking-tight text-primary transition-colors">
             ₹<CountUp end={insights.dailyLimit} duration={800} />
           </div>
           <p className="text-[11px] text-muted-foreground mt-1 font-bold tracking-tight">
