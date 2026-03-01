@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from 'react';
@@ -102,6 +101,7 @@ export function SetBudgetDialog() {
               <Input
                 id="budgetedAmount"
                 type="number"
+                step="100"
                 placeholder="0.00"
                 value={formData.budgetedAmount}
                 onChange={(e) => setFormData(prev => ({ ...prev, budgetedAmount: e.target.value }))}

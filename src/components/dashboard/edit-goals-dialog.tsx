@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -113,6 +112,7 @@ export function EditGoalsDialog({ triggerClassName }: EditGoalsDialogProps) {
               <Input
                 id="monthlyInflow"
                 type="number"
+                step="100"
                 placeholder="e.g. 75000"
                 value={formData.monthlyInflow}
                 onChange={(e) => setFormData(prev => ({ ...prev, monthlyInflow: e.target.value }))}
@@ -127,6 +127,7 @@ export function EditGoalsDialog({ triggerClassName }: EditGoalsDialogProps) {
               <Input
                 id="globalMonthlyBudget"
                 type="number"
+                step="100"
                 placeholder="e.g. 50000"
                 value={formData.globalMonthlyBudget}
                 onChange={(e) => setFormData(prev => ({ ...prev, globalMonthlyBudget: e.target.value }))}

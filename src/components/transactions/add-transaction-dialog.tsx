@@ -195,7 +195,7 @@ export function AddTransactionDialog({ triggerClassName }: AddTransactionDialogP
                 <Input
                   id="amount"
                   type="number"
-                  step="0.01"
+                  step="100"
                   placeholder="0.00"
                   value={formData.amount}
                   onChange={(e) => setFormData(prev => ({ ...prev, amount: e.target.value }))}
