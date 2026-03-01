@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Sparkles, Plane, TrendingUp, Loader2, RefreshCw, AlertTriangle, ShieldCheck, Zap } from 'lucide-react';
+import { Sparkles, Plane, TrendingUp, Loader2, RefreshCw, AlertTriangle, ShieldCheck, Zap, ArrowUpRight, ArrowDownRight } from 'lucide-react';
 import { aiLifestyleInsights, LifestyleInsightOutput } from '@/ai/flows/ai-lifestyle-insights-flow';
 import { aiIdentifySpendingPatterns, IdentifySpendingPatternsOutput } from '@/ai/flows/ai-identify-spending-patterns';
 import { Badge } from '@/components/ui/badge';
@@ -59,7 +59,6 @@ export function LifestyleInsights({ transactions }: LifestyleInsightsProps) {
     let isMounted = true;
 
     async function fetchAllInsights() {
-      // Don't run if no transactions
       if (!transactions || transactions.length === 0) {
         setLifestyleData(null);
         setPatternData(null);
@@ -67,7 +66,6 @@ export function LifestyleInsights({ transactions }: LifestyleInsightsProps) {
         return;
       }
 
-      // Skip if we've already processed this set of transactions
       if (transactions.length === lastProcessedTxCount.current && (lifestyleData || patternData)) {
         return;
       }
@@ -76,7 +74,7 @@ export function LifestyleInsights({ transactions }: LifestyleInsightsProps) {
       try {
         const [lifestyleRes, patternRes] = await Promise.all([
           aiLifestyleInsights({
-            transactions: transactions.map(t => ({
+            transactions: transactions.slice(0, 50).map(t => ({
               category: t.category || 'Misc',
               amount: Math.abs(t.amount || 0),
               date: t.date,
@@ -106,13 +104,12 @@ export function LifestyleInsights({ transactions }: LifestyleInsightsProps) {
       }
     }
 
-    // Debounce the AI calls
     const timer = setTimeout(fetchAllInsights, 1000);
     return () => {
       isMounted = false;
       clearTimeout(timer);
     };
-  }, [transactions.length, currentTx, prevSummary]); // Only depend on things that indicate a data change
+  }, [transactions.length, currentTx, prevSummary]);
 
   const getIcon = (type: string, isWarning?: boolean) => {
     if (isWarning) return <AlertTriangle className="h-4 w-4 text-rose-500" />;
@@ -129,9 +126,9 @@ export function LifestyleInsights({ transactions }: LifestyleInsightsProps) {
         <div className="space-y-1">
           <CardTitle className="text-lg font-bold flex items-center gap-2">
             <Zap className="h-5 w-5 text-accent animate-pulse" />
-            AI Smart Insights
+            2️⃣ Spending Trend Insights
           </CardTitle>
-          <CardDescription className="text-xs">Behavioral patterns & opportunity costs</CardDescription>
+          <CardDescription className="text-xs">Spotting behavioral patterns and growth trends</CardDescription>
         </div>
         {isLoading && <RefreshCw className="h-4 w-4 animate-spin text-muted-foreground" />}
       </CardHeader>
@@ -139,91 +136,76 @@ export function LifestyleInsights({ transactions }: LifestyleInsightsProps) {
         {isLoading && !lifestyleData && !patternData ? (
           <div className="flex flex-col items-center justify-center py-12 gap-3 text-muted-foreground">
             <Loader2 className="h-8 w-8 animate-spin text-accent/40" />
-            <p className="text-[10px] font-bold uppercase tracking-widest">Running Smart Diagnostics...</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest">Running Trend Diagnostics...</p>
           </div>
         ) : (
-          <div className="grid gap-3">
-            {/* Errors if any */}
-            {(lifestyleData?.error || patternData?.error) && (
-              <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-[10px] text-destructive flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4 shrink-0" />
-                <span>AI service is busy. Showing available insights.</span>
-              </div>
-            )}
-
-            {/* Spending Warnings first */}
-            {patternData?.insights.filter(p => p.isWarning).map((insight, idx) => (
-              <div 
-                key={`warning-${idx}`} 
-                className="group relative p-4 rounded-xl bg-rose-500/5 border border-rose-500/10 hover:bg-rose-500/10 transition-colors animate-in fade-in slide-in-from-right-4 duration-300"
-              >
-                <div className="flex gap-4">
-                  <div className="mt-1 flex-shrink-0 w-8 h-8 rounded-lg bg-background flex items-center justify-center border border-rose-500/20 soft-shadow">
-                    <AlertTriangle className="h-4 w-4 text-rose-500" />
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-xs font-bold leading-relaxed text-rose-600 dark:text-rose-400">
-                      {insight.patternDescription}
-                    </p>
-                    <p className="text-[10px] text-muted-foreground font-medium leading-normal italic">
-                      Action: {insight.recommendation}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            ))}
-
-            {/* Lifestyle Insights */}
-            {lifestyleData?.insights.map((insight, idx) => (
-              <div 
-                key={`lifestyle-${idx}`} 
-                className="group relative p-4 rounded-xl bg-accent/5 border border-accent/10 hover:bg-accent/10 transition-colors animate-in fade-in slide-in-from-right-4 duration-300"
-                style={{ animationDelay: `${idx * 100}ms` }}
-              >
-                <div className="flex gap-4">
-                  <div className="mt-1 flex-shrink-0 w-8 h-8 rounded-lg bg-background flex items-center justify-center border border-accent/20 soft-shadow">
-                    {getIcon(insight.impactType)}
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-xs font-bold leading-relaxed text-foreground">
-                      {insight.insightText}
-                    </p>
-                    <p className="text-[10px] text-muted-foreground font-medium leading-normal italic">
-                      Tip: {insight.actionableTip}
-                    </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Column 1: Patterns & Warnings */}
+            <div className="space-y-3">
+              <h3 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Pattern Detections</h3>
+              {patternData?.insights.map((insight, idx) => (
+                <div 
+                  key={`pattern-${idx}`} 
+                  className={cn(
+                    "group relative p-4 rounded-xl border transition-all animate-in fade-in slide-in-from-left-4 duration-300",
+                    insight.isWarning ? "bg-rose-500/5 border-rose-500/10 hover:bg-rose-500/10" : "bg-emerald-500/5 border-emerald-500/10 hover:bg-emerald-500/10"
+                  )}
+                >
+                  <div className="flex gap-4">
+                    <div className={cn(
+                      "mt-1 flex-shrink-0 w-8 h-8 rounded-lg bg-background flex items-center justify-center border soft-shadow",
+                      insight.isWarning ? "border-rose-500/20" : "border-emerald-500/20"
+                    )}>
+                      {insight.isWarning ? <ArrowUpRight className="h-4 w-4 text-rose-500" /> : <ArrowDownRight className="h-4 w-4 text-emerald-500" />}
+                    </div>
+                    <div className="space-y-1">
+                      <p className={cn("text-xs font-bold leading-relaxed", insight.isWarning ? "text-rose-600 dark:text-rose-400" : "text-emerald-600 dark:text-emerald-400")}>
+                        {insight.patternDescription}
+                      </p>
+                      <p className="text-[10px] text-muted-foreground font-medium leading-normal italic">
+                        {insight.recommendation}
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))}
+              {(!patternData?.insights || patternData.insights.length === 0) && (
+                <div className="p-8 text-center border border-dashed rounded-xl opacity-30">
+                  <p className="text-[10px] font-bold uppercase tracking-widest">Monitoring spending...</p>
+                </div>
+              )}
+            </div>
 
-            {/* Neutral pattern insights */}
-            {patternData?.insights.filter(p => !p.isWarning).map((insight, idx) => (
-              <div 
-                key={`pattern-${idx}`} 
-                className="group relative p-4 rounded-xl bg-emerald-500/5 border border-emerald-500/10 hover:bg-emerald-500/10 transition-colors animate-in fade-in slide-in-from-right-4 duration-300"
-              >
-                <div className="flex gap-4">
-                  <div className="mt-1 flex-shrink-0 w-8 h-8 rounded-lg bg-background flex items-center justify-center border border-emerald-500/20 soft-shadow">
-                    <ShieldCheck className="h-4 w-4 text-emerald-500" />
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-xs font-bold leading-relaxed text-emerald-600 dark:text-emerald-400">
-                      {insight.patternDescription}
-                    </p>
-                    <p className="text-[10px] text-muted-foreground font-medium leading-normal">
-                      {insight.recommendation}
-                    </p>
+            {/* Column 2: Lifestyle & Opportunity Costs */}
+            <div className="space-y-3">
+              <h3 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Opportunity Costs</h3>
+              {lifestyleData?.insights.map((insight, idx) => (
+                <div 
+                  key={`lifestyle-${idx}`} 
+                  className="group relative p-4 rounded-xl bg-primary/5 border border-primary/10 hover:bg-primary/10 transition-colors animate-in fade-in slide-in-from-right-4 duration-300"
+                  style={{ animationDelay: `${idx * 100}ms` }}
+                >
+                  <div className="flex gap-4">
+                    <div className="mt-1 flex-shrink-0 w-8 h-8 rounded-lg bg-background flex items-center justify-center border border-primary/20 soft-shadow">
+                      {getIcon(insight.impactType)}
+                    </div>
+                    <div className="space-y-1">
+                      <p className="text-xs font-bold leading-relaxed text-foreground">
+                        {insight.insightText}
+                      </p>
+                      <p className="text-[10px] text-muted-foreground font-medium leading-normal">
+                        Tip: {insight.actionableTip}
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-
-            {!isLoading && !lifestyleData?.insights.length && !patternData?.insights.length && (
-              <div className="flex flex-col items-center justify-center py-10 text-center opacity-40">
-                <Sparkles className="h-10 w-10 mb-2" />
-                <p className="text-[10px] font-bold uppercase tracking-widest">Learning your habits...</p>
-              </div>
-            )}
+              ))}
+              {(!lifestyleData?.insights || lifestyleData.insights.length === 0) && (
+                <div className="p-8 text-center border border-dashed rounded-xl opacity-30">
+                  <p className="text-[10px] font-bold uppercase tracking-widest">Calculating comparisons...</p>
+                </div>
+              )}
+            </div>
           </div>
         )}
       </CardContent>

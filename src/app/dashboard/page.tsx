@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useMemo } from 'react';
@@ -9,6 +10,7 @@ import { DailySpendingChart } from '@/components/dashboard/daily-spending-chart'
 import { SavingsGauge } from '@/components/dashboard/savings-gauge';
 import { SmartInsights } from '@/components/dashboard/smart-insights';
 import { DailyChallenge } from '@/components/dashboard/daily-challenge';
+import { LifestyleInsights } from '@/components/dashboard/lifestyle-insights';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Loader2, ShieldCheck, Activity, ArrowDownCircle, AlertTriangle, Target, ArrowRight, Zap, TrendingUp, Wallet } from 'lucide-react';
@@ -123,7 +125,7 @@ export default function Dashboard() {
         </div>
 
         {/* Overspending Alert */}
-        {stats.currentMonthSpent > 10000 && (
+        {stats.currentMonthSpent > (overview?.globalMonthlyBudget || 10000) && (
           <div className="bg-rose-600 text-white rounded-[2rem] p-6 flex items-center gap-4 soft-shadow animate-in zoom-in-95 duration-500">
             <div className="bg-white/20 p-3 rounded-2xl">
               <AlertTriangle className="h-6 w-6" />
@@ -131,7 +133,7 @@ export default function Dashboard() {
             <div className="flex-1">
               <h3 className="text-sm font-black uppercase tracking-widest">Spending Alert</h3>
               <p className="text-xs font-medium opacity-90 leading-relaxed">
-                Warning: Your monthly outflow has crossed the ₹10,000 threshold. Current: ₹{stats.currentMonthSpent.toLocaleString('en-IN')}
+                Warning: Your monthly outflow has crossed your budget threshold. Current: ₹{stats.currentMonthSpent.toLocaleString('en-IN')}
               </p>
             </div>
           </div>
@@ -144,7 +146,7 @@ export default function Dashboard() {
             <div className="space-y-4">
               <div className="flex items-center gap-2 opacity-90">
                 <Target className="h-5 w-5" />
-                <span className="text-[11px] font-bold uppercase tracking-[0.2em]">Monthly Spending Limit (Budget)</span>
+                <span className="text-[11px] font-bold uppercase tracking-[0.2em]">Monthly Spending Limit</span>
               </div>
               <div className="flex flex-col sm:flex-row sm:items-baseline gap-4">
                 <span className="text-5xl sm:text-7xl font-black tracking-tighter">
@@ -206,6 +208,15 @@ export default function Dashboard() {
             </div>
             <SmartInsights transactions={transactions || []} />
           </div>
+        </section>
+
+        {/* AI Lifestyle & Trend Insights */}
+        <section className="space-y-4">
+          <div className="flex items-center gap-2 px-1">
+            <Zap className="h-4 w-4 text-accent" />
+            <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">AI Insights: Spending Trend Insights</h2>
+          </div>
+          <LifestyleInsights transactions={transactions || []} />
         </section>
 
         {/* Daily Spending Zone */}

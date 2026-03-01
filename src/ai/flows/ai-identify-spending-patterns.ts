@@ -23,7 +23,7 @@ export type IdentifySpendingPatternsInput = z.infer<typeof IdentifySpendingPatte
 
 const SpendingPatternInsightSchema = z.object({
   category: z.string().optional().describe('The category associated with the spending pattern.'),
-  patternDescription: z.string().describe('Describe the behavior.'),
+  patternDescription: z.string().describe('Describe the behavior. Example: "You spent 10% more on food than last month".'),
   isWarning: z.boolean().describe('Whether this is a negative overspending warning.'),
   recommendation: z.string().describe('Actionable suggestion.'),
 });
@@ -52,13 +52,15 @@ Current Transactions:
 {{/each}}
 
 {{#if previousSpendingSummary}}
-Historical Data:
+Historical Data (Previous Month):
 {{#each previousSpendingSummary}}
 - Category: {{{category}}}, Total Spent: ₹{{{amount}}}
 {{/each}}
 {{/if}}
 
-Identify significant spending increases (>20%) or unusual behavior.`,
+Identify significant spending changes. If previous data exists, calculate percentage changes. 
+Example Insight: "You're spending 15% more on Dining Out than last month."
+Focus on spotting patterns that help users save money.`,
 });
 
 const identifySpendingPatternsFlow = ai.defineFlow(
