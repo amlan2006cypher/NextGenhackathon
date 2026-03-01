@@ -156,7 +156,7 @@ export function SmartInsights({ transactions }: SmartInsightsProps) {
             {getFriendlyCategory(insights.highestCategory.name)}
           </div>
           <div className="text-[11px] text-muted-foreground mt-1 font-bold tracking-tight">
-            ₹<CountUp end={insights.highestCategory.amount} duration={800} /> impact recorded
+            ₹<CountUp end={insights.highestCategory.amount} duration={800} /> money spent
           </div>
         </CardContent>
       </Card>
