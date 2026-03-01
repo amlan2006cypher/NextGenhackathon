@@ -3,8 +3,8 @@
 
 import { useMemo, useState, useEffect } from 'react';
 import {
-  LineChart,
-  Line,
+  AreaChart,
+  Area,
   BarChart,
   Bar,
   XAxis,
@@ -45,7 +45,6 @@ export function DailySpendingChart({ transactions }: DailySpendingChartProps) {
     setIsMounted(true);
   }, []);
 
-  // Generate last 6 months for the selector
   const monthOptions = useMemo(() => {
     return Array.from({ length: 6 }).map((_, i) => {
       const date = subMonths(new Date(), i);
@@ -57,8 +56,7 @@ export function DailySpendingChart({ transactions }: DailySpendingChartProps) {
     });
   }, []);
 
-  // Calculate daily spending for the line chart
-  const lineData = useMemo(() => {
+  const dailyData = useMemo(() => {
     if (!transactions || !isMounted) return [];
 
     const [year, month] = selectedMonthDate.split('-').map(Number);
@@ -85,7 +83,6 @@ export function DailySpendingChart({ transactions }: DailySpendingChartProps) {
     });
   }, [transactions, selectedMonthDate, isMounted]);
 
-  // Calculate category-wise breakdown for the bar chart
   const barData = useMemo(() => {
     if (!transactions || !isMounted) return [];
 
@@ -112,7 +109,7 @@ export function DailySpendingChart({ transactions }: DailySpendingChartProps) {
   const currentMonthLabel = monthOptions.find(m => m.value === selectedMonthDate)?.label || 'Current Month';
 
   return (
-    <Card className="shadow-sm border-none bg-card hover:shadow-lg transition-all duration-500">
+    <Card className="shadow-sm border-none bg-card hover:shadow-lg transition-all duration-500 rounded-[1.5rem] overflow-hidden">
       <CardHeader className="flex flex-col lg:flex-row items-start lg:items-center justify-between space-y-4 lg:space-y-0 pb-2">
         <div className="space-y-1">
           <CardTitle className="text-lg font-bold flex items-center gap-2">
@@ -124,7 +121,7 @@ export function DailySpendingChart({ transactions }: DailySpendingChartProps) {
         </div>
         <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
           <Tabs value={view} onValueChange={setView} className="w-auto">
-            <TabsList className="grid w-full grid-cols-2 h-9 bg-muted/30">
+            <TabsList className="grid w-full grid-cols-2 h-9 bg-muted/30 p-1">
               <TabsTrigger value="line" className="text-[10px] font-bold uppercase tracking-widest gap-2">
                 <LineIcon className="h-3.5 w-3.5" /> Daily
               </TabsTrigger>
@@ -152,50 +149,78 @@ export function DailySpendingChart({ transactions }: DailySpendingChartProps) {
         </div>
       </CardHeader>
       <CardContent>
-        <div className="h-[280px] w-full mt-4">
+        <div className="h-[300px] w-full mt-4">
           <ResponsiveContainer width="100%" height="100%">
             {view === 'line' ? (
-              <LineChart data={lineData} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--muted))" opacity={0.4} />
+              <AreaChart data={dailyData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="lineGradient" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="hsl(var(--primary))" />
+                    <stop offset="100%" stopColor="hsl(var(--accent))" />
+                  </linearGradient>
+                  <linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.15} />
+                    <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--muted))" opacity={0.1} />
                 <XAxis 
                   dataKey="dayNumber" 
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }}
-                  interval={Math.floor(lineData.length / 7)}
+                  tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))', fontWeight: 500 }}
+                  interval={Math.floor(dailyData.length / 8)}
+                  dy={10}
                 />
                 <YAxis 
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }}
+                  tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))', fontWeight: 500 }}
                   tickFormatter={(value) => `₹${value >= 1000 ? (value / 1000).toFixed(0) + 'k' : value}`}
+                  dx={-10}
                 />
                 <Tooltip 
+                  cursor={{ stroke: 'hsl(var(--primary))', strokeWidth: 1, strokeDasharray: '4 4' }}
                   content={({ active, payload }) => {
                     if (active && payload && payload.length) {
                       return (
-                        <div className="bg-popover border p-3 rounded-lg shadow-xl text-xs border-primary/20">
-                          <p className="font-bold text-muted-foreground mb-1 uppercase tracking-widest">{payload[0].payload.date}</p>
-                          <p className="text-primary font-black text-sm">₹{payload[0].value?.toLocaleString('en-IN')}</p>
+                        <div className="bg-background/95 backdrop-blur-md border border-primary/20 p-3 rounded-2xl shadow-2xl text-xs min-w-[120px] animate-in fade-in zoom-in-95">
+                          <div className="flex items-center gap-2 mb-1.5 pb-1.5 border-b border-border/50">
+                            <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                            <p className="font-bold text-muted-foreground uppercase tracking-widest text-[9px]">
+                              {payload[0].payload.date}
+                            </p>
+                          </div>
+                          <p className="text-primary font-black text-sm">
+                            ₹{payload[0].value?.toLocaleString('en-IN')}
+                          </p>
                         </div>
                       );
                     }
                     return null;
                   }}
                 />
-                <Line
+                <Area
                   type="monotone"
                   dataKey="amount"
-                  stroke="hsl(var(--primary))"
-                  strokeWidth={3}
-                  dot={{ r: 0 }}
-                  activeDot={{ r: 6, strokeWidth: 0, fill: 'hsl(var(--primary))' }}
-                  animationDuration={600}
+                  stroke="url(#lineGradient)"
+                  strokeWidth={4}
+                  fill="url(#areaGradient)"
+                  animationDuration={1000}
+                  animationEasing="ease-in-out"
+                  activeDot={{ 
+                    r: 6, 
+                    strokeWidth: 4, 
+                    stroke: 'hsl(var(--background))', 
+                    fill: 'hsl(var(--primary))',
+                    className: "filter drop-shadow-[0_0_8px_rgba(var(--primary),0.5)]"
+                  }}
+                  dot={false}
                 />
-              </LineChart>
+              </AreaChart>
             ) : (
-              <BarChart data={barData} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--muted))" opacity={0.4} />
+              <BarChart data={barData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--muted))" opacity={0.1} />
                 <XAxis 
                   dataKey="name" 
                   axisLine={false}
@@ -203,21 +228,30 @@ export function DailySpendingChart({ transactions }: DailySpendingChartProps) {
                   tick={{ fontSize: 9, fill: 'hsl(var(--muted-foreground))', fontWeight: 'bold' }}
                   interval={0}
                   tickFormatter={(value) => value.length > 8 ? `${value.substring(0, 8)}...` : value}
+                  dy={10}
                 />
                 <YAxis 
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }}
+                  tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))', fontWeight: 500 }}
                   tickFormatter={(value) => `₹${value >= 1000 ? (value / 1000).toFixed(0) + 'k' : value}`}
+                  dx={-10}
                 />
                 <Tooltip 
-                  cursor={{ fill: 'hsl(var(--primary))', opacity: 0.05 }}
+                  cursor={{ fill: 'hsl(var(--primary))', opacity: 0.03 }}
                   content={({ active, payload }) => {
                     if (active && payload && payload.length) {
                       return (
-                        <div className="bg-popover border p-3 rounded-lg shadow-xl text-xs border-primary/20">
-                          <p className="font-bold text-muted-foreground mb-1 uppercase tracking-widest">{payload[0].payload.name}</p>
-                          <p className="text-primary font-black text-sm">₹{payload[0].value?.toLocaleString('en-IN')}</p>
+                        <div className="bg-background/95 backdrop-blur-md border border-primary/20 p-3 rounded-2xl shadow-2xl text-xs min-w-[120px] animate-in fade-in zoom-in-95">
+                          <div className="flex items-center gap-2 mb-1.5 pb-1.5 border-b border-border/50">
+                            <div className="w-1.5 h-1.5 rounded-full bg-accent" />
+                            <p className="font-bold text-muted-foreground uppercase tracking-widest text-[9px]">
+                              {payload[0].payload.name}
+                            </p>
+                          </div>
+                          <p className="text-primary font-black text-sm">
+                            ₹{payload[0].value?.toLocaleString('en-IN')}
+                          </p>
                         </div>
                       );
                     }
@@ -226,13 +260,15 @@ export function DailySpendingChart({ transactions }: DailySpendingChartProps) {
                 />
                 <Bar 
                   dataKey="amount" 
-                  radius={[4, 4, 0, 0]}
-                  animationDuration={600}
+                  radius={[6, 6, 0, 0]}
+                  animationDuration={800}
+                  barSize={30}
                 >
                   {barData.map((entry, index) => (
                     <Cell 
                       key={`cell-${index}`} 
                       fill={COLORS[index % COLORS.length]} 
+                      className="transition-all duration-300 hover:opacity-80"
                     />
                   ))}
                 </Bar>
