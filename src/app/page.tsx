@@ -185,7 +185,7 @@ export default function LandingPage() {
                 </div>
 
                 <Button 
-                  className="w-full h-14 font-bold text-sm bg-[radial-gradient(circle,_at_center,_hsl(173_100%_40%),_hsl(221_83%_53%))] hover:scale-[1.02] active:scale-[0.98] text-white rounded-2xl shadow-xl shadow-blue-600/20 transition-all duration-300 group mt-4 overflow-hidden relative border-none" 
+                  className="w-full h-14 font-bold text-sm bg-[radial-gradient(circle,_at_center,_#2dd4bf,_#3b82f6)] hover:scale-[1.02] active:scale-[0.98] text-white rounded-2xl shadow-xl shadow-blue-600/20 transition-all duration-300 group mt-4 overflow-hidden relative border-none" 
                   type="submit" 
                   disabled={isProcessing}
                 >
@@ -235,7 +235,7 @@ export default function LandingPage() {
       </section>
 
       {/* SECTION 2: DETAILED FEATURES */}
-      <section className="py-24 px-4 bg-white">
+      <section className="pt-24 pb-8 px-4 bg-white">
         <div className="container mx-auto max-w-6xl space-y-16">
           <div className="text-center space-y-4">
             <h2 className="text-xs font-black uppercase tracking-[0.4em] text-blue-600">The BeKanjoos Advantage</h2>
@@ -314,9 +314,9 @@ export default function LandingPage() {
       </section>
 
       {/* SECTION 3: GET STARTED CTA */}
-      <section className="py-24 px-4 bg-[#F8FAFC]">
+      <section className="pt-8 pb-24 px-4 bg-[#F8FAFC]">
         <div className="container mx-auto max-w-5xl">
-          <div className="bg-[#0F172A] rounded-[2.5rem] p-12 sm:p-20 text-white soft-shadow text-center space-y-10 relative overflow-hidden">
+          <div className="bg-[radial-gradient(circle_at_center,_#3730A3_0%,_#1E1B4B_100%)] rounded-[2.5rem] p-12 sm:p-20 text-white soft-shadow text-center space-y-10 relative overflow-hidden">
             {/* Subtle Noise Texture Overlay */}
             <div className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-overlay" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3%3Cfilter id='noiseFilter'%3%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3%3C/filter%3%23rect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3%3C/svg%3")` }} />
             
@@ -358,7 +358,7 @@ export default function LandingPage() {
       </section>
 
       {/* FINAL FOOTER */}
-      <footer className="py-12 border-t border-slate-200 bg-white">
+      <footer className="py-8 border-t border-slate-200 bg-white">
         <div className="container mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-2">
             <span className="font-bold tracking-tighter text-xl">BeKanjoos</span>
