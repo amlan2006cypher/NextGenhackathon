@@ -27,6 +27,7 @@ import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'fire
 import { useToast } from '@/hooks/use-toast';
 import { BKLogo } from '@/components/brand/bk-logo';
 import { cn } from '@/lib/utils';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 export default function LandingPage() {
   const router = useRouter();
@@ -129,7 +130,8 @@ export default function LandingPage() {
         <div className="pointer-events-auto">
           <BKLogo size={48} className="items-start" />
         </div>
-        <div className="pointer-events-auto">
+        <div className="pointer-events-auto flex items-center gap-4">
+          <ThemeToggle />
           <Button 
             variant="ghost" 
             className="font-bold text-xs uppercase tracking-widest hidden sm:flex"
@@ -358,7 +360,7 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="py-12 border-t border-slate-100 dark:border-background text-center">
+      <footer className="py-12 border-t border-background dark:border-background text-center">
         <div className="container mx-auto px-4 flex flex-col items-center gap-6">
           <BKLogo size={32} />
           <div className="flex gap-8 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
