@@ -6,8 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Plus, Sparkles, Loader2 } from 'lucide-react';
-import { aiCategorizeTransaction } from '@/ai/flows/ai-categorize-transaction-flow';
+import { Plus, Loader2 } from 'lucide-react';
 import { useUser, useFirestore, setDocumentNonBlocking } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
@@ -22,7 +21,6 @@ export function AddTransactionDialog({ triggerClassName }: AddTransactionDialogP
   const db = useFirestore();
   const { toast } = useToast();
   const [isOpen, setIsOpen] = useState(false);
-  const [isCategorizing, setIsCategorizing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [formData, setFormData] = useState({
     description: '',
@@ -30,51 +28,6 @@ export function AddTransactionDialog({ triggerClassName }: AddTransactionDialogP
     category: '',
     date: new Date().toISOString().split('T')[0]
   });
-
-  const handleCategorize = async () => {
-    if (!formData.description) {
-      toast({
-        variant: "destructive",
-        title: "Description required",
-        description: "Please enter a description first."
-      });
-      return;
-    }
-    
-    setIsCategorizing(true);
-    try {
-      const amountValue = parseFloat(formData.amount) || 0;
-      const result = await aiCategorizeTransaction({
-        description: formData.description,
-        amount: amountValue
-      });
-
-      if (result.error) {
-        toast({
-          variant: "destructive",
-          title: "AI is busy",
-          description: result.error
-        });
-      } else if (result.category) {
-        setFormData(prev => ({ 
-          ...prev, 
-          category: result.category || ''
-        }));
-        toast({
-          title: "Categorized!",
-          description: `AI suggested: ${result.category}`
-        });
-      }
-    } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Categorization failed",
-        description: "Could not reach the AI service."
-      });
-    } finally {
-      setIsCategorizing(false);
-    }
-  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -210,27 +163,13 @@ export function AddTransactionDialog({ triggerClassName }: AddTransactionDialogP
             </div>
             <div className="grid gap-2 relative">
               <Label htmlFor="category" className="font-semibold">Category</Label>
-              <div className="flex gap-2">
-                <Input
-                  id="category"
-                  placeholder="e.g. Dining Out"
-                  value={formData.category}
-                  onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
-                  required
-                  className="flex-1"
-                />
-                <Button
-                  type="button"
-                  size="icon"
-                  variant="outline"
-                  onClick={handleCategorize}
-                  disabled={isCategorizing || !formData.description}
-                  className="shrink-0 hover:bg-primary/5 border-primary/20"
-                  title="Auto-categorize"
-                >
-                  {isCategorizing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 text-primary" />}
-                </Button>
-              </div>
+              <Input
+                id="category"
+                placeholder="e.g. Dining Out"
+                value={formData.category}
+                onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
+                required
+              />
             </div>
           </div>
           <DialogFooter className="pt-4">

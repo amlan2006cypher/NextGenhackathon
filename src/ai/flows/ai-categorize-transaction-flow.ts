@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview This file implements an AI flow to automatically categorize financial transactions.
@@ -73,7 +74,7 @@ const aiCategorizeTransactionFlow = ai.defineFlow(
       const isQuotaError = error.message?.includes('429') || error.message?.includes('RESOURCE_EXHAUSTED');
       return {
         error: isQuotaError 
-          ? "AI service is currently at capacity. Please enter category manually." 
+          ? "AI Rate Limit Reached: The Gemini API is temporarily busy. Please try again in 60 seconds." 
           : (error.message || "Failed to categorize transaction"),
         category: 'Miscellaneous'
       };

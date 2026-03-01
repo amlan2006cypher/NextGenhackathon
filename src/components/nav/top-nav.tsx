@@ -50,7 +50,8 @@ export function TopNav() {
 
   const displayName = useMemo(() => {
     const rawName = user?.displayName || user?.email?.split('@')[0] || 'User';
-    return rawName.toLowerCase().split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+    const firstName = rawName.split(' ')[0];
+    return firstName.charAt(0).toUpperCase() + firstName.slice(1).toLowerCase();
   }, [user]);
 
   return (

@@ -6,12 +6,11 @@ import { TopNav } from '@/components/nav/top-nav';
 import { SpendingSummary } from '@/components/dashboard/spending-summary';
 import { MonthlyTrendChart } from '@/components/dashboard/monthly-trend-chart';
 import { DailySpendingChart } from '@/components/dashboard/daily-spending-chart';
-import { LifestyleInsights } from '@/components/dashboard/lifestyle-insights';
 import { SmartInsights } from '@/components/dashboard/smart-insights';
 import { SavingsGauge } from '@/components/dashboard/savings-gauge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Receipt, TrendingUp, Loader2, Target, Zap, ShieldCheck, ArrowUpRight, ArrowDownRight, Wallet, Activity } from 'lucide-react';
+import { Receipt, TrendingUp, Loader2, Target, ShieldCheck, Activity, Wallet } from 'lucide-react';
 import { AddTransactionDialog } from '@/components/transactions/add-transaction-dialog';
 import { EditGoalsDialog } from '@/components/dashboard/edit-goals-dialog';
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
@@ -55,8 +54,33 @@ export default function Dashboard() {
 
   const displayName = useMemo(() => {
     const rawName = user?.displayName || user?.email?.split('@')[0] || 'User';
-    return rawName.toLowerCase().split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+    const firstName = rawName.split(' ')[0];
+    return firstName.charAt(0).toUpperCase() + firstName.slice(1).toLowerCase();
   }, [user]);
+
+  const getCategoryColor = (category: string) => {
+    const cat = (category || 'Misc').toLowerCase();
+    if (cat.includes('grocer')) return 'bg-emerald-100 text-emerald-700 border-emerald-200';
+    if (cat.includes('din') || cat.includes('food')) return 'bg-orange-100 text-orange-700 border-orange-200';
+    if (cat.includes('util')) return 'bg-blue-100 text-blue-700 border-blue-200';
+    if (cat.includes('rent') || cat.includes('mort')) return 'bg-indigo-100 text-indigo-700 border-indigo-200';
+    if (cat.includes('transp')) return 'bg-slate-100 text-slate-700 border-slate-200';
+    if (cat.includes('shop')) return 'bg-pink-100 text-pink-700 border-pink-200';
+    if (cat.includes('entert')) return 'bg-purple-100 text-purple-700 border-purple-200';
+    if (cat.includes('health')) return 'bg-rose-100 text-rose-700 border-rose-200';
+    if (cat.includes('edu')) return 'bg-cyan-100 text-cyan-700 border-cyan-200';
+    if (cat.includes('trav')) return 'bg-teal-100 text-teal-700 border-teal-200';
+    if (cat.includes('insur')) return 'bg-amber-100 text-amber-700 border-amber-200';
+    if (cat.includes('salary') || cat.includes('income')) return 'bg-lime-100 text-lime-700 border-lime-200';
+    if (cat.includes('invest')) return 'bg-violet-100 text-violet-700 border-violet-200';
+    if (cat.includes('subs')) return 'bg-sky-100 text-sky-700 border-sky-200';
+    if (cat.includes('debt')) return 'bg-slate-200 text-slate-800 border-slate-300';
+    if (cat.includes('gift')) return 'bg-fuchsia-100 text-fuchsia-700 border-fuchsia-200';
+    if (cat.includes('pet')) return 'bg-yellow-100 text-yellow-700 border-yellow-200';
+    if (cat.includes('home')) return 'bg-zinc-100 text-zinc-700 border-zinc-200';
+    if (cat.includes('personal')) return 'bg-rose-50 text-rose-600 border-rose-100';
+    return 'bg-muted text-muted-foreground border-border';
+  };
 
   const financialStats = useMemo(() => {
     if (!transactions) return { 
@@ -106,74 +130,57 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-12 subtle-gradient">
+    <div className="min-h-screen bg-background pb-12">
       <TopNav />
       <main className="container mx-auto px-4 py-8 space-y-8 animate-in fade-in duration-500">
         
-        {/* Personalized Greeting Section */}
+        {/* Greeting */}
         <div className="space-y-1">
-          <h1 className="text-3xl font-black tracking-tight text-foreground">
+          <h1 className="text-3xl font-black tracking-tight text-blue-600">
             Hello, {displayName}
           </h1>
           <p className="text-muted-foreground text-[13px] font-medium">
-            Here&apos;s your financial overview today.
+            Here's your financial overview today.
           </p>
         </div>
 
-        {/* Hero Savings Panel - Medium Size */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-primary via-indigo-600 to-accent text-primary-foreground rounded-[2rem] shadow-xl transition-all duration-500 p-8 sm:p-10">
+        {/* Hero Section */}
+        <div className="relative overflow-hidden bg-gradient-to-br from-primary via-indigo-600 to-indigo-700 text-primary-foreground rounded-[2rem] soft-shadow p-8 sm:p-10">
           <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-16 -mt-16 blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-48 h-48 bg-teal-400/10 rounded-full -ml-8 -mb-8 blur-2xl pointer-events-none" />
-          
           <div className="relative flex flex-col gap-8">
             <div className="space-y-1">
               <div className="flex items-center gap-2 opacity-90">
                 <ShieldCheck className="h-4 w-4" />
-                <span className="text-[10px] font-bold uppercase tracking-[0.2em]">Monthly Safety Margin</span>
+                <span className="text-[10px] font-bold uppercase tracking-[0.2em]">Safety Margin</span>
               </div>
               <div className="flex items-baseline gap-3">
                 <span className="text-4xl sm:text-6xl font-black tracking-tighter">
                   ₹<CountUp end={financialStats.safetyMargin} duration={500} />
                 </span>
                 <Badge variant="secondary" className="bg-white/20 text-white border-none text-xs font-bold px-2 py-0.5">
-                  {financialStats.safetyMargin >= financialStats.targetSafetyMargin ? 'Optimal' : 'Low Buffer'}
+                  {financialStats.safetyMargin >= (overview?.targetSafetyMargin || 0) ? 'Healthy' : 'Low Buffer'}
                 </Badge>
               </div>
-              <p className="text-sm opacity-80 font-medium max-w-md">
-                You have ₹{financialStats.safetyMargin.toLocaleString('en-IN')} remaining of your ₹{financialStats.totalBudget.toLocaleString('en-IN')} ceiling.
-              </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="flex flex-col justify-center bg-white/10 backdrop-blur-xl p-4 rounded-2xl border border-white/10 soft-shadow group hover:bg-white/15 transition-all">
-                <div className="flex items-center gap-2 mb-1">
-                  <ArrowUpRight className="h-3 w-3 text-accent" />
-                  <span className="text-[9px] font-bold uppercase tracking-widest opacity-80">Total Inflow</span>
-                </div>
-                <span className="text-xl font-black tabular-nums">
-                  ₹<CountUp end={financialStats.totalIncome} duration={500} />
-                </span>
+              <div className="flex flex-col justify-center bg-white/10 backdrop-blur-xl p-4 rounded-2xl border border-white/10 shadow-lg">
+                <span className="text-[9px] font-bold uppercase tracking-widest opacity-80 mb-1">Inflow</span>
+                <span className="text-xl font-black">₹<CountUp end={financialStats.totalIncome} duration={500} /></span>
               </div>
-
-              <div className="flex flex-col justify-center bg-white/10 backdrop-blur-xl p-4 rounded-2xl border border-white/10 soft-shadow group hover:bg-white/15 transition-all">
-                <div className="flex items-center gap-2 mb-1">
-                  <ArrowDownRight className="h-3 w-3 text-rose-300" />
-                  <span className="text-[9px] font-bold uppercase tracking-widest opacity-80">Total Outflow</span>
-                </div>
-                <span className="text-xl font-black tabular-nums">
-                  ₹<CountUp end={financialStats.totalSpent} duration={500} />
-                </span>
+              <div className="flex flex-col justify-center bg-white/10 backdrop-blur-xl p-4 rounded-2xl border border-white/10 shadow-lg">
+                <span className="text-[9px] font-bold uppercase tracking-widest opacity-80 mb-1">Outflow</span>
+                <span className="text-xl font-black">₹<CountUp end={financialStats.totalSpent} duration={500} /></span>
               </div>
-              
               <div className="lg:col-span-2 flex items-center gap-3">
-                <EditGoalsDialog triggerClassName="flex-1 bg-white text-primary border-none hover:bg-white/90 soft-shadow h-12 font-bold text-xs rounded-2xl" />
-                <AddTransactionDialog triggerClassName="flex-1 bg-white text-primary border-none hover:bg-white/90 soft-shadow h-12 font-bold text-xs rounded-2xl" />
+                <EditGoalsDialog triggerClassName="flex-1 bg-white text-primary border-none hover:bg-white/90 shadow-lg h-12 font-bold text-xs rounded-2xl" />
+                <AddTransactionDialog triggerClassName="flex-1 bg-white text-primary border-none hover:bg-white/90 shadow-lg h-12 font-bold text-xs rounded-2xl" />
               </div>
             </div>
           </div>
         </div>
 
-        {/* Smart Indicators Section */}
+        {/* Local Insights */}
         <section className="space-y-4">
           <div className="flex items-center gap-2 px-1">
             <Activity className="h-4 w-4 text-primary" />
@@ -190,15 +197,11 @@ export default function Dashboard() {
                 <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Budget Velocity</p>
                 <Target className="h-4 w-4 text-primary" />
               </div>
-              <div className="text-2xl font-black">
-                ₹<CountUp end={financialStats.totalBudget} duration={500} />
-              </div>
+              <div className="text-2xl font-black">₹<CountUp end={financialStats.totalBudget} duration={500} /></div>
               <div className="mt-6 space-y-2">
                 <div className="flex justify-between text-[10px] font-bold uppercase text-muted-foreground">
-                  <span>Consumption</span>
-                  <span className={cn(financialStats.totalSpent / financialStats.totalBudget > 0.9 ? "text-destructive" : "text-primary")}>
-                    {financialStats.totalBudget > 0 ? Math.round((financialStats.totalSpent / financialStats.totalBudget) * 100) : 0}%
-                  </span>
+                  <span>Usage</span>
+                  <span>{financialStats.totalBudget > 0 ? Math.round((financialStats.totalSpent / financialStats.totalBudget) * 100) : 0}%</span>
                 </div>
                 <Progress value={Math.min(100, financialStats.totalBudget > 0 ? (financialStats.totalSpent / financialStats.totalBudget) * 100 : 0)} className="h-2" />
               </div>
@@ -211,14 +214,10 @@ export default function Dashboard() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Liquid Target</p>
-                <ShieldCheck className="h-4 w-4 text-green-500" />
+                <ShieldCheck className="h-4 w-4 text-emerald-500" />
               </div>
-              <div className="text-2xl font-black">
-                ₹<CountUp end={financialStats.targetSafetyMargin} duration={500} />
-              </div>
-              <p className="text-[10px] text-muted-foreground mt-4 uppercase font-bold tracking-tighter">
-                Monthly survival buffer goal.
-              </p>
+              <div className="text-2xl font-black">₹<CountUp end={financialStats.targetSafetyMargin} duration={500} /></div>
+              <p className="text-[10px] text-muted-foreground mt-4 uppercase font-bold tracking-tighter italic">Monthly survival buffer.</p>
             </CardContent>
           </Card>
 
@@ -228,17 +227,13 @@ export default function Dashboard() {
                 <p className="text-[10px] font-bold uppercase tracking-widest opacity-80">Health Index</p>
                 <Activity className="h-4 w-4 opacity-70" />
               </div>
-              <div className="text-4xl font-black">
-                <CountUp end={Math.round(financialStats.healthScore)} duration={500} />
-              </div>
-              <p className="text-[10px] opacity-70 mt-4 uppercase font-bold tracking-[0.2em]">
-                System Evaluation
-              </p>
+              <div className="text-4xl font-black"><CountUp end={Math.round(financialStats.healthScore)} duration={500} /></div>
+              <p className="text-[10px] opacity-70 mt-4 uppercase font-bold tracking-[0.2em]">Efficiency Score</p>
             </CardContent>
           </Card>
         </div>
 
-        {/* Visualizations Section */}
+        {/* Charts & Activity */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-8">
             <DailySpendingChart transactions={transactions || []} />
@@ -249,31 +244,29 @@ export default function Dashboard() {
           </div>
           
           <div className="space-y-8">
-            <LifestyleInsights transactions={transactions || []} />
-            
-            <Card className="soft-shadow border-none bg-card transition-all duration-500 rounded-[1.5rem] overflow-hidden">
+            <Card className="soft-shadow border-none bg-card rounded-[1.5rem] overflow-hidden">
               <CardHeader className="p-6 border-b border-border/10">
-                <CardTitle className="text-lg font-bold tracking-tight">Activity Log</CardTitle>
+                <CardTitle className="text-lg font-bold">Activity Log</CardTitle>
               </CardHeader>
               <CardContent className="p-0">
                 <div className="divide-y divide-border/50">
-                  {transactions && transactions.length > 0 ? (
-                    transactions.slice(0, 6).map((tx) => (
+                  {transactions?.length ? (
+                    transactions.slice(0, 10).map((tx) => (
                       <div key={tx.id} className="flex items-center justify-between p-5 hover:bg-muted/30 transition-colors gap-4">
                         <div className="flex items-center gap-4 min-w-0 flex-1">
-                          <div className="w-10 h-10 rounded-xl bg-accent/10 text-accent flex items-center justify-center font-bold text-xs uppercase border border-accent/20 shrink-0">
+                          <div className={cn(
+                            "w-10 h-10 rounded-xl flex items-center justify-center font-bold text-xs uppercase border shrink-0 soft-shadow transition-all duration-300",
+                            getCategoryColor(tx.category)
+                          )}>
                             {(tx.category || '??').substring(0, 2)}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="text-sm font-bold truncate leading-tight">{tx.description}</p>
-                            <p className="text-[10px] text-muted-foreground truncate uppercase tracking-widest mt-1 font-medium">{tx.category || 'Uncategorized'}</p>
+                            <p className="text-sm font-bold truncate">{tx.description}</p>
+                            <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-1 font-medium">{tx.category || 'Misc'}</p>
                           </div>
                         </div>
                         <div className="text-right shrink-0">
-                          <p className={cn(
-                            "text-sm font-black tabular-nums",
-                            tx.amount < 0 ? "text-destructive" : "text-green-600"
-                          )}>
+                          <p className={cn("text-sm font-black tabular-nums", tx.amount < 0 ? "text-destructive" : "text-emerald-600")}>
                             {tx.amount < 0 ? '-' : '+'}₹{Math.abs(tx.amount || 0).toLocaleString('en-IN')}
                           </p>
                         </div>
@@ -281,8 +274,7 @@ export default function Dashboard() {
                     ))
                   ) : (
                     <div className="p-12 text-center text-muted-foreground">
-                      <p className="text-[10px] font-bold uppercase tracking-widest opacity-20 mb-2">No activity</p>
-                      <p className="text-sm">Start by adding a transaction.</p>
+                      <p className="text-sm">No activity recorded.</p>
                     </div>
                   )}
                 </div>

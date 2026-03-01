@@ -1,10 +1,7 @@
+
 'use server';
 /**
  * @fileOverview This file implements a Genkit flow for identifying spending patterns and overspending.
- *
- * - aiIdentifySpendingPatterns - A function that analyzes categorized transactions to detect spending patterns.
- * - IdentifySpendingPatternsInput - The input type for the aiIdentifySpendingPatterns function.
- * - IdentifySpendingPatternsOutput - The return type for the aiIdentifySpendingPatterns function.
  */
 
 import { ai } from '@/ai/genkit';
@@ -26,13 +23,13 @@ export type IdentifySpendingPatternsInput = z.infer<typeof IdentifySpendingPatte
 
 const SpendingPatternInsightSchema = z.object({
   category: z.string().optional().describe('The category associated with the spending pattern.'),
-  patternDescription: z.string().describe('Describe the behavior (e.g., "Dining out spend has doubled since last month").'),
-  isWarning: z.boolean().describe('Whether this is a negative overspending warning or just an observation.'),
-  recommendation: z.string().describe('Actionable suggestion to improve financial health.'),
+  patternDescription: z.string().describe('Describe the behavior.'),
+  isWarning: z.boolean().describe('Whether this is a negative overspending warning.'),
+  recommendation: z.string().describe('Actionable suggestion.'),
 });
 
 const IdentifySpendingPatternsOutputSchema = z.object({
-  insights: z.array(SpendingPatternInsightSchema).describe('A list of detected spending patterns and overspending warnings.'),
+  insights: z.array(SpendingPatternInsightSchema).describe('A list of detected spending patterns.'),
   error: z.string().optional().describe('An error message if pattern detection failed.'),
 });
 export type IdentifySpendingPatternsOutput = z.infer<typeof IdentifySpendingPatternsOutputSchema>;
@@ -47,7 +44,7 @@ const prompt = ai.definePrompt({
   name: 'identifySpendingPatternsPrompt',
   input: { schema: IdentifySpendingPatternsInputSchema },
   output: { schema: IdentifySpendingPatternsOutputSchema },
-  prompt: `You are BeKanjoos AI, a proactive financial coach. Your goal is to analyze current spending and compare it to previous month data to detect "overspending warnings". All amounts are in Indian Rupees (₹).
+  prompt: `You are BeKanjoos AI, a proactive financial coach. Analyze current spending and detect overspending warnings. 
 
 Current Transactions:
 {{#each transactions}}
@@ -55,19 +52,13 @@ Current Transactions:
 {{/each}}
 
 {{#if previousSpendingSummary}}
-Historical Data (Previous Month):
+Historical Data:
 {{#each previousSpendingSummary}}
 - Category: {{{category}}}, Total Spent: ₹{{{amount}}}
 {{/each}}
 {{/if}}
 
-Your Task:
-1. Identify if the user is spending significantly more in a specific category compared to the previous month.
-2. If spending has increased by more than 20%, flag it as a warning (isWarning: true).
-3. Provide a helpful, slightly firm "warning" message if they are overspending.
-4. If spending is stable or lower, provide a positive reinforcement insight.
-
-Focus on being proactive. Use the "previousSpendingSummary" as the primary training baseline for what 'normal' looks like for this user.`,
+Identify significant spending increases (>20%) or unusual behavior.`,
 });
 
 const identifySpendingPatternsFlow = ai.defineFlow(
@@ -85,7 +76,7 @@ const identifySpendingPatternsFlow = ai.defineFlow(
       return {
         insights: [],
         error: isQuotaError 
-          ? "AI service is currently at capacity. Spending patterns will refresh soon." 
+          ? "AI Quota Limit: The analysis service is currently refreshing due to high volume. Please wait a minute." 
           : (error.message || "Failed to identify spending patterns")
       };
     }
