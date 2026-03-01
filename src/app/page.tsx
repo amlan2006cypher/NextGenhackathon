@@ -76,23 +76,23 @@ export default function LandingPage() {
             {/* Layered Animated Blobs - Deep Navy to Vibrant Teal */}
             <div className="absolute top-[-10%] left-[-10%] w-[80%] h-[80%] bg-indigo-600/20 rounded-full mix-blend-screen filter blur-3xl opacity-40 animate-blob" />
             <div className="absolute top-[-5%] right-[-10%] w-[70%] h-[70%] bg-blue-600/20 rounded-full mix-blend-screen filter blur-3xl opacity-30 animate-blob animation-delay-2000" />
-            <div className="absolute bottom-[-15%] left-[20%] w-[90%] h-[90%] bg-teal-500/15 rounded-full mix-blend-screen filter blur-3xl opacity-20 animate-blob animation-delay-4000" />
+            <div className="absolute bottom-[-15%] left-[20%] w-[90%] h-[90%] bg-teal-400/15 rounded-full mix-blend-screen filter blur-3xl opacity-20 animate-blob animation-delay-4000" />
             
             <div className="relative z-10 space-y-12">
               <div className="flex items-center gap-3 transition-transform duration-500 ease-out hover:translate-x-1">
                 <div className="w-11 h-11 bg-white/5 backdrop-blur-xl rounded-xl flex items-center justify-center border border-white/10 shadow-2xl group-hover:bg-white/10 transition-colors">
-                  <Wallet className="h-6 w-6 text-blue-400" />
+                  <Wallet className="h-6 w-6 text-blue-500" />
                 </div>
                 <span className="text-2xl font-black tracking-tighter">
                   <span className="text-blue-500">Be</span>
-                  <span className="text-teal-400">Kanjoos</span>
+                  <span className="text-teal-300">Kanjoos</span>
                 </span>
               </div>
               
               <div className="space-y-6 pt-10">
                 <h1 className="text-6xl lg:text-8xl font-black leading-[0.9] tracking-tighter animate-in fade-in slide-in-from-left-4 duration-500 ease-out delay-150">
                   Build <br />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-blue-400 to-teal-400 drop-shadow-sm">Financial</span> <br />
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-blue-400 to-teal-300 drop-shadow-sm">Financial</span> <br />
                   Momentum.
                 </h1>
                 <p className="text-lg text-slate-400 font-medium max-w-[280px] leading-relaxed animate-in fade-in slide-in-from-left-4 duration-500 ease-out delay-200">
@@ -127,7 +127,7 @@ export default function LandingPage() {
           <div className="w-full md:w-1/2 bg-white p-10 lg:p-14 flex flex-col justify-center relative">
             <div className="max-w-sm mx-auto w-full space-y-10 animate-in slide-in-from-right-4 duration-500 ease-out">
               <div className="space-y-3">
-                <h2 className="text-4xl font-black tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-teal-500 pb-1">
+                <h2 className="text-4xl font-black tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-teal-400 pb-1">
                   {authMode === 'login' ? 'Welcome Back' : 'Get Started'}
                 </h2>
                 <p className="text-slate-500 font-medium text-sm">
@@ -171,7 +171,7 @@ export default function LandingPage() {
                 </div>
 
                 <Button 
-                  className="w-full h-14 font-bold text-sm bg-[radial-gradient(circle,_var(--tw-gradient-stops))] from-teal-400 to-blue-600 hover:scale-[1.02] active:scale-[0.98] text-white rounded-2xl shadow-xl shadow-blue-600/20 transition-all duration-300 ease-in-out group mt-4 overflow-hidden relative border-none" 
+                  className="w-full h-14 font-bold text-sm bg-[radial-gradient(circle,_var(--tw-gradient-stops))] from-teal-300 to-blue-600 hover:scale-[1.02] active:scale-[0.98] text-white rounded-2xl shadow-xl shadow-blue-600/20 transition-all duration-300 ease-in-out group mt-4 overflow-hidden relative border-none" 
                   type="submit" 
                   disabled={isProcessing}
                 >
@@ -225,7 +225,7 @@ export default function LandingPage() {
         <div className="container mx-auto max-w-6xl space-y-16">
           <div className="text-center space-y-4">
             <h2 className="text-xs font-black uppercase tracking-[0.4em] text-blue-600">The BeKanjoos Advantage</h2>
-            <h3 className="text-4xl md:text-5xl font-black tracking-tighter">Budgeting built for the <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-teal-500">modern era</span>.</h3>
+            <h3 className="text-4xl md:text-5xl font-black tracking-tighter">Budgeting built for the <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-teal-400">modern era</span>.</h3>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -240,7 +240,7 @@ export default function LandingPage() {
             </div>
 
             <div className="p-8 rounded-[2rem] bg-slate-50 border border-slate-100 soft-shadow hover:-translate-y-2 transition-all duration-300 space-y-6">
-              <div className="w-14 h-14 rounded-2xl bg-teal-500 flex items-center justify-center shadow-lg shadow-teal-500/20">
+              <div className="w-14 h-14 rounded-2xl bg-teal-400 flex items-center justify-center shadow-lg shadow-teal-400/20">
                 <Activity className="h-7 w-7 text-white" />
               </div>
               <div className="space-y-2">
@@ -267,12 +267,12 @@ export default function LandingPage() {
         <div className="container mx-auto max-w-5xl rounded-[3rem] bg-[#0F172A] p-12 md:p-20 text-center relative overflow-hidden soft-shadow">
           {/* Background effects */}
           <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl" />
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-teal-500/10 rounded-full blur-3xl" />
+          <div className="absolute bottom-0 left-0 w-64 h-64 bg-teal-400/10 rounded-full blur-3xl" />
 
           <div className="relative z-10 space-y-8">
             <h2 className="text-3xl md:text-5xl font-black text-white tracking-tighter leading-tight">
               Ready to take total control of your <br className="hidden md:block" />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-teal-400">financial destiny?</span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-teal-300">financial destiny?</span>
             </h2>
             <p className="text-slate-400 text-lg max-w-2xl mx-auto">
               Join thousands of smart spenders who use BeKanjoos to build wealth and gain clarity.
