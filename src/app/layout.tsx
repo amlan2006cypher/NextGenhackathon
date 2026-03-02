@@ -3,6 +3,10 @@ import './globals.css';
 import { FirebaseClientProvider } from '@/firebase';
 import { ThemeProvider } from '@/components/theme-provider';
 
+/** 
+ * Root Layout for BeKanjoos.
+ * Triggering a refresh to resolve internal build chunk errors.
+ */
 export const metadata: Metadata = {
   title: 'BeKanjoos - AI Powered Budgeting',
   description: 'Automatically categorize transactions and get smart budget recommendations with AI.',

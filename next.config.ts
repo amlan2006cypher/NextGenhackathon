@@ -1,7 +1,7 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  /* Next.js 15 Configuration */
+  /* Next.js 15 Configuration - Refresh triggered to fix Turbopack module error */
   reactStrictMode: true,
   typescript: {
     ignoreBuildErrors: true,
