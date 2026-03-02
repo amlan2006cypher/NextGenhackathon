@@ -5,9 +5,9 @@ import { TopNav } from '@/components/nav/top-nav';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { PieChart, Loader2, Info, ShieldCheck, Target, TrendingUp } from 'lucide-react';
+import { PieChart, Loader2, Info, ShieldCheck, Target, TrendingUp, MoreVertical, Edit2, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
+import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase, deleteDocumentNonBlocking } from '@/firebase';
 import { collection, query, orderBy, doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { SetBudgetDialog } from '@/components/budget/set-budget-dialog';
@@ -16,6 +16,12 @@ import { WhatIfCalculator } from '@/components/budget/what-if-calculator';
 import { cn } from '@/lib/utils';
 import { isSameMonth, parseISO, addMonths, format } from 'date-fns';
 import { CountUp } from '@/components/ui/count-up';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 export default function BudgetPlannerPage() {
   const { user } = useUser();
@@ -83,6 +89,16 @@ export default function BudgetPlannerPage() {
     };
   }, [transactions]);
 
+  const handleDeleteBudget = (budgetId: string) => {
+    if (!db || !user) return;
+    const docRef = doc(db, 'users', user.uid, 'budgets', budgetId);
+    deleteDocumentNonBlocking(docRef);
+    toast({
+      title: "Goal Deleted",
+      description: "The custom target has been removed."
+    });
+  };
+
   const getProgressColor = (percent: number) => {
     if (percent < 60) return "bg-emerald-500";
     if (percent <= 85) return "bg-amber-500";
@@ -92,7 +108,7 @@ export default function BudgetPlannerPage() {
   return (
     <div className="min-h-screen bg-background pb-12">
       <TopNav />
-      <main className="container mx-auto auto px-4 py-8 space-y-8 animate-in fade-in duration-500">
+      <main className="container mx-auto px-4 py-8 space-y-8 animate-in fade-in duration-500">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-primary/10 rounded-lg text-primary">
@@ -172,14 +188,40 @@ export default function BudgetPlannerPage() {
                               Target: ₹{b.budgetedAmount.toLocaleString('en-IN')}
                             </CardDescription>
                           </div>
-                          <Badge variant="outline" className={cn(
-                            "text-[10px] font-black soft-shadow",
-                            percent > 85 ? "text-rose-500 border-rose-500/20 bg-rose-500/5" : 
-                            percent >= 60 ? "text-amber-500 border-amber-500/20 bg-amber-500/5" :
-                            "text-emerald-500 border-emerald-500/20 bg-emerald-500/5"
-                          )}>
-                            <CountUp end={percent} decimals={0} suffix="%" duration={800} />
-                          </Badge>
+                          <div className="flex items-center gap-2">
+                            <Badge variant="outline" className={cn(
+                              "text-[10px] font-black soft-shadow",
+                              percent > 85 ? "text-rose-500 border-rose-500/20 bg-rose-500/5" : 
+                              percent >= 60 ? "text-amber-500 border-amber-500/20 bg-amber-500/5" :
+                              "text-emerald-500 border-emerald-500/20 bg-emerald-500/5"
+                            )}>
+                              <CountUp end={percent} decimals={0} suffix="%" duration={800} />
+                            </Badge>
+
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
+                                  <MoreVertical className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="rounded-xl">
+                                <SetBudgetDialog 
+                                  budget={b} 
+                                  trigger={
+                                    <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="gap-2 cursor-pointer">
+                                      <Edit2 className="h-4 w-4" /> Edit Amount
+                                    </DropdownMenuItem>
+                                  } 
+                                />
+                                <DropdownMenuItem 
+                                  onClick={() => handleDeleteBudget(b.id)}
+                                  className="gap-2 text-destructive focus:text-destructive cursor-pointer"
+                                >
+                                  <Trash2 className="h-4 w-4" /> Delete Goal
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </div>
                         </div>
                       </CardHeader>
                       <CardContent className="space-y-4">

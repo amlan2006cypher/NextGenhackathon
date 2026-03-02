@@ -1,16 +1,25 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Plus, Target, Loader2 } from 'lucide-react';
+import { Plus, Target, Loader2, Edit2 } from 'lucide-react';
 import { useUser, useFirestore, setDocumentNonBlocking } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 
-export function SetBudgetDialog() {
+interface SetBudgetDialogProps {
+  budget?: {
+    id: string;
+    categoryName: string;
+    budgetedAmount: number;
+  };
+  trigger?: React.ReactNode;
+}
+
+export function SetBudgetDialog({ budget, trigger }: SetBudgetDialogProps) {
   const { user } = useUser();
   const db = useFirestore();
   const { toast } = useToast();
@@ -20,6 +29,20 @@ export function SetBudgetDialog() {
     categoryName: '',
     budgetedAmount: '',
   });
+
+  useEffect(() => {
+    if (budget) {
+      setFormData({
+        categoryName: budget.categoryName || budget.id,
+        budgetedAmount: budget.budgetedAmount.toString(),
+      });
+    } else {
+      setFormData({
+        categoryName: '',
+        budgetedAmount: '',
+      });
+    }
+  }, [budget, isOpen]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,7 +56,8 @@ export function SetBudgetDialog() {
 
     setIsSaving(true);
     
-    const budgetId = formData.categoryName.toLowerCase().trim().replace(/\s+/g, '-');
+    // If editing, use the existing ID. Otherwise generate from name.
+    const budgetId = budget?.id || formData.categoryName.toLowerCase().trim().replace(/\s+/g, '-');
     const docRef = doc(db, 'users', user.uid, 'budgets', budgetId);
     
     const now = new Date();
@@ -48,18 +72,19 @@ export function SetBudgetDialog() {
       budgetedAmount: amountValue,
       startDate: startOfMonth,
       endDate: endOfMonth,
-      createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
 
     try {
       setDocumentNonBlocking(docRef, budgetData, { merge: true });
       toast({
-        title: "Budget Goal Saved",
+        title: budget ? "Goal Updated" : "Budget Goal Saved",
         description: `Your ${formData.categoryName} goal is now active.`
       });
       setIsOpen(false);
-      setFormData({ categoryName: '', budgetedAmount: '' });
+      if (!budget) {
+        setFormData({ categoryName: '', budgetedAmount: '' });
+      }
     } catch (err) {
       toast({ variant: "destructive", title: "Failed to save budget" });
     } finally {
@@ -70,18 +95,23 @@ export function SetBudgetDialog() {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button className="gap-2 flex-1 sm:flex-none">
-          <Plus className="h-4 w-4" /> Add Custom Goal
-        </Button>
+        {trigger || (
+          <Button className="gap-2 flex-1 sm:flex-none">
+            <Plus className="h-4 w-4" /> Add Custom Goal
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Target className="h-5 w-5 text-primary" />
-            Set Budget Goal
+            {budget ? 'Edit Budget Goal' : 'Set Budget Goal'}
           </DialogTitle>
           <DialogDescription>
-            Define your custom spending limit for a category.
+            {budget 
+              ? `Update your spending limit for ${formData.categoryName}.`
+              : 'Define your custom spending limit for a category.'
+            }
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4 py-4">
@@ -94,6 +124,7 @@ export function SetBudgetDialog() {
                 value={formData.categoryName}
                 onChange={(e) => setFormData(prev => ({ ...prev, categoryName: e.target.value }))}
                 required
+                disabled={!!budget} // Prevent ID mismatch by locking name on edit
               />
             </div>
             <div className="grid gap-2">
@@ -112,7 +143,7 @@ export function SetBudgetDialog() {
           <DialogFooter>
             <Button type="submit" className="w-full" disabled={isSaving}>
               {isSaving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-              Save Budget Goal
+              {budget ? 'Update Goal' : 'Save Budget Goal'}
             </Button>
           </DialogFooter>
         </form>
