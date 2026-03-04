@@ -20,7 +20,8 @@ import {
   Trophy,
   Zap,
   ArrowRight,
-  Target
+  Target,
+  Upload
 } from 'lucide-react';
 import { useAuth, initiateAnonymousSignIn, useUser } from '@/firebase';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
@@ -105,6 +106,7 @@ export default function LandingPage() {
   };
 
   const handleAnonymousSignIn = () => {
+    if (!auth) return;
     setIsProcessing(true);
     initiateAnonymousSignIn(auth, () => setIsProcessing(false));
   };
@@ -194,7 +196,7 @@ export default function LandingPage() {
             <p className="text-4xl font-black tracking-tight">AI-Powered Discipline.</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {[
               {
                 title: "AI Categorization",
@@ -219,6 +221,18 @@ export default function LandingPage() {
                 desc: "Your data is private, encrypted, and isolated under your own secure profile.",
                 icon: ShieldCheck,
                 color: "bg-indigo-600"
+              },
+              {
+                title: "Savings Goals",
+                desc: "Set and track long-term targets like emergency funds or dream vacations with ease.",
+                icon: Target,
+                color: "bg-rose-500"
+              },
+              {
+                title: "Bulk CSV Import",
+                desc: "Upload bank statements and watch our AI categorize months of data in seconds.",
+                icon: Upload,
+                color: "bg-violet-600"
               }
             ].map((feature, i) => (
               <div 
