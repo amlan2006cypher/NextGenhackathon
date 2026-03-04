@@ -23,8 +23,9 @@ export type IdentifySpendingPatternsInput = z.infer<typeof IdentifySpendingPatte
 
 const SpendingPatternInsightSchema = z.object({
   category: z.string().optional().describe('The category associated with the spending pattern.'),
-  patternDescription: z.string().describe('Describe the behavior. Example: "You spent 10% more on food than last month".'),
+  patternDescription: z.string().describe('Describe the behavior.'),
   isWarning: z.boolean().describe('Whether this is a negative overspending warning.'),
+  severity: z.enum(['low', 'medium', 'high']).describe('The priority of the insight.'),
   recommendation: z.string().describe('Actionable suggestion.'),
 });
 
@@ -58,8 +59,11 @@ Historical Data (Previous Month):
 {{/each}}
 {{/if}}
 
-Identify significant spending changes. If previous data exists, calculate percentage changes. 
-Example Insight: "You're spending 15% more on Dining Out than last month."
+Identify significant spending changes. Assign a severity: 
+- 'high': Critical overspending (e.g., category budget exceeded or 50%+ jump from last month).
+- 'medium': Noticeable trend (e.g., 20-49% increase).
+- 'low': General insight or small change.
+
 Focus on spotting patterns that help users save money.`,
 });
 
@@ -74,12 +78,9 @@ const identifySpendingPatternsFlow = ai.defineFlow(
       const { output } = await prompt(input);
       return output!;
     } catch (error: any) {
-      const isQuotaError = error.message?.includes('429') || error.message?.includes('RESOURCE_EXHAUSTED');
       return {
         insights: [],
-        error: isQuotaError 
-          ? "AI Quota Limit: The analysis service is currently refreshing due to high volume. Please wait a minute." 
-          : (error.message || "Failed to identify spending patterns")
+        error: error.message || "Failed to identify spending patterns"
       };
     }
   }

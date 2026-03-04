@@ -5,593 +5,73 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "UserProfile",
       "type": "object",
-      "description": "Represents a user's profile within the BeKanjus application. This entity stores personal information and links to all user-specific financial data.",
+      "description": "Represents a user's profile within the BeKanjus application.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the UserProfile entity."
-        },
-        "email": {
-          "type": "string",
-          "description": "The user's email address, used for communication and account identification.",
-          "format": "email"
-        },
-        "firstName": {
-          "type": "string",
-          "description": "The first name of the user."
-        },
-        "lastName": {
-          "type": "string",
-          "description": "The last name of the user."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the user profile was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the user profile was last updated.",
-          "format": "date-time"
-        }
+        "id": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "email",
-        "firstName",
-        "lastName",
-        "createdAt",
-        "updatedAt"
-      ]
-    },
-    "Category": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Category",
-      "type": "object",
-      "description": "Defines an expense or income category (e.g., 'Groceries', 'Utilities'). Categories can be predefined by the system or custom-created by users.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Category entity."
-        },
-        "name": {
-          "type": "string",
-          "description": "The human-readable name of the category (e.g., 'Food & Dining')."
-        },
-        "description": {
-          "type": "string",
-          "description": "A brief explanation of what transactions fall under this category."
-        },
-        "isSystemDefined": {
-          "type": "boolean",
-          "description": "Flag indicating if the category is predefined by the system (true) or user-created (false)."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to UserProfile. Only present if 'isSystemDefined' is false, indicating a user-specific custom category. (Relationship: UserProfile 1:N Category)"
-        },
-        "iconUrl": {
-          "type": "string",
-          "description": "An optional URL to an icon representing the category for visual display in the UI.",
-          "format": "uri"
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the category was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the category was last updated.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "name",
-        "description",
-        "isSystemDefined",
-        "createdAt",
-        "updatedAt"
-      ]
+      "required": ["id", "email", "firstName", "lastName", "createdAt", "updatedAt"]
     },
     "Transaction": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Transaction",
       "type": "object",
-      "description": "Records an individual financial transaction, which can be an expense or income. This is the core data for categorization and analysis.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Transaction entity."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to UserProfile, indicating which user this transaction belongs to. (Relationship: UserProfile 1:N Transaction)"
-        },
-        "description": {
-          "type": "string",
-          "description": "A brief textual description of the transaction (e.g., 'Coffee at local cafe', 'Monthly Salary')."
-        },
-        "amount": {
-          "type": "number",
-          "description": "The monetary value of the transaction. Positive for income, negative for expenses."
-        },
-        "type": {
-          "type": "string",
-          "description": "The classification of the transaction, either 'income' or 'expense'."
-        },
-        "date": {
-          "type": "string",
-          "description": "The calendar date when the transaction occurred.",
-          "format": "date"
-        },
-        "categoryId": {
-          "type": "string",
-          "description": "Reference to Category, assigned either manually by the user or automatically by AI. (Relationship: Category 1:N Transaction)"
-        },
-        "merchant": {
-          "type": "string",
-          "description": "The name of the merchant or source involved in the transaction (e.g., 'Amazon', 'Employer')."
-        },
-        "notes": {
-          "type": "string",
-          "description": "Optional additional notes or details about the transaction."
-        },
-        "isManuallyEntered": {
-          "type": "boolean",
-          "description": "Flag indicating if the transaction was manually input by the user (true) or imported/AI-processed (false)."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the transaction record was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the transaction record was last updated.",
-          "format": "date-time"
-        }
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "description": { "type": "string" },
+        "amount": { "type": "number" },
+        "type": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "categoryId": { "type": "string" },
+        "category": { "type": "string" },
+        "isManuallyEntered": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "userId",
-        "description",
-        "amount",
-        "type",
-        "date",
-        "categoryId",
-        "isManuallyEntered",
-        "createdAt",
-        "updatedAt"
-      ]
+      "required": ["id", "userId", "description", "amount", "type", "date", "category"]
+    },
+    "SavingsGoal": {
+      "title": "SavingsGoal",
+      "type": "object",
+      "description": "A specific purchase or financial target the user is saving for.",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "targetAmount": { "type": "number" },
+        "currentAmount": { "type": "number" },
+        "deadline": { "type": "string", "format": "date" },
+        "emoji": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "targetAmount", "currentAmount"]
     },
     "Budget": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Budget",
       "type": "object",
-      "description": "Represents a user's defined budget for a specific category over a distinct time period.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Budget entity."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to UserProfile, indicating which user this budget belongs to. (Relationship: UserProfile 1:N Budget)"
-        },
-        "categoryId": {
-          "type": "string",
-          "description": "Reference to Category, specifying which expense or income category this budget applies to. (Relationship: Category 1:N Budget)"
-        },
-        "budgetedAmount": {
-          "type": "number",
-          "description": "The total monetary amount allocated for this category within the budget period."
-        },
-        "startDate": {
-          "type": "string",
-          "description": "The starting date of the budget period.",
-          "format": "date"
-        },
-        "endDate": {
-          "type": "string",
-          "description": "The ending date of the budget period.",
-          "format": "date"
-        },
-        "budgetRecommendationId": {
-          "type": "string",
-          "description": "Reference to BudgetRecommendation. If this budget was automatically generated or influenced by an AI recommendation. (Relationship: BudgetRecommendation 1:N Budget)"
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the budget was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the budget was last updated.",
-          "format": "date-time"
-        }
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "categoryId": { "type": "string" },
+        "categoryName": { "type": "string" },
+        "budgetedAmount": { "type": "number" }
       },
-      "required": [
-        "id",
-        "userId",
-        "categoryId",
-        "budgetedAmount",
-        "startDate",
-        "endDate",
-        "createdAt",
-        "updatedAt"
-      ]
-    },
-    "SpendingPattern": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "SpendingPattern",
-      "type": "object",
-      "description": "Stores detected overspending, unusual expenditures, or other noteworthy spending behaviors identified by the AI.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the SpendingPattern entity."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to UserProfile, indicating which user this spending pattern was detected for. (Relationship: UserProfile 1:N SpendingPattern)"
-        },
-        "name": {
-          "type": "string",
-          "description": "A concise title or summary for the detected spending pattern (e.g., 'Frequent Dining Out Overspending')."
-        },
-        "description": {
-          "type": "string",
-          "description": "A detailed explanation of the spending pattern, including insights and potential impacts on the user's finances."
-        },
-        "patternType": {
-          "type": "string",
-          "description": "The classification of the detected pattern (e.g., 'overspending', 'unusual_expense', 'recurring_unbudgeted')."
-        },
-        "severity": {
-          "type": "string",
-          "description": "The severity level of the spending pattern, indicating its potential negative impact (e.g., 'low', 'medium', 'high')."
-        },
-        "startDate": {
-          "type": "string",
-          "description": "The approximate start date when the pattern began to be observed.",
-          "format": "date"
-        },
-        "endDate": {
-          "type": "string",
-          "description": "The approximate end date when the pattern was last observed or when it was resolved.",
-          "format": "date"
-        },
-        "relatedCategoryIds": {
-          "type": "array",
-          "description": "An array of references to Categories that are particularly relevant to this spending pattern. (Relationship: Category N:N SpendingPattern)",
-          "items": {
-            "type": "string"
-          }
-        },
-        "detectedAt": {
-          "type": "string",
-          "description": "Timestamp indicating when this spending pattern was first identified by the AI system.",
-          "format": "date-time"
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the spending pattern record was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the spending pattern record was last updated.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "userId",
-        "name",
-        "description",
-        "patternType",
-        "severity",
-        "startDate",
-        "relatedCategoryIds",
-        "detectedAt",
-        "createdAt",
-        "updatedAt"
-      ]
-    },
-    "BudgetRecommendation": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "BudgetRecommendation",
-      "type": "object",
-      "description": "Represents an AI-generated personalized monthly budget recommendation provided to a user based on their spending history and detected patterns.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the BudgetRecommendation entity."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to UserProfile, indicating the user for whom this recommendation was generated. (Relationship: UserProfile 1:N BudgetRecommendation)"
-        },
-        "generatedAt": {
-          "type": "string",
-          "description": "Timestamp indicating when this budget recommendation was generated by the AI.",
-          "format": "date-time"
-        },
-        "periodStartDate": {
-          "type": "string",
-          "description": "The start date of the recommended budget period.",
-          "format": "date"
-        },
-        "periodEndDate": {
-          "type": "string",
-          "description": "The end date of the recommended budget period.",
-          "format": "date"
-        },
-        "overallSummary": {
-          "type": "string",
-          "description": "An AI-generated summary providing a high-level overview and key insights of the entire budget recommendation."
-        },
-        "status": {
-          "type": "string",
-          "description": "The current status of the recommendation (e.g., 'pending_review', 'applied', 'dismissed')."
-        },
-        "spendingPatternIds": {
-          "type": "array",
-          "description": "An array of references to SpendingPatterns that directly influenced the generation of this recommendation. (Relationship: SpendingPattern N:N BudgetRecommendation)",
-          "items": {
-            "type": "string"
-          }
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the budget recommendation record was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the budget recommendation record was last updated.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "userId",
-        "generatedAt",
-        "periodStartDate",
-        "periodEndDate",
-        "overallSummary",
-        "status",
-        "spendingPatternIds",
-        "createdAt",
-        "updatedAt"
-      ]
-    },
-    "RecommendedBudgetCategory": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "RecommendedBudgetCategory",
-      "type": "object",
-      "description": "Details a specific category's recommended budget amount within an overall BudgetRecommendation, including AI-generated reasoning.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the RecommendedBudgetCategory entity."
-        },
-        "budgetRecommendationId": {
-          "type": "string",
-          "description": "Reference to BudgetRecommendation, linking this specific category recommendation to its parent overall recommendation. (Relationship: BudgetRecommendation 1:N RecommendedBudgetCategory)"
-        },
-        "categoryId": {
-          "type": "string",
-          "description": "Reference to Category, specifying which category this recommended amount applies to. (Relationship: Category 1:N RecommendedBudgetCategory)"
-        },
-        "recommendedAmount": {
-          "type": "number",
-          "description": "The monetary amount that the AI recommends for this specific category within the budget period."
-        },
-        "reasoning": {
-          "type": "string",
-          "description": "AI-generated justification or explanation for why this specific amount is recommended for the category."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the recommended budget category record was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the recommended budget category record was last updated.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "budgetRecommendationId",
-        "categoryId",
-        "recommendedAmount",
-        "reasoning",
-        "createdAt",
-        "updatedAt"
-      ]
+      "required": ["id", "userId", "categoryId", "budgetedAmount"]
     }
   },
   "auth": {
-    "providers": [
-      "password",
-      "anonymous"
-    ]
+    "providers": ["password", "anonymous"]
   },
   "firestore": {
     "structure": [
-      {
-        "path": "/users/{userId}",
-        "definition": {
-          "entityName": "UserProfile",
-          "schema": {
-            "$ref": "#/backend/entities/UserProfile"
-          },
-          "description": "Stores individual user profiles. Access restricted to the owner by `request.auth.uid == userId`."
-        }
-      },
-      {
-        "path": "/categories_system/{categoryId}",
-        "definition": {
-          "entityName": "Category",
-          "schema": {
-            "$ref": "#/backend/entities/Category"
-          },
-          "description": "Stores system-defined categories. These are globally accessible (read-only for general users, write for admins only). Security posture: public read.",
-          "params": [
-            {
-              "name": "categoryId",
-              "description": "The unique identifier for a system-defined category."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/categories/{categoryId}",
-        "definition": {
-          "entityName": "Category",
-          "schema": {
-            "$ref": "#/backend/entities/Category"
-          },
-          "description": "Stores user-specific custom categories. Access restricted to the owner by `request.auth.uid == userId` and `resource.data.userId == userId`. Includes denormalized 'userId' for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user who owns this custom category."
-            },
-            {
-              "name": "categoryId",
-              "description": "The unique identifier for the custom category."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/transactions/{transactionId}",
-        "definition": {
-          "entityName": "Transaction",
-          "schema": {
-            "$ref": "#/backend/entities/Transaction"
-          },
-          "description": "Stores individual financial transactions for a user. Access restricted to the owner by `request.auth.uid == userId` and `resource.data.userId == userId`. Includes denormalized 'userId' for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user who owns this transaction."
-            },
-            {
-              "name": "transactionId",
-              "description": "The unique identifier for the transaction record."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/budgets/{budgetId}",
-        "definition": {
-          "entityName": "Budget",
-          "schema": {
-            "$ref": "#/backend/entities/Budget"
-          },
-          "description": "Stores user-defined budgets. Access restricted to the owner by `request.auth.uid == userId` and `resource.data.userId == userId`. Includes denormalized 'userId' for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user who owns this budget."
-            },
-            {
-              "name": "budgetId",
-              "description": "The unique identifier for the budget record."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/spendingPatterns/{spendingPatternId}",
-        "definition": {
-          "entityName": "SpendingPattern",
-          "schema": {
-            "$ref": "#/backend/entities/SpendingPattern"
-          },
-          "description": "Stores AI-detected spending patterns for a user. Access restricted to the owner by `request.auth.uid == userId` and `resource.data.userId == userId`. Includes denormalized 'userId' for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user who owns this spending pattern."
-            },
-            {
-              "name": "spendingPatternId",
-              "description": "The unique identifier for the spending pattern record."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/budgetRecommendations/{recommendationId}",
-        "definition": {
-          "entityName": "BudgetRecommendation",
-          "schema": {
-            "$ref": "#/backend/entities/BudgetRecommendation"
-          },
-          "description": "Stores AI-generated budget recommendations for a user. Access restricted to the owner by `request.auth.uid == userId` and `resource.data.userId == userId`. Includes denormalized 'userId' for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user for whom this recommendation was generated."
-            },
-            {
-              "name": "recommendationId",
-              "description": "The unique identifier for the budget recommendation record."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/budgetRecommendations/{recommendationId}/recommendedBudgetCategories/{recommendedCategoryId}",
-        "definition": {
-          "entityName": "RecommendedBudgetCategory",
-          "schema": {
-            "$ref": "#/backend/entities/RecommendedBudgetCategory"
-          },
-          "description": "Stores specific category recommendations within an overall budget recommendation. Access restricted to the owner by `request.auth.uid == userId` and `resource.data.userId == userId`. CRITICAL: This entity's documents must include a denormalized 'userId' field for authorization independence, which is missing in the provided schema.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user for whom the parent budget recommendation was generated."
-            },
-            {
-              "name": "recommendationId",
-              "description": "The unique identifier of the parent budget recommendation."
-            },
-            {
-              "name": "recommendedCategoryId",
-              "description": "The unique identifier for this specific recommended budget category."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/financialOverview",
-        "definition": {
-          "entityName": "FinancialOverview",
-          "schema": {
-            "$ref": "#/backend/entities/UserProfile"
-          },
-          "description": "A single document per user containing aggregated financial data (e.g., total income, expenses, budget vs. actual). This document is updated by Cloud Functions reacting to changes in transactions, budgets, etc., to support the dashboard and address the 'overview not changing' issue. Includes denormalized 'userId' for authorization independence. (Note: No explicit schema for this aggregate was provided, 'UserProfile' is used as a placeholder $ref as this data is deeply linked to the user, but the actual schema would be an aggregation of relevant user financial metrics).",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user whose financial overview this document represents."
-            }
-          ]
-        }
-      }
-    ],
-    "reasoning": "The BeKanjus Firestore structure is designed to be secure, scalable, and debuggable, primarily following a hierarchical, user-centric model. All user-specific data is nested under a `/users/{userId}` top-level collection, ensuring strong data isolation and simplifying security rules."
+      { "path": "/users/{userId}", "definition": { "entityName": "UserProfile" } },
+      { "path": "/users/{userId}/transactions/{transactionId}", "definition": { "entityName": "Transaction" } },
+      { "path": "/users/{userId}/budgets/{budgetId}", "definition": { "entityName": "Budget" } },
+      { "path": "/users/{userId}/savingsGoals/{goalId}", "definition": { "entityName": "SavingsGoal" } },
+      { "path": "/users/{userId}/financialOverview/main", "definition": { "entityName": "UserProfile" } }
+    ]
   }
 }
