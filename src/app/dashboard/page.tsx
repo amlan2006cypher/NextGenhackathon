@@ -20,7 +20,7 @@ import { collection, query, orderBy, doc } from 'firebase/firestore';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { CountUp } from '@/components/ui/count-up';
-import { format, parseISO, isSameMonth, getDaysInMonth, getDate } from 'date-fns';
+import { format, parseISO, isSameMonth, getDaysInMonth, getDate, subMonths } from 'date-fns';
 
 export default function Dashboard() {
   const { user, isUserLoading: isAuthLoading } = useUser();
@@ -59,25 +59,37 @@ export default function Dashboard() {
   const stats = useMemo(() => {
     if (!transactions) return { 
       currentMonthSpent: 0,
-      monthlyInflow: 0,
+      currentMonthInflow: 0,
       monthlyBudget: 0,
-      idealSaving: 0,
       actualSaving: 0,
+      previousSaving: 0,
       dailyLimit: 0
     };
     
     let currentMonthSpent = 0;
     let currentMonthInflow = 0;
+    let previousMonthInflow = 0;
+    let previousMonthSpent = 0;
+
     const now = new Date();
+    const prevMonth = subMonths(now, 1);
     
     transactions.forEach(t => {
       const amount = t.amount || 0;
       const tDate = t.date ? (typeof t.date === 'string' ? parseISO(t.date) : t.date) : null;
-      if (tDate && isSameMonth(tDate, now)) {
+      if (!tDate) return;
+
+      if (isSameMonth(tDate, now)) {
         if (amount < 0) {
           currentMonthSpent += Math.abs(amount);
         } else {
           currentMonthInflow += amount;
+        }
+      } else if (isSameMonth(tDate, prevMonth)) {
+        if (amount < 0) {
+          previousMonthSpent += Math.abs(amount);
+        } else {
+          previousMonthInflow += amount;
         }
       }
     });
@@ -91,7 +103,10 @@ export default function Dashboard() {
 
     return { 
       currentMonthSpent, 
+      currentMonthInflow,
       monthlyBudget: budget, 
+      actualSaving: currentMonthInflow - currentMonthSpent,
+      previousSaving: previousMonthInflow - previousMonthSpent,
       dailyLimit
     };
   }, [transactions, overview]);
@@ -138,18 +153,41 @@ export default function Dashboard() {
         <div className="relative overflow-hidden bg-gradient-to-br from-blue-700 via-indigo-700 to-teal-500 text-primary-foreground rounded-[2.5rem] soft-shadow p-8 sm:p-12">
           <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full -mr-20 -mt-20 blur-3xl pointer-events-none" />
           <div className="relative flex flex-col gap-10">
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 opacity-90">
-                <Target className="h-5 w-5" />
-                <span className="text-[11px] font-bold uppercase tracking-[0.2em]">Budget Remaining</span>
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-8">
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 opacity-90">
+                  <Target className="h-5 w-5" />
+                  <span className="text-[11px] font-bold uppercase tracking-[0.2em]">Budget Remaining</span>
+                </div>
+                <div className="flex flex-col sm:flex-row sm:items-baseline gap-4">
+                  <span className="text-5xl sm:text-7xl font-black tracking-tighter">
+                    ₹<CountUp end={stats.monthlyBudget - stats.currentMonthSpent} duration={800} />
+                  </span>
+                  <Badge variant="secondary" className="bg-white/20 text-white border-none text-[10px] font-black px-3 py-1 uppercase tracking-widest w-fit">
+                    Budget Active
+                  </Badge>
+                </div>
               </div>
-              <div className="flex flex-col sm:flex-row sm:items-baseline gap-4">
-                <span className="text-5xl sm:text-7xl font-black tracking-tighter">
-                  ₹<CountUp end={stats.monthlyBudget - stats.currentMonthSpent} duration={800} />
-                </span>
-                <Badge variant="secondary" className="bg-white/20 text-white border-none text-[10px] font-black px-3 py-1 uppercase tracking-widest w-fit">
-                  Budget Active
-                </Badge>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 w-full md:w-auto">
+                <div className="space-y-1">
+                  <p className="text-[9px] font-black uppercase tracking-widest opacity-70">Monthly Inflow</p>
+                  <p className="text-xl font-black">₹<CountUp end={stats.currentMonthInflow} duration={800} /></p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-[9px] font-black uppercase tracking-widest opacity-70">Outflow</p>
+                  <p className="text-xl font-black">₹<CountUp end={stats.currentMonthSpent} duration={800} /></p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-[9px] font-black uppercase tracking-widest opacity-70">Actual Savings</p>
+                  <p className={cn("text-xl font-black", stats.actualSaving >= 0 ? "text-emerald-300" : "text-rose-300")}>
+                    ₹<CountUp end={Math.abs(stats.actualSaving)} duration={800} prefix={stats.actualSaving < 0 ? '-' : ''} />
+                  </p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-[9px] font-black uppercase tracking-widest opacity-70">Prev. Savings</p>
+                  <p className="text-xl font-black opacity-80">₹<CountUp end={Math.abs(stats.previousSaving)} duration={800} prefix={stats.previousSaving < 0 ? '-' : ''} /></p>
+                </div>
               </div>
             </div>
 
