@@ -152,15 +152,15 @@ export default function Dashboard() {
         {/* Hero Section */}
         <div className="relative overflow-hidden bg-gradient-to-br from-blue-700 via-indigo-700 to-teal-500 text-primary-foreground rounded-[2.5rem] soft-shadow p-8 sm:p-12">
           <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full -mr-20 -mt-20 blur-3xl pointer-events-none" />
-          <div className="relative flex flex-col gap-10">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-8">
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 opacity-90">
+          <div className="relative flex flex-col gap-12">
+            <div className="flex flex-col lg:flex-row justify-between items-center gap-10">
+              <div className="space-y-4 w-full lg:w-auto text-center lg:text-left">
+                <div className="flex items-center justify-center lg:justify-start gap-2 opacity-90">
                   <Target className="h-5 w-5" />
                   <span className="text-[11px] font-bold uppercase tracking-[0.2em]">Budget Remaining</span>
                 </div>
-                <div className="flex flex-col sm:flex-row sm:items-baseline gap-4">
-                  <span className="text-5xl sm:text-7xl font-black tracking-tighter">
+                <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                  <span className="text-6xl sm:text-8xl font-black tracking-tighter">
                     ₹<CountUp end={stats.monthlyBudget - stats.currentMonthSpent} duration={800} />
                   </span>
                   <Badge variant="secondary" className="bg-white/20 text-white border-none text-[10px] font-black px-3 py-1 uppercase tracking-widest w-fit">
@@ -169,31 +169,31 @@ export default function Dashboard() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 w-full md:w-auto">
-                <div className="space-y-1">
-                  <p className="text-[9px] font-black uppercase tracking-widest opacity-70">Monthly Inflow</p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-8 w-full lg:w-auto">
+                <div className="space-y-1 bg-white/5 p-4 rounded-2xl backdrop-blur-sm border border-white/10 min-w-[140px]">
+                  <p className="text-[10px] font-black uppercase tracking-widest opacity-70">Monthly Inflow</p>
                   <p className="text-xl font-black">₹<CountUp end={stats.currentMonthInflow} duration={800} /></p>
                 </div>
-                <div className="space-y-1">
-                  <p className="text-[9px] font-black uppercase tracking-widest opacity-70">Outflow</p>
+                <div className="space-y-1 bg-white/5 p-4 rounded-2xl backdrop-blur-sm border border-white/10 min-w-[140px]">
+                  <p className="text-[10px] font-black uppercase tracking-widest opacity-70">Outflow</p>
                   <p className="text-xl font-black">₹<CountUp end={stats.currentMonthSpent} duration={800} /></p>
                 </div>
-                <div className="space-y-1">
-                  <p className="text-[9px] font-black uppercase tracking-widest opacity-70">Actual Savings</p>
+                <div className="space-y-1 bg-white/5 p-4 rounded-2xl backdrop-blur-sm border border-white/10 min-w-[140px]">
+                  <p className="text-[10px] font-black uppercase tracking-widest opacity-70">Actual Savings</p>
                   <p className={cn("text-xl font-black", stats.actualSaving >= 0 ? "text-emerald-300" : "text-rose-300")}>
                     ₹<CountUp end={Math.abs(stats.actualSaving)} duration={800} prefix={stats.actualSaving < 0 ? '-' : ''} />
                   </p>
                 </div>
-                <div className="space-y-1">
-                  <p className="text-[9px] font-black uppercase tracking-widest opacity-70">Prev. Savings</p>
+                <div className="space-y-1 bg-white/5 p-4 rounded-2xl backdrop-blur-sm border border-white/10 min-w-[140px]">
+                  <p className="text-[10px] font-black uppercase tracking-widest opacity-70">Prev. Savings</p>
                   <p className="text-xl font-black opacity-80">₹<CountUp end={Math.abs(stats.previousSaving)} duration={800} prefix={stats.previousSaving < 0 ? '-' : ''} /></p>
                 </div>
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-3 pt-4">
-              <EditGoalsDialog triggerClassName="flex-1 bg-white/10 backdrop-blur-md text-white border-white/20 hover:bg-white/20 shadow-lg h-12 font-black text-xs rounded-2xl px-6" />
-              <AddTransactionDialog triggerClassName="flex-1 bg-white text-blue-600 border-none hover:bg-white/90 shadow-xl h-12 font-black text-xs rounded-2xl px-6" />
+            <div className="flex flex-wrap gap-4 pt-4">
+              <EditGoalsDialog triggerClassName="flex-1 bg-white/10 backdrop-blur-md text-white border-white/20 hover:bg-white/20 shadow-lg h-14 font-black text-xs rounded-2xl px-8" />
+              <AddTransactionDialog triggerClassName="flex-1 bg-white text-blue-600 border-none hover:bg-white/90 shadow-xl h-14 font-black text-xs rounded-2xl px-8" />
             </div>
           </div>
         </div>
