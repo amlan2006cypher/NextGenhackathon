@@ -1,8 +1,9 @@
+
 "use client";
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, ReceiptText, PieChart, LogOut, User, Menu, HelpCircle, Star } from 'lucide-react';
+import { LayoutDashboard, ReceiptText, PieChart, LogOut, User, Menu, HelpCircle, Star, Gamepad2, Trophy } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -30,7 +31,8 @@ const NAV_ITEMS = [
   { label: 'Overview', href: '/dashboard', icon: LayoutDashboard },
   { label: 'Transactions', href: '/transactions', icon: ReceiptText },
   { label: 'Wishlist', href: '/wishlist', icon: Star },
-  { label: 'Budget Planner', href: '/budget', icon: PieChart },
+  { label: 'Arcade', href: '/arcade', icon: Gamepad2 },
+  { label: 'Planner', href: '/budget', icon: PieChart },
 ];
 
 export function TopNav() {
@@ -106,7 +108,7 @@ export function TopNav() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "relative group flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-widest transition-all duration-500",
+                  "relative group flex items-center gap-2 px-4 py-2 text-[10px] font-black uppercase tracking-widest transition-all duration-500",
                   isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
                 )}
               >
@@ -161,9 +163,9 @@ export function TopNav() {
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild className="rounded-lg cursor-pointer hover:bg-muted focus:bg-muted transition-colors">
-                <Link href="/support" className="flex items-center gap-2 w-full px-3 py-2 text-sm font-medium">
-                  <HelpCircle className="h-4 w-4 text-muted-foreground" />
-                  <span>Support</span>
+                <Link href="/arcade" className="flex items-center gap-2 w-full px-3 py-2 text-sm font-medium">
+                  <Trophy className="h-4 w-4 text-amber-500" />
+                  <span>Leaderboard</span>
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuSeparator className="my-1 bg-border/50" />

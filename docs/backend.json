@@ -1,337 +1,57 @@
+
 {
   "entities": {
     "UserProfile": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "UserProfile",
       "type": "object",
-      "description": "Stores user profile information, excluding authentication details, for personalization and data ownership within the SpendSmart Planner application.",
+      "description": "Stores user profile and gamification progress.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the UserProfile entity."
-        },
-        "email": {
-          "type": "string",
-          "description": "The user's email address, used for identification and communication within the application. Not used for authentication."
-        },
-        "firstName": {
-          "type": "string",
-          "description": "The first name of the user."
-        },
-        "lastName": {
-          "type": "string",
-          "description": "The last name of the user."
-        },
-        "preferredCurrency": {
-          "type": "string",
-          "description": "The ISO 4217 currency code preferred by the user for financial tracking and display (e.g., 'USD', 'EUR', 'GBP')."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the user profile was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the user profile was last updated.",
-          "format": "date-time"
+        "id": { "type": "string" },
+        "email": { "type": "string" },
+        "fullName": { "type": "string" },
+        "xp": { "type": "number", "default": 0 },
+        "coins": { "type": "number", "default": 0 },
+        "level": { "type": "number", "default": 1 },
+        "streakDays": { "type": "number", "default": 0 },
+        "lastActiveDate": { "type": "string", "format": "date" },
+        "achievements": {
+          "type": "array",
+          "items": { "type": "string" }
         }
       },
-      "required": [
-        "id",
-        "email",
-        "firstName",
-        "lastName",
-        "preferredCurrency",
-        "createdAt"
-      ]
+      "required": ["id", "email", "xp", "coins", "level"]
     },
-    "Category": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Category",
+    "GameSession": {
+      "title": "GameSession",
       "type": "object",
-      "description": "Defines categories for financial transactions, which can be predefined system categories or custom categories created by users.",
+      "description": "Records results of a mini-game session.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Category entity."
-        },
-        "name": {
-          "type": "string",
-          "description": "The name of the category (e.g., 'Groceries', 'Rent', 'Entertainment')."
-        },
-        "description": {
-          "type": "string",
-          "description": "A brief explanation or context for the category."
-        },
-        "isSystemDefined": {
-          "type": "boolean",
-          "description": "Indicates whether this category is a default system-provided category (true) or a custom category created by a user (false)."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to UserProfile. This field is present only if 'isSystemDefined' is false, indicating the user who created the custom category. (Relationship: UserProfile 1:N Category)"
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the category was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the category was last updated.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "name",
-        "description",
-        "isSystemDefined",
-        "createdAt"
-      ]
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "gameType": { "type": "string", "enum": ["categorization", "budget-decision", "fraud-detection"] },
+        "score": { "type": "number" },
+        "xpEarned": { "type": "number" },
+        "coinsEarned": { "type": "number" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      }
     },
-    "Transaction": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Transaction",
+    "DailyChallenge": {
+      "title": "DailyChallenge",
       "type": "object",
-      "description": "Records individual financial transactions (both income and expenses) for categorization, analysis, and budget tracking.",
+      "description": "Tracks today's specific missions for the user.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Transaction entity."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to UserProfile, indicating the owner of this transaction. (Relationship: UserProfile 1:N Transaction)"
-        },
-        "description": {
-          "type": "string",
-          "description": "A textual description or memo for the transaction (e.g., 'Coffee at local cafe', 'Monthly Rent Payment')."
-        },
-        "amount": {
-          "type": "number",
-          "description": "The monetary value of the transaction. Can be positive for income or negative for expenses, or rely on the 'type' field."
-        },
-        "currency": {
-          "type": "string",
-          "description": "The ISO 4217 currency code of the transaction (e.g., 'USD')."
-        },
-        "date": {
-          "type": "string",
-          "description": "The calendar date when the transaction occurred.",
-          "format": "date"
-        },
-        "type": {
-          "type": "string",
-          "description": "The classification of the transaction, either 'income' or 'expense'."
-        },
-        "categoryId": {
-          "type": "string",
-          "description": "Reference to Category, indicating how this transaction is classified. (Relationship: Category 1:N Transaction)"
-        },
-        "isManualEntry": {
-          "type": "boolean",
-          "description": "A flag indicating if the transaction was manually entered by the user (true) or automatically imported/uploaded (false)."
-        },
-        "isAIAssistedCategory": {
-          "type": "boolean",
-          "description": "A flag indicating if the 'categoryId' was automatically suggested by the AI categorization tool (true) or manually chosen/corrected by the user (false)."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the transaction record was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the transaction record was last updated.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "userId",
-        "description",
-        "amount",
-        "currency",
-        "date",
-        "type",
-        "categoryId",
-        "isManualEntry",
-        "isAIAssistedCategory",
-        "createdAt"
-      ]
-    },
-    "BudgetPeriod": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "BudgetPeriod",
-      "type": "object",
-      "description": "Represents a specific budgeting timeframe (e.g., a month), serving as a container for category-specific budget allocations.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the BudgetPeriod entity."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to UserProfile, indicating the owner of this budget period. (Relationship: UserProfile 1:N BudgetPeriod)"
-        },
-        "startDate": {
-          "type": "string",
-          "description": "The inclusive start date of the budget period.",
-          "format": "date"
-        },
-        "endDate": {
-          "type": "string",
-          "description": "The inclusive end date of the budget period.",
-          "format": "date"
-        },
-        "isAIRecommended": {
-          "type": "boolean",
-          "description": "A flag indicating if the budget allocations for this period were initially generated by the AI recommendation tool (true) or manually created by the user (false)."
-        },
-        "recommendationNotes": {
-          "type": "string",
-          "description": "Additional notes or explanations provided by the AI for its budget recommendations for this period, or user notes if manually created."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the budget period record was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the budget period record was last updated.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "userId",
-        "startDate",
-        "endDate",
-        "isAIRecommended",
-        "createdAt"
-      ]
-    },
-    "BudgetCategoryAllocation": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "BudgetCategoryAllocation",
-      "type": "object",
-      "description": "Defines the specific monetary amount allocated to a particular category within a defined budget period.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the BudgetCategoryAllocation entity."
-        },
-        "budgetPeriodId": {
-          "type": "string",
-          "description": "Reference to BudgetPeriod, linking this allocation to its specific budgeting timeframe. (Relationship: BudgetPeriod 1:N BudgetCategoryAllocation)"
-        },
-        "categoryId": {
-          "type": "string",
-          "description": "Reference to Category, specifying which category this budget amount is for. (Relationship: Category 1:N BudgetCategoryAllocation)"
-        },
-        "budgetedAmount": {
-          "type": "number",
-          "description": "The monetary amount budgeted for this specific category during the associated budget period."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the budget category allocation record was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the budget category allocation record was last updated.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "budgetPeriodId",
-        "categoryId",
-        "budgetedAmount",
-        "createdAt"
-      ]
-    },
-    "WishlistItem": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "WishlistItem",
-      "type": "object",
-      "description": "Stores a user's desired future expenses or items they wish to acquire, enabling tracking of their completion.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the WishlistItem entity."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to UserProfile, indicating the owner of this wishlist item. (Relationship: UserProfile 1:N WishlistItem)"
-        },
-        "name": {
-          "type": "string",
-          "description": "A descriptive name for the wished item or expense (e.g., 'New Gaming PC', 'Trip to Japan')."
-        },
-        "estimatedCost": {
-          "type": "number",
-          "description": "The estimated monetary cost of the wishlist item."
-        },
-        "currency": {
-          "type": "string",
-          "description": "The ISO 4217 currency code for the estimated cost of the wishlist item."
-        },
-        "priority": {
-          "type": "number",
-          "description": "An optional numerical value representing the priority of the wishlist item (e.g., 1 for highest priority)."
-        },
-        "isDone": {
-          "type": "boolean",
-          "description": "A flag indicating whether the user has acquired or performed this wished expense (true) or if it is still pending (false)."
-        },
-        "addedDate": {
-          "type": "string",
-          "description": "The date when the wishlist item was added by the user.",
-          "format": "date"
-        },
-        "completedDate": {
-          "type": "string",
-          "description": "The date when the wishlist item was marked as done. This field is null if the item has not yet been completed.",
-          "format": "date"
-        },
-        "notes": {
-          "type": "string",
-          "description": "Any additional notes or details the user wishes to add about the wishlist item."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the wishlist item record was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the wishlist item record was last updated.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "userId",
-        "name",
-        "estimatedCost",
-        "currency",
-        "isDone",
-        "addedDate",
-        "createdAt"
-      ]
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "isCompleted": { "type": "boolean" },
+        "rewardXp": { "type": "number" },
+        "date": { "type": "string", "format": "date" }
+      }
     }
   },
   "auth": {
-    "providers": [
-      "password",
-      "anonymous"
-    ]
+    "providers": ["password", "anonymous"]
   },
   "firestore": {
     "structure": [
@@ -339,139 +59,30 @@
         "path": "/users/{userId}",
         "definition": {
           "entityName": "UserProfile",
-          "schema": {
-            "$ref": "#/backend/entities/UserProfile"
-          },
-          "description": "Root collection for all user-specific data. Each document represents a user's profile. Authorization is based on the document ID matching `request.auth.uid`.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user, matching `request.auth.uid`."
-            }
-          ]
+          "description": "User profile and gamification stats."
         }
       },
       {
-        "path": "/categories/{categoryId}",
+        "path": "/users/{userId}/gameSessions/{sessionId}",
         "definition": {
-          "entityName": "Category",
-          "schema": {
-            "$ref": "#/backend/entities/Category"
-          },
-          "description": "Collection for system-defined categories. These categories are globally accessible (read-only) to all authenticated users. Documents in this collection will have `isSystemDefined: true`.",
-          "params": [
-            {
-              "name": "categoryId",
-              "description": "The unique identifier for the system-defined category."
-            }
-          ]
+          "entityName": "GameSession",
+          "description": "Historical record of mini-games played."
         }
       },
       {
-        "path": "/users/{userId}/categories/{categoryId}",
+        "path": "/users/{userId}/dailyChallenges/{challengeId}",
         "definition": {
-          "entityName": "Category",
-          "schema": {
-            "$ref": "#/backend/entities/Category"
-          },
-          "description": "Subcollection for user-defined categories. These categories are private to the user. Each document includes the `userId` field to link to the owner and will have `isSystemDefined: false`. Authorization is based on `request.auth.uid == resource.data.userId`.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user who owns this category."
-            },
-            {
-              "name": "categoryId",
-              "description": "The unique identifier for the user-defined category."
-            }
-          ]
+          "entityName": "DailyChallenge",
+          "description": "User specific daily tasks."
         }
       },
       {
-        "path": "/users/{userId}/transactions/{transactionId}",
+        "path": "/leaderboard/{userId}",
         "definition": {
-          "entityName": "Transaction",
-          "schema": {
-            "$ref": "#/backend/entities/Transaction"
-          },
-          "description": "Subcollection for individual financial transactions belonging to a specific user. Includes denormalized `userId` for authorization independence. Authorization is based on `request.auth.uid == resource.data.userId`.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user who owns this transaction."
-            },
-            {
-              "name": "transactionId",
-              "description": "The unique identifier for the transaction."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/budgetPeriods/{budgetPeriodId}",
-        "definition": {
-          "entityName": "BudgetPeriod",
-          "schema": {
-            "$ref": "#/backend/entities/BudgetPeriod"
-          },
-          "description": "Subcollection for budget periods belonging to a specific user. Includes denormalized `userId` for authorization independence. Authorization is based on `request.auth.uid == resource.data.userId`.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user who owns this budget period."
-            },
-            {
-              "name": "budgetPeriodId",
-              "description": "The unique identifier for the budget period."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/budgetPeriods/{budgetPeriodId}/allocations/{allocationId}",
-        "definition": {
-          "entityName": "BudgetCategoryAllocation",
-          "schema": {
-            "$ref": "#/backend/entities/BudgetCategoryAllocation"
-          },
-          "description": "Subcollection for specific category allocations within a budget period. This subcollection requires the denormalization of the `userId` from the parent `BudgetPeriod` into each `BudgetCategoryAllocation` document to ensure authorization independence. Authorization is based on `request.auth.uid == resource.data.userId`.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user who owns the parent budget period."
-            },
-            {
-              "name": "budgetPeriodId",
-              "description": "The unique identifier of the parent budget period."
-            },
-            {
-              "name": "allocationId",
-              "description": "The unique identifier for the budget category allocation."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/wishlistItems/{wishlistItemId}",
-        "definition": {
-          "entityName": "WishlistItem",
-          "schema": {
-            "$ref": "#/backend/entities/WishlistItem"
-          },
-          "description": "Subcollection for wishlist items specific to a user. Each document includes the `userId` field for authorization independence. Authorization is based on `request.auth.uid == resource.data.userId`. Supports tracking unlimited items.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user who owns this wishlist item."
-            },
-            {
-              "name": "wishlistItemId",
-              "description": "The unique identifier for the wishlist item."
-            }
-          ]
+          "entityName": "UserProfile",
+          "description": "Public copy of user stats for the global leaderboard."
         }
       }
-    ],
-    "reasoning": "The Firestore structure prioritizes secure, scalable, and debuggable authorization rules by adhering strictly to the core design principles. All user-specific data is rooted under a `/users/{userId}` path, ensuring that ownership is explicitly defined by the document path and a denormalized `userId` field within the document itself. This design provides **Authorization Independence** as access to any user-owned document (UserProfile, Category, Transaction, BudgetPeriod, BudgetCategoryAllocation, WishlistItem) can be determined solely by checking `request.auth.uid == resource.data.userId` or `request.auth.uid == userId` in the path, without relying on expensive and insecure `get()` calls to parent documents.\n\n**Structural Segregation (Homogeneous Security Posture)** is applied to categories: system-defined categories, which are globally accessible, reside in a top-level `/categories` collection, while user-defined categories are stored under `/users/{userId}/categories`. This clear separation simplifies security rules for each type of category. Similarly, Wishlist items, transactions, and budget periods, being strictly user-owned, are placed within their respective user subcollections.\n\n**QAPs (Rules are not Filters)** are enabled by this structure. For instance, when a user queries their transactions or wishlist items, the query inherently includes `where('userId', '==', request.auth.uid)`. Because `userId` is part of the path (`/users/{userId}/...`) and denormalized in the document, security rules can enforce that `request.auth.uid` matches the `{userId}` wildcard in the path *and* the `userId` field in the document. This ensures that a user can only list documents they own, and the rule evaluation is efficient and predictable, not acting as an implicit filter after data retrieval.\n\nSpecifically for `BudgetCategoryAllocation`, the `userId` of the parent `BudgetPeriod` must be denormalized into each `BudgetCategoryAllocation` document. While not explicitly present in the provided schema, this is a critical requirement for Authorization Independence. Without it, rules for `BudgetCategoryAllocation` would need to perform a `get()` on the parent `BudgetPeriod`, violating atomic authorization. By including `userId` in `BudgetCategoryAllocation`, security rules can directly evaluate `request.auth.uid == resource.data.userId`.\n\nThis robust, path-based ownership model with strategic denormalization and structural segregation ensures that security rules are straightforward to write, test, and debug, maintaining high security and scalability for the SpendSmart Planner application."
+    ]
   }
 }

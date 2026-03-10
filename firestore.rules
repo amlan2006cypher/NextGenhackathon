@@ -1,126 +1,29 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    /**
-     * CORE PHILOSOPHY:
-     * This ruleset enforces a strict user-ownership model for the SpendSmart Planner. 
-     * Security is anchored to the user's authenticated identity (UID).
-     */
-
-    // --- HELPER FUNCTIONS ---
-
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
-    }
-
-    function isExistingOwner(userId) {
-      return isOwner(userId) && resource != null;
-    }
-
-    function isValidOwnerLink(userId) {
-      return request.resource.data.userId == userId;
-    }
-
-    function isOwnerLinkImmutable() {
-      return request.resource.data.userId == resource.data.userId;
-    }
-
-    // --- COLLECTION RULES ---
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
 
     match /users/{userId} {
-      allow get, list: if isOwner(userId);
-      allow create: if isOwner(userId);
-      allow update, delete: if isExistingOwner(userId);
-
-      /**
-       * @description User's global financial settings (Income, Global Budget).
-       */
-      match /financialOverview/{docId} {
-        allow get, list: if isOwner(userId);
-        allow create: if isOwner(userId) && isValidOwnerLink(userId);
-        allow update: if isExistingOwner(userId) && isOwnerLinkImmutable();
-        allow delete: if isExistingOwner(userId);
-      }
-
-      /**
-       * @description Private categories defined by the user.
-       */
-      match /categories/{categoryId} {
-        allow get, list: if isOwner(userId);
-        allow create: if isOwner(userId) && isValidOwnerLink(userId);
-        allow update: if isExistingOwner(userId) && isOwnerLinkImmutable();
-        allow delete: if isExistingOwner(userId);
-      }
-
-      /**
-       * @description User's monthly category budgets (Limits).
-       */
-      match /budgets/{budgetId} {
-        allow get, list: if isOwner(userId);
-        allow create: if isOwner(userId) && isValidOwnerLink(userId);
-        allow update: if isExistingOwner(userId) && isOwnerLinkImmutable();
-        allow delete: if isExistingOwner(userId);
-      }
-
-      /**
-       * @description User's financial savings goals (Targets).
-       */
-      match /savingsGoals/{goalId} {
-        allow get, list: if isOwner(userId);
-        allow create: if isOwner(userId) && isValidOwnerLink(userId);
-        allow update: if isExistingOwner(userId) && isOwnerLinkImmutable();
-        allow delete: if isExistingOwner(userId);
-      }
-
-      /**
-       * @description User's private financial transactions.
-       */
-      match /transactions/{transactionId} {
-        allow get, list: if isOwner(userId);
-        allow create: if isOwner(userId) && isValidOwnerLink(userId);
-        allow update: if isExistingOwner(userId) && isOwnerLinkImmutable();
-        allow delete: if isExistingOwner(userId);
-      }
-
-      /**
-       * @description User's budget periods (e.g., Monthly Budgets).
-       */
-      match /budgetPeriods/{budgetPeriodId} {
-        allow get, list: if isOwner(userId);
-        allow create: if isOwner(userId) && isValidOwnerLink(userId);
-        allow update: if isExistingOwner(userId) && isOwnerLinkImmutable();
-        allow delete: if isExistingOwner(userId);
-
-        match /allocations/{allocationId} {
-          allow get, list: if isOwner(userId);
-          allow create: if isOwner(userId) && isValidOwnerLink(userId);
-          allow update: if isExistingOwner(userId) && isOwnerLinkImmutable();
-          allow delete: if isExistingOwner(userId);
-        }
-      }
-
-      /**
-       * @description User's wishlist of future expenses.
-       */
-      match /wishlistItems/{wishlistItemId} {
-        allow get, list: if isOwner(userId);
-        allow create: if isOwner(userId) && isValidOwnerLink(userId);
-        allow update: if isExistingOwner(userId) && isOwnerLinkImmutable();
-        allow delete: if isExistingOwner(userId);
-      }
+      allow get, list, create, update: if isOwner(userId);
+      
+      match /transactions/{transactionId} { allow read, write: if isOwner(userId); }
+      match /budgets/{budgetId} { allow read, write: if isOwner(userId); }
+      match /savingsGoals/{goalId} { allow read, write: if isOwner(userId); }
+      match /wishlistItems/{itemId} { allow read, write: if isOwner(userId); }
+      match /financialOverview/{id} { allow read, write: if isOwner(userId); }
+      match /gameSessions/{id} { allow read, write: if isOwner(userId); }
+      match /dailyChallenges/{id} { allow read, write: if isOwner(userId); }
     }
 
-    /**
-     * @description System-defined categories available to all users.
-     */
+    match /leaderboard/{userId} {
+      allow read: if isSignedIn();
+      allow write: if isOwner(userId);
+    }
+
     match /categories/{categoryId} {
-      allow get, list: if isSignedIn();
-      allow create, update, delete: if false;
+      allow read: if isSignedIn();
     }
   }
 }
