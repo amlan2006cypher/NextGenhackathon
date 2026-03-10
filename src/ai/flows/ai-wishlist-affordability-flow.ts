@@ -35,6 +35,7 @@ export type AiWishlistAffordabilityOutput = z.infer<typeof AiWishlistAffordabili
 
 const affordabilityPrompt = ai.definePrompt({
   name: 'wishlistAffordabilityPrompt',
+  model: 'googleai/gemini-1.5-flash',
   input: { schema: AiWishlistAffordabilityInputSchema },
   output: { schema: AiWishlistAffordabilityOutputSchema },
   prompt: `You are BeKanjoos AI, a professional financial strategist.

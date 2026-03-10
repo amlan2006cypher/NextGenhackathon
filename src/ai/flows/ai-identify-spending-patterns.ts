@@ -43,6 +43,7 @@ export async function aiIdentifySpendingPatterns(
 
 const prompt = ai.definePrompt({
   name: 'identifySpendingPatternsPrompt',
+  model: 'googleai/gemini-1.5-flash',
   input: { schema: IdentifySpendingPatternsInputSchema },
   output: { schema: IdentifySpendingPatternsOutputSchema },
   prompt: `You are BeKanjoos AI, a proactive financial coach. Analyze current spending and detect overspending warnings. 

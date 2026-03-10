@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview AI Wishlist Prediction Flow
@@ -42,6 +43,7 @@ export async function getWishlistPredictions(input: AiWishlistPredictionInput): 
 
 const predictionPrompt = ai.definePrompt({
   name: 'wishlistPredictionPrompt',
+  model: 'googleai/gemini-1.5-flash',
   input: { 
     schema: AiWishlistPredictionInputSchema
   },

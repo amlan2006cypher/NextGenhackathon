@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview An AI agent for generating personalized monthly budget recommendations.
@@ -43,6 +44,7 @@ export async function generateBudgetRecommendation(input: GenerateBudgetRecommen
 
 const generateBudgetRecommendationPrompt = ai.definePrompt({
   name: 'generateBudgetRecommendationPrompt',
+  model: 'googleai/gemini-1.5-flash',
   input: { schema: GenerateBudgetRecommendationInputSchema },
   output: { schema: GenerateBudgetRecommendationOutputSchema },
   prompt: `You are an intelligent financial advisor named BeKanjoos, specialized in creating personalized monthly budget recommendations.

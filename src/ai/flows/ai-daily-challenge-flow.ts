@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview This file implements an AI flow to generate daily budgeting challenges.
@@ -24,6 +25,7 @@ export type DailyChallengeOutput = z.infer<typeof DailyChallengeOutputSchema>;
 
 const challengePrompt = ai.definePrompt({
   name: 'dailyChallengePrompt',
+  model: 'googleai/gemini-1.5-flash',
   input: { schema: DailyChallengeInputSchema },
   output: { schema: DailyChallengeOutputSchema },
   prompt: `You are BeKanjoos AI, a playful and encouraging financial coach. Your goal is to create a small, achievable spending challenge for the user for today.

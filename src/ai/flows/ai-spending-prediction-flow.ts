@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview AI Spending Prediction Flow
@@ -32,6 +33,7 @@ export type SpendingPredictionOutput = z.infer<typeof SpendingPredictionOutputSc
 
 const predictionPrompt = ai.definePrompt({
   name: 'spendingPredictionPrompt',
+  model: 'googleai/gemini-1.5-flash',
   input: { schema: SpendingPredictionInputSchema },
   output: { schema: SpendingPredictionOutputSchema },
   prompt: `You are BeKanjoos AI, a professional financial forecaster. 

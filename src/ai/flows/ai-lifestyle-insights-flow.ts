@@ -32,6 +32,7 @@ export type LifestyleInsightOutput = z.infer<typeof LifestyleInsightOutputSchema
 
 const lifestylePrompt = ai.definePrompt({
   name: 'lifestyleInsightsPrompt',
+  model: 'googleai/gemini-1.5-flash',
   input: { schema: LifestyleInsightInputSchema },
   output: { schema: LifestyleInsightOutputSchema },
   prompt: `You are a lifestyle financial coach. Make financial data relatable using lifestyle benchmarks (₹15k weekend trip, ₹70k phone, ₹8k dinner).
