@@ -11,6 +11,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
+import { gemini15Flash } from '@genkit-ai/google-genai';
 
 const CategoryHistorySchema = z.object({
   category: z.string().describe('The name of the spending category.'),
@@ -33,7 +34,7 @@ export type SpendingPredictionOutput = z.infer<typeof SpendingPredictionOutputSc
 
 const predictionPrompt = ai.definePrompt({
   name: 'spendingPredictionPrompt',
-  model: 'googleai/gemini-1.5-flash',
+  model: gemini15Flash,
   input: { schema: SpendingPredictionInputSchema },
   output: { schema: SpendingPredictionOutputSchema },
   prompt: `You are BeKanjoos AI, a professional financial forecaster. 

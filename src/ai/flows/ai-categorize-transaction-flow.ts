@@ -6,6 +6,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
+import { gemini15Flash } from '@genkit-ai/google-genai';
 
 const commonCategories = [
   'Groceries',
@@ -47,7 +48,7 @@ export type AiCategorizeTransactionOutput = z.infer<typeof AiCategorizeTransacti
 
 const categorizeTransactionPrompt = ai.definePrompt({
   name: 'categorizeTransactionPrompt',
-  model: 'googleai/gemini-1.5-flash',
+  model: gemini15Flash,
   input: { schema: AiCategorizeTransactionInputSchema },
   output: { schema: AiCategorizeTransactionOutputSchema },
   prompt: `You are an AI assistant specialized in financial transaction categorization.

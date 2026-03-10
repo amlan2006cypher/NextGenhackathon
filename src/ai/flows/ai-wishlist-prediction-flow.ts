@@ -7,6 +7,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
+import { gemini15Flash } from '@genkit-ai/google-genai';
 
 const WishlistItemSchema = z.object({
   id: z.string(),
@@ -43,7 +44,7 @@ export async function getWishlistPredictions(input: AiWishlistPredictionInput): 
 
 const predictionPrompt = ai.definePrompt({
   name: 'wishlistPredictionPrompt',
-  model: 'googleai/gemini-1.5-flash',
+  model: gemini15Flash,
   input: { 
     schema: AiWishlistPredictionInputSchema
   },

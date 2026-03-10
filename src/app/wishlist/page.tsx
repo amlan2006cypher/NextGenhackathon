@@ -106,9 +106,9 @@ export default function WishlistPage() {
     setIsPredicting(true);
     try {
       const now = new Date();
-      const currentSavings = transactions.reduce((sum, t) => sum + (t.amount || 0), 0);
+      const currentSavings = (transactions || []).reduce((sum, t) => sum + (t.amount || 0), 0);
       
-      const currentMonthExpenses = transactions
+      const currentMonthExpenses = (transactions || [])
         .filter(t => {
           const tDate = typeof t.date === 'string' ? parseISO(t.date) : new Date(t.date);
           return t.amount < 0 && isValid(tDate) && isSameMonth(tDate, now);
@@ -127,7 +127,14 @@ export default function WishlistPage() {
         }))
       });
 
-      if (res.error) throw new Error(res.error);
+      if (res.error) {
+        toast({ 
+          variant: "destructive", 
+          title: "AI Analysis Busy", 
+          description: "The AI strategist is currently at capacity. Please try again in 60 seconds." 
+        });
+        return;
+      }
 
       setAffordabilityResult(res);
       toast({ title: "Analysis Complete", description: "Gemini has reviewed your wishlist strategy." });
@@ -135,8 +142,8 @@ export default function WishlistPage() {
       console.error(err);
       toast({ 
         variant: "destructive", 
-        title: "AI Analysis Error", 
-        description: "The AI brain is briefly busy. Please try again." 
+        title: "Connection Error", 
+        description: "Could not reach the AI strategist. Check your connection." 
       });
     } finally {
       setIsPredicting(false);

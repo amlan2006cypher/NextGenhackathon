@@ -7,6 +7,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
+import { gemini15Flash } from '@genkit-ai/google-genai';
 
 const WishlistItemInputSchema = z.object({
   id: z.string(),
@@ -35,7 +36,7 @@ export type AiWishlistAffordabilityOutput = z.infer<typeof AiWishlistAffordabili
 
 const affordabilityPrompt = ai.definePrompt({
   name: 'wishlistAffordabilityPrompt',
-  model: 'googleai/gemini-1.5-flash',
+  model: gemini15Flash,
   input: { schema: AiWishlistAffordabilityInputSchema },
   output: { schema: AiWishlistAffordabilityOutputSchema },
   prompt: `You are BeKanjoos AI, a professional financial strategist.

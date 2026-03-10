@@ -6,6 +6,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
+import { gemini15Flash } from '@genkit-ai/google-genai';
 
 const LifestyleInsightInputSchema = z.object({
   transactions: z.array(z.object({
@@ -32,7 +33,7 @@ export type LifestyleInsightOutput = z.infer<typeof LifestyleInsightOutputSchema
 
 const lifestylePrompt = ai.definePrompt({
   name: 'lifestyleInsightsPrompt',
-  model: 'googleai/gemini-1.5-flash',
+  model: gemini15Flash,
   input: { schema: LifestyleInsightInputSchema },
   output: { schema: LifestyleInsightOutputSchema },
   prompt: `You are a lifestyle financial coach. Make financial data relatable using lifestyle benchmarks (₹15k weekend trip, ₹70k phone, ₹8k dinner).

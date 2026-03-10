@@ -6,6 +6,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
+import { gemini15Flash } from '@genkit-ai/google-genai';
 
 const DailyChallengeInputSchema = z.object({
   dailyLimit: z.number().describe('The calculated daily spending limit based on the remaining budget.'),
@@ -25,7 +26,7 @@ export type DailyChallengeOutput = z.infer<typeof DailyChallengeOutputSchema>;
 
 const challengePrompt = ai.definePrompt({
   name: 'dailyChallengePrompt',
-  model: 'googleai/gemini-1.5-flash',
+  model: gemini15Flash,
   input: { schema: DailyChallengeInputSchema },
   output: { schema: DailyChallengeOutputSchema },
   prompt: `You are BeKanjoos AI, a playful and encouraging financial coach. Your goal is to create a small, achievable spending challenge for the user for today.
