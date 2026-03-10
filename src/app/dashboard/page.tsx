@@ -12,7 +12,23 @@ import { DailyChallenge } from '@/components/dashboard/daily-challenge';
 import { LifestyleInsights } from '@/components/dashboard/lifestyle-insights';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Loader2, ShieldCheck, Activity, ArrowDownCircle, AlertTriangle, Target, ArrowRight, Zap, TrendingUp, Wallet, ArrowUpCircle, Flame, Gamepad2, Trophy } from 'lucide-react';
+import { 
+  Loader2, 
+  ShieldCheck, 
+  Activity, 
+  ArrowDownCircle, 
+  AlertTriangle, 
+  Target, 
+  ArrowRight, 
+  Zap, 
+  TrendingUp, 
+  Wallet, 
+  ArrowUpCircle, 
+  Flame, 
+  Gamepad2, 
+  Trophy,
+  History 
+} from 'lucide-react';
 import { AddTransactionDialog } from '@/components/transactions/add-transaction-dialog';
 import { EditGoalsDialog } from '@/components/dashboard/edit-goals-dialog';
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
@@ -254,6 +270,56 @@ export default function Dashboard() {
           </div>
           <div className="space-y-8">
             <SavingsGauge current={stats.currentMonthSpent} goal={stats.monthlyBudget} />
+            
+            {/* Recent Transactions Card */}
+            <Card className="soft-shadow border-none bg-card overflow-hidden">
+              <CardHeader className="pb-3 border-b border-border/50">
+                <CardTitle className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2">
+                  <History className="h-3.5 w-3.5 text-primary" />
+                  Recent Activity
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-0">
+                <div className="divide-y divide-border/50">
+                  {(transactions || []).slice(0, 5).map((tx) => (
+                    <div key={tx.id} className="p-4 flex items-center justify-between hover:bg-muted/5 transition-colors group">
+                      <div className="space-y-0.5 min-w-0">
+                        <p className="text-xs font-bold truncate text-foreground group-hover:text-primary transition-colors">
+                          {tx.description}
+                        </p>
+                        <p className="text-[9px] text-muted-foreground font-medium uppercase tracking-tighter">
+                          {tx.date ? format(typeof tx.date === 'string' ? parseISO(tx.date) : tx.date, 'dd MMM yyyy') : '---'}
+                        </p>
+                      </div>
+                      <div className="text-right shrink-0 ml-4">
+                        <p className={cn(
+                          "text-xs font-black tabular-nums",
+                          tx.amount < 0 ? "text-destructive" : "text-emerald-600"
+                        )}>
+                          {tx.amount < 0 ? '-' : '+'}₹{Math.abs(tx.amount || 0).toLocaleString('en-IN')}
+                        </p>
+                        <p className="text-[8px] font-bold uppercase text-muted-foreground/60 tracking-widest">
+                          {tx.category || 'Misc'}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                  {(!transactions || transactions.length === 0) && (
+                    <div className="p-12 text-center space-y-2 opacity-40">
+                      <History className="h-8 w-8 mx-auto text-muted-foreground/20" />
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                        No activity detected
+                      </p>
+                    </div>
+                  )}
+                </div>
+                {(transactions || []).length > 0 && (
+                  <Link href="/transactions" className="block w-full p-3.5 text-center text-[10px] font-black uppercase tracking-widest text-primary bg-primary/5 hover:bg-primary/10 transition-colors border-t border-border/50">
+                    Explore Full Ledger <ArrowRight className="inline-block h-2.5 w-2.5 ml-1" />
+                  </Link>
+                )}
+              </CardContent>
+            </Card>
           </div>
         </div>
       </main>
