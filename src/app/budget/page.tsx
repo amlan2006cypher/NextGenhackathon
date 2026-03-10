@@ -14,6 +14,7 @@ import { SavingsGoalDialog } from '@/components/budget/savings-goal-dialog';
 import { WhatIfCalculator } from '@/components/budget/what-if-calculator';
 import { isSameMonth, parseISO, format, isValid } from 'date-fns';
 import { CountUp } from '@/components/ui/count-up';
+import { cn } from '@/lib/utils';
 
 export default function BudgetPlannerPage() {
   const { user } = useUser();
