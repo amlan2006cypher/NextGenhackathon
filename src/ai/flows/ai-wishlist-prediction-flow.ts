@@ -35,9 +35,17 @@ const AiWishlistPredictionOutputSchema = z.object({
 });
 export type AiWishlistPredictionOutput = z.infer<typeof AiWishlistPredictionOutputSchema>;
 
+export async function getWishlistPredictions(input: AiWishlistPredictionInput): Promise<AiWishlistPredictionOutput> {
+  return aiWishlistPredictionFlow(input);
+}
+
 const predictionPrompt = ai.definePrompt({
   name: 'wishlistPredictionPrompt',
-  input: { schema: AiWishlistPredictionInputSchema },
+  input: { 
+    schema: AiWishlistPredictionInputSchema.extend({
+      monthlySurplus: z.number()
+    })
+  },
   output: { schema: AiWishlistPredictionOutputSchema },
   prompt: `You are BeKanjoos AI, a highly precise financial strategist. 
 Your goal is to predict when a user can afford items on their wishlist based on their financial surplus.
@@ -45,7 +53,7 @@ Your goal is to predict when a user can afford items on their wishlist based on 
 User Profile:
 - Monthly Income: ₹{{{monthlyInflow}}}
 - Average Monthly Expenses: ₹{{{avgMonthlySpending}}}
-- Current Monthly Surplus: ₹{{#with (math monthlyInflow "-" avgMonthlySpending)}}{{{this}}}{{/with}}
+- Current Monthly Surplus: ₹{{{monthlySurplus}}}
 
 Wishlist Items:
 {{#each wishlistItems}}
@@ -53,7 +61,7 @@ Wishlist Items:
 {{/each}}
 
 Task:
-1. Calculate the monthly surplus (Income - Expenses).
+1. Calculate the monthly surplus (Income - Expenses) which is already provided as {{{monthlySurplus}}}.
 2. For each item, determine how many months of saving the total surplus it would take.
 3. Factor in that a user shouldn't spend 100% of their surplus on one item immediately (suggest a realistic pace).
 4. Assign feasibility:
@@ -72,7 +80,12 @@ const aiWishlistPredictionFlow = ai.defineFlow(
   },
   async (input) => {
     try {
-      const { output } = await predictionPrompt(input);
+      const monthlySurplus = input.monthlyInflow - input.avgMonthlySpending;
+      
+      const { output } = await predictionPrompt({
+        ...input,
+        monthlySurplus
+      });
       return output!;
     } catch (error: any) {
       console.error("AI Wishlist Prediction Error:", error);
@@ -84,7 +97,3 @@ const aiWishlistPredictionFlow = ai.defineFlow(
     }
   }
 );
-
-export async function getWishlistPredictions(input: AiWishlistPredictionInput): Promise<AiWishlistPredictionOutput> {
-  return aiWishlistPredictionFlow(input);
-}

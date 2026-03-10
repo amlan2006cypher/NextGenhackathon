@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { TopNav } from '@/components/nav/top-nav';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -8,13 +8,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
-import { Star, Plus, Trash2, Loader2, CreditCard, Sparkles, CheckCircle2, History, Timer, BrainCircuit, RefreshCw, TrendingUp } from 'lucide-react';
+import { Star, Plus, Trash2, Loader2, CreditCard, Sparkles, CheckCircle2, History, Timer, BrainCircuit, TrendingUp } from 'lucide-react';
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase, setDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
 import { collection, query, orderBy, doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { CountUp } from '@/components/ui/count-up';
-import { format, parseISO, startOfMonth, isSameMonth } from 'date-fns';
+import { format, parseISO, isSameMonth, isValid } from 'date-fns';
 import { getWishlistPredictions, AiWishlistPredictionOutput } from '@/ai/flows/ai-wishlist-prediction-flow';
 
 export default function WishlistPage() {
@@ -78,7 +78,10 @@ export default function WishlistPage() {
     try {
       const now = new Date();
       const currentMonthExpenses = transactions
-        .filter(t => t.amount < 0 && isSameMonth(parseISO(t.date), now))
+        .filter(t => {
+          const tDate = typeof t.date === 'string' ? parseISO(t.date) : new Date(t.date);
+          return t.amount < 0 && isValid(tDate) && isSameMonth(tDate, now);
+        })
         .reduce((sum, t) => sum + Math.abs(t.amount), 0);
 
       const res = await getWishlistPredictions({
@@ -90,11 +93,20 @@ export default function WishlistPage() {
           estimatedCost: i.estimatedCost
         }))
       });
+
+      if (res.error) {
+        throw new Error(res.error);
+      }
+
       setPredictions(res);
       toast({ title: "Strategy Updated", description: "BeKanjoos AI has calculated your fulfillment timeline." });
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
-      toast({ variant: "destructive", title: "AI Strategy Error", description: "Failed to connect to the brain." });
+      toast({ 
+        variant: "destructive", 
+        title: "AI Strategy Error", 
+        description: err.message || "Failed to connect to the brain. Please try again." 
+      });
     } finally {
       setIsPredicting(false);
     }
@@ -193,7 +205,7 @@ export default function WishlistPage() {
                       value={newItem.name} 
                       onChange={(e) => setNewItem(p => ({ ...p, name: e.target.value }))}
                       required
-                      className="h-12 rounded-xl bg-muted/30 border-none"
+                      className="h-12 rounded-xl bg-muted/30 border-none px-4"
                     />
                   </div>
                   <div className="space-y-2">
@@ -205,7 +217,7 @@ export default function WishlistPage() {
                       value={newItem.cost} 
                       onChange={(e) => setNewItem(p => ({ ...p, cost: e.target.value }))}
                       required
-                      className="h-12 rounded-xl bg-muted/30 border-none"
+                      className="h-12 rounded-xl bg-muted/30 border-none px-4"
                     />
                   </div>
                   <Button type="submit" className="w-full h-12 font-black rounded-xl shadow-lg" disabled={isAdding}>
@@ -265,8 +277,7 @@ export default function WishlistPage() {
                 <CardContent className="p-4 pt-1">
                   <p className="text-2xl font-black">₹<CountUp end={stats.doneCost} duration={800} /></p>
                 </CardContent>
-              </Card>
-            </div>
+              </div>
 
             <div className="space-y-4">
               {isLoading ? (
