@@ -1,8 +1,11 @@
-
 'use server';
 /**
  * @fileOverview AI Spending Prediction Flow
  * Analyzes historical monthly spending per category to forecast next month's total and category-wise spending.
+ *
+ * - predictNextMonthSpending - A function that handles the spending prediction process.
+ * - SpendingPredictionInput - The input type for the prediction function.
+ * - SpendingPredictionOutput - The return type for the prediction function.
  */
 
 import { ai } from '@/ai/genkit';
@@ -31,21 +34,25 @@ const predictionPrompt = ai.definePrompt({
   name: 'spendingPredictionPrompt',
   input: { schema: SpendingPredictionInputSchema },
   output: { schema: SpendingPredictionOutputSchema },
-  prompt: `You are BeKanjoos AI, a professional financial forecaster.
+  prompt: `You are BeKanjoos AI, a professional financial forecaster. 
 Analyze the following historical spending data to predict the spending for next month.
+
+### Task:
+1. For each category, identify spending trends.
+2. If spending is consistently rising (e.g., [100, 150, 200]), predict a slightly higher amount for next month.
+3. If spending is falling, predict a lower amount.
+4. If data is limited (e.g., only 1 month), use the average but stay conservative.
+5. Calculate the total predicted spending for next month as the sum of all predicted categories.
+6. Provide a "confidence_insight" that summarizes a major trend (e.g., "Dining out is trending up 10%").
 
 ### Historical Spending Data:
 {{#each history}}
 - Category: {{{category}}}, Past Months: [{{#each monthlyTotals}}₹{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}]
 {{/each}}
 
-### Task:
-1. For each category, identify trends. If spending is consistently rising, predict a slightly higher amount. If falling, predict lower.
-2. If data is limited (e.g., only 1-2 months), use the average but stay conservative.
-3. Calculate the total predicted spending across all categories.
-4. Provide a "confidence_insight" that explains a major trend detected (e.g., "Food spending is trending up 5% monthly").
+### Current Month (Partial) Total: ₹{{{currentMonthTotal}}}
 
-Output the result as a JSON object conforming to the specified schema.`,
+Your output MUST be a JSON object matching the requested schema.`,
 });
 
 const aiSpendingPredictionFlow = ai.defineFlow(
@@ -72,7 +79,7 @@ const aiSpendingPredictionFlow = ai.defineFlow(
         month: "Next Month",
         category_predictions: predictions,
         total_predicted_spending: total,
-        confidence_insight: "Historical average used. Gemini is currently occupied."
+        confidence_insight: "Gemini is currently occupied. A historical average has been used for this projection."
       };
     }
   }
