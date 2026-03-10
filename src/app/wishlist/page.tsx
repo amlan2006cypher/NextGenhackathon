@@ -277,7 +277,8 @@ export default function WishlistPage() {
                 <CardContent className="p-4 pt-1">
                   <p className="text-2xl font-black">₹<CountUp end={stats.doneCost} duration={800} /></p>
                 </CardContent>
-              </div>
+              </Card>
+            </div>
 
             <div className="space-y-4">
               {isLoading ? (
