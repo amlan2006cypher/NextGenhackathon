@@ -458,7 +458,7 @@
           "schema": {
             "$ref": "#/backend/entities/WishlistItem"
           },
-          "description": "Subcollection for wishlist items specific to a user. Each document includes the `userId` field for authorization independence. Authorization is based on `request.auth.uid == resource.data.userId`. Supports tracking up to 500 items as an application-level limit.",
+          "description": "Subcollection for wishlist items specific to a user. Each document includes the `userId` field for authorization independence. Authorization is based on `request.auth.uid == resource.data.userId`. Supports tracking unlimited items.",
           "params": [
             {
               "name": "userId",

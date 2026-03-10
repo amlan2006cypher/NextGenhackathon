@@ -52,11 +52,6 @@ export default function WishlistPage() {
     e.preventDefault();
     if (!db || !user) return;
 
-    if (items && items.length >= 500) {
-      toast({ variant: "destructive", title: "Limit Reached", description: "You've reached the maximum of 500 wishlist items." });
-      return;
-    }
-
     setIsAdding(true);
     const id = crypto.randomUUID();
     const docRef = doc(db, 'users', user.uid, 'wishlistItems', id);
@@ -112,7 +107,7 @@ export default function WishlistPage() {
             </div>
             <div>
               <h1 className="text-3xl font-bold tracking-tight">Personal Wishlist</h1>
-              <p className="text-muted-foreground text-sm font-medium">Plan your future rewards. Maximum 500 items.</p>
+              <p className="text-muted-foreground text-sm font-medium">Plan your future rewards without limits.</p>
             </div>
           </div>
         </div>
@@ -163,7 +158,7 @@ export default function WishlistPage() {
                 <div className="w-full h-[1px] bg-border/50 my-2" />
                 <div className="w-full flex justify-between items-center text-[10px] font-bold uppercase tracking-widest text-muted-foreground px-1">
                   <span>List Status</span>
-                  <span>{stats.totalItems}/500</span>
+                  <span>{stats.totalItems} Items</span>
                 </div>
               </CardFooter>
             </Card>
