@@ -113,7 +113,7 @@ export default function WishlistPage() {
           const tDate = typeof t.date === 'string' ? parseISO(t.date) : new Date(t.date);
           return t.amount < 0 && isValid(tDate) && isSameMonth(tDate, now);
         })
-        .reduce((sum, t) => sum + Math.abs(t.amount), 0);
+        .reduce((sum, t) => sum + Math.abs(t.amount || 0), 0);
 
       const res = await analyzeWishlistAffordability({
         currentSavings,
@@ -236,6 +236,7 @@ export default function WishlistPage() {
                       onChange={(e) => setNewItem(p => ({ ...p, name: e.target.value }))}
                       required
                       className="h-12 rounded-xl bg-muted/30 border-none px-4"
+                      suppressHydrationWarning
                     />
                   </div>
                   <div className="space-y-2">
@@ -248,6 +249,7 @@ export default function WishlistPage() {
                       onChange={(e) => setNewItem(p => ({ ...p, cost: e.target.value }))}
                       required
                       className="h-12 rounded-xl bg-muted/30 border-none px-4"
+                      suppressHydrationWarning
                     />
                   </div>
                   <div className="space-y-2">
@@ -395,7 +397,7 @@ export default function WishlistPage() {
                             )}
                           </div>
                           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1">
-                            <p className="text-sm font-black text-primary">₹{item.price.toLocaleString('en-IN')}</p>
+                            <p className="text-sm font-black text-primary">₹{(item.price || 0).toLocaleString('en-IN')}</p>
                             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground font-bold uppercase tracking-widest">
                               <History className="h-3 w-3" />
                               {item.createdAt ? format(parseISO(item.createdAt), 'MMM d, yyyy') : 'Recently'}
