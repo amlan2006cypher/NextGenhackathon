@@ -48,6 +48,21 @@
         "rewardXp": { "type": "number" },
         "date": { "type": "string", "format": "date" }
       }
+    },
+    "WishlistItem": {
+      "title": "WishlistItem",
+      "type": "object",
+      "description": "A product the user wants to buy later.",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "productName": { "type": "string" },
+        "price": { "type": "number" },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "isDone": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "productName", "price", "priority"]
     }
   },
   "auth": {
@@ -74,6 +89,13 @@
         "definition": {
           "entityName": "DailyChallenge",
           "description": "User specific daily tasks."
+        }
+      },
+      {
+        "path": "/users/{userId}/wishlistItems/{itemId}",
+        "definition": {
+          "entityName": "WishlistItem",
+          "description": "User's personalized wishlist."
         }
       },
       {
