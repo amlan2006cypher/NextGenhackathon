@@ -77,6 +77,34 @@ export default function WishlistPage() {
     setIsPredicting(true);
     try {
       const now = new Date();
+      const currentMonthKey = format(now, 'yyyy-MM');
+      
+      // Calculate historical monthly surplus (Average of all previous months)
+      const monthlySurplusMap: Record<string, number> = {};
+      
+      transactions.forEach(t => {
+        try {
+          const d = typeof t.date === 'string' ? parseISO(t.date) : t.date;
+          if (!isValid(d)) return;
+          const key = format(d, 'yyyy-MM');
+          
+          // Grouping net flow (Income + Expenses) per month
+          monthlySurplusMap[key] = (monthlySurplusMap[key] || 0) + t.amount;
+        } catch (e) {}
+      });
+
+      // Filter out current month to get strictly "previous" months for historical average
+      const previousMonthKeys = Object.keys(monthlySurplusMap).filter(key => key !== currentMonthKey);
+      
+      let avgHistoricalMonthlySurplus = 0;
+      if (previousMonthKeys.length > 0) {
+        const totalSurplus = previousMonthKeys.reduce((sum, key) => sum + monthlySurplusMap[key], 0);
+        avgHistoricalMonthlySurplus = totalSurplus / previousMonthKeys.length;
+      } else {
+        // Fallback to current month net flow if no previous history exists
+        avgHistoricalMonthlySurplus = monthlySurplusMap[currentMonthKey] || 0;
+      }
+
       const currentMonthExpenses = transactions
         .filter(t => {
           const tDate = typeof t.date === 'string' ? parseISO(t.date) : new Date(t.date);
@@ -87,6 +115,7 @@ export default function WishlistPage() {
       const res = await getWishlistPredictions({
         monthlyInflow: overview.monthlyInflow || 0,
         avgMonthlySpending: currentMonthExpenses || 0,
+        avgHistoricalMonthlySurplus: avgHistoricalMonthlySurplus,
         wishlistItems: items.filter(i => !i.isDone).map(i => ({
           id: i.id,
           name: i.name,
@@ -99,7 +128,7 @@ export default function WishlistPage() {
       }
 
       setPredictions(res);
-      toast({ title: "Strategy Updated", description: "BeKanjoos AI has calculated your fulfillment timeline." });
+      toast({ title: "Strategy Updated", description: "BeKanjoos AI has analyzed your historical savings trend." });
     } catch (err: any) {
       console.error(err);
       toast({ 
@@ -171,7 +200,7 @@ export default function WishlistPage() {
             </div>
             <div>
               <h1 className="text-3xl font-bold tracking-tight">Personal Wishlist</h1>
-              <p className="text-muted-foreground text-sm font-medium">Plan your future rewards without limits.</p>
+              <p className="text-muted-foreground text-sm font-medium">Plan your future rewards using historical savings data.</p>
             </div>
           </div>
           <Button 

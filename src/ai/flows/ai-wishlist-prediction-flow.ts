@@ -1,7 +1,7 @@
 'use server';
 /**
  * @fileOverview AI Wishlist Prediction Flow
- * Analyzes income, spending, and wishlist items to predict fulfillment feasibility and timespans.
+ * Analyzes income, spending, and historical average savings to predict fulfillment feasibility.
  */
 
 import { ai } from '@/ai/genkit';
@@ -14,8 +14,9 @@ const WishlistItemSchema = z.object({
 });
 
 const AiWishlistPredictionInputSchema = z.object({
-  monthlyInflow: z.number().describe('The user\'s total monthly income.'),
+  monthlyInflow: z.number().describe('The user\'s current monthly income.'),
   avgMonthlySpending: z.number().describe('The user\'s average monthly expenses.'),
+  avgHistoricalMonthlySurplus: z.number().describe('The actual average savings (Income - Expenses) calculated from all previous months.'),
   wishlistItems: z.array(WishlistItemSchema).describe('The list of items the user wants to buy.'),
 });
 export type AiWishlistPredictionInput = z.infer<typeof AiWishlistPredictionInputSchema>;
@@ -42,18 +43,16 @@ export async function getWishlistPredictions(input: AiWishlistPredictionInput): 
 const predictionPrompt = ai.definePrompt({
   name: 'wishlistPredictionPrompt',
   input: { 
-    schema: AiWishlistPredictionInputSchema.extend({
-      monthlySurplus: z.number()
-    })
+    schema: AiWishlistPredictionInputSchema
   },
   output: { schema: AiWishlistPredictionOutputSchema },
   prompt: `You are BeKanjoos AI, a highly precise financial strategist. 
-Your goal is to predict when a user can afford items on their wishlist based on their financial surplus.
+Your goal is to predict when a user can afford items on their wishlist based on their real historical financial performance.
 
-User Profile:
-- Monthly Income: ₹{{{monthlyInflow}}}
-- Average Monthly Expenses: ₹{{{avgMonthlySpending}}}
-- Current Monthly Surplus: ₹{{{monthlySurplus}}}
+Financial Performance Profile:
+- Monthly Income (Current Setting): ₹{{{monthlyInflow}}}
+- Average Monthly Expenses (Current Period): ₹{{{avgMonthlySpending}}}
+- CRITICAL METRIC: Average Historical Monthly Surplus (Actual Savings): ₹{{{avgHistoricalMonthlySurplus}}}
 
 Wishlist Items:
 {{#each wishlistItems}}
@@ -61,15 +60,15 @@ Wishlist Items:
 {{/each}}
 
 Task:
-1. Calculate the monthly surplus (Income - Expenses) which is already provided as {{{monthlySurplus}}}.
-2. For each item, determine how many months of saving the total surplus it would take.
-3. Factor in that a user shouldn't spend 100% of their surplus on one item immediately (suggest a realistic pace).
+1. Use the "Average Historical Monthly Surplus" (₹{{{avgHistoricalMonthlySurplus}}}) as the primary engine for your calculations. This is the amount the user actually saves on average each month.
+2. For each item, determine how many months of saving this historical surplus it would take to afford the item.
+3. Factor in that a user shouldn't spend 100% of their monthly surplus on one item immediately (suggest a realistic pace).
 4. Assign feasibility:
    - 'high': Can afford within 1-2 months.
    - 'medium': Can afford within 3-6 months.
    - 'low': Takes 6+ months or requires significant lifestyle changes.
 
-Output: Provide a JSON object with predictions for every item and a punchy overall summary.`,
+Output: Provide a JSON object with predictions for every item and a punchy overall summary that mentions their historical savings consistency.`,
 });
 
 const aiWishlistPredictionFlow = ai.defineFlow(
@@ -80,12 +79,7 @@ const aiWishlistPredictionFlow = ai.defineFlow(
   },
   async (input) => {
     try {
-      const monthlySurplus = input.monthlyInflow - input.avgMonthlySpending;
-      
-      const { output } = await predictionPrompt({
-        ...input,
-        monthlySurplus
-      });
+      const { output } = await predictionPrompt(input);
       return output!;
     } catch (error: any) {
       console.error("AI Wishlist Prediction Error:", error);
