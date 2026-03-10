@@ -151,7 +151,7 @@ export function TopNav() {
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="relative h-10 w-10 rounded-full soft-shadow hover:scale-105 transition-transform p-0 border-none outline-none focus:ring-0">
                 <Avatar className="h-10 w-10 border-2 border-background shadow-sm hover:border-primary/20 transition-colors">
-                  <AvatarImage src={mounted && user ? `https://picsum.photos/seed/${user?.uid}/100/100` : ''} />
+                  <AvatarImage src={mounted && user ? `https://picsum.photos/seed/${user?.uid}/100/100` : undefined} />
                   <AvatarFallback><User className="h-5 w-5" /></AvatarFallback>
                 </Avatar>
               </Button>

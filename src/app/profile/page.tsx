@@ -228,7 +228,7 @@ export default function ProfilePage() {
           <div className="flex flex-col sm:flex-row items-center gap-6 relative z-10">
             <div className="relative group">
               <Avatar className="h-24 w-24 sm:h-32 sm:w-32 border-4 border-white/20 soft-shadow bg-background cursor-pointer hover:scale-105 transition-transform" onClick={() => fileInputRef.current?.click()}>
-                <AvatarImage src={`https://picsum.photos/seed/${user?.uid}/400/400`} />
+                <AvatarImage src={user?.uid ? `https://picsum.photos/seed/${user.uid}/400/400` : undefined} />
                 <AvatarFallback className="bg-muted text-muted-foreground font-bold text-2xl">
                   {formData.fullName.substring(0, 2).toUpperCase() || 'BK'}
                 </AvatarFallback>
