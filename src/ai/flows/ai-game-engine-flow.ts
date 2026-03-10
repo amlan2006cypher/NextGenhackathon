@@ -7,7 +7,6 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import { gemini15Flash } from '@genkit-ai/google-genai';
 
 const CategorizationGameSchema = z.object({
   transactions: z.array(z.object({
@@ -30,7 +29,7 @@ const BudgetDecisionGameSchema = z.object({
 
 const categorizationPrompt = ai.definePrompt({
   name: 'genCategorizationGame',
-  model: gemini15Flash,
+  model: 'googleai/gemini-1.5-flash',
   input: { schema: z.any() },
   output: { schema: CategorizationGameSchema },
   prompt: `Generate 5 realistic financial transactions for a mini-game. 
@@ -40,7 +39,7 @@ const categorizationPrompt = ai.definePrompt({
 
 const budgetScenarioPrompt = ai.definePrompt({
   name: 'genBudgetScenario',
-  model: gemini15Flash,
+  model: 'googleai/gemini-1.5-flash',
   input: { schema: z.any() },
   output: { schema: BudgetDecisionGameSchema },
   prompt: `Generate a short "What would you do?" financial scenario for a user trying to save money.

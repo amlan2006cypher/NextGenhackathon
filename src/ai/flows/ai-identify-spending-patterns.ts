@@ -6,7 +6,6 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import { gemini15Flash } from '@genkit-ai/google-genai';
 
 const IdentifySpendingPatternsInputSchema = z.object({
   transactions: z.array(z.object({
@@ -44,7 +43,7 @@ export async function aiIdentifySpendingPatterns(
 
 const prompt = ai.definePrompt({
   name: 'identifySpendingPatternsPrompt',
-  model: gemini15Flash,
+  model: 'googleai/gemini-1.5-flash',
   input: { schema: IdentifySpendingPatternsInputSchema },
   output: { schema: IdentifySpendingPatternsOutputSchema },
   prompt: `You are BeKanjoos AI, a proactive financial coach. Analyze current spending and detect overspending warnings. 

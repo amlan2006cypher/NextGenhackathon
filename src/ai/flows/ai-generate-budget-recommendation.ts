@@ -10,7 +10,6 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import { gemini15Flash } from '@genkit-ai/google-genai';
 
 const GenerateBudgetRecommendationInputSchema = z.object({
   transactions: z.array(
@@ -45,7 +44,7 @@ export async function generateBudgetRecommendation(input: GenerateBudgetRecommen
 
 const generateBudgetRecommendationPrompt = ai.definePrompt({
   name: 'generateBudgetRecommendationPrompt',
-  model: gemini15Flash,
+  model: 'googleai/gemini-1.5-flash',
   input: { schema: GenerateBudgetRecommendationInputSchema },
   output: { schema: GenerateBudgetRecommendationOutputSchema },
   prompt: `You are an intelligent financial advisor named BeKanjoos, specialized in creating personalized monthly budget recommendations.
