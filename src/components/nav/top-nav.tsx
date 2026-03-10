@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, ReceiptText, PieChart, LogOut, User, Menu, HelpCircle } from 'lucide-react';
+import { LayoutDashboard, ReceiptText, PieChart, LogOut, User, Menu, HelpCircle, Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -29,6 +29,7 @@ import { BKLogo } from '@/components/brand/bk-logo';
 const NAV_ITEMS = [
   { label: 'Overview', href: '/dashboard', icon: LayoutDashboard },
   { label: 'Transactions', href: '/transactions', icon: ReceiptText },
+  { label: 'Wishlist', href: '/wishlist', icon: Star },
   { label: 'Budget Planner', href: '/budget', icon: PieChart },
 ];
 

@@ -6,60 +6,32 @@ service cloud.firestore {
      * CORE PHILOSOPHY:
      * This ruleset enforces a strict user-ownership model for the SpendSmart Planner. 
      * Security is anchored to the user's authenticated identity (UID).
-     * 
-     * DATA STRUCTURE:
-     * Private data is organized hierarchically under /users/{userId}. 
-     * All sub-documents (transactions, budget periods, user-defined categories, wishlist items) 
-     * inherit access control based on this path and denormalized 'userId' fields.
-     * 
-     * KEY SECURITY DECISIONS:
-     * 1. Authorization Independence: Every document contains the owner's UID (denormalized). 
-     *    This allows rules to verify ownership without costly get() calls to parent documents.
-     * 2. Structural Segregation: System-defined categories (read-only) are kept in a root 
-     *    collection, while user-defined categories are kept in user-specific subcollections.
-     * 3. Prototyping Flexibility: Rules enforce strict ownership and relational integrity 
-     *    (ensuring data belongs to the correct user) but do not validate the specific 
-     *    schema or data types of content fields to allow for rapid iteration.
-     * 4. State Safety: Update and delete operations explicitly verify the document exists 
-     *    before evaluating authorization to prevent accidental or malicious operations on null data.
      */
 
     // --- HELPER FUNCTIONS ---
 
-    /** @description Checks if the request is from an authenticated user. */
     function isSignedIn() {
       return request.auth != null;
     }
 
-    /** @description Checks if the authenticated user's UID matches the provided userId. */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    /** @description Checks if the user is the owner and the document exists for modification. */
     function isExistingOwner(userId) {
       return isOwner(userId) && resource != null;
     }
 
-    /** @description Validates that the owner UID in the document data matches the path on creation. */
     function isValidOwnerLink(userId) {
       return request.resource.data.userId == userId;
     }
 
-    /** @description Ensures that the ownership field (userId) cannot be changed during an update. */
     function isOwnerLinkImmutable() {
       return request.resource.data.userId == resource.data.userId;
     }
 
     // --- COLLECTION RULES ---
 
-    /**
-     * @description Rules for the user's root profile document.
-     * @path /users/{userId}
-     * @allow Authenticated user (create) where document ID is their UID.
-     * @deny User 'A' (update) User 'B's profile.
-     * @principle Self-creation and strict ownership.
-     */
     match /users/{userId} {
       allow get, list: if isOwner(userId);
       allow create: if isOwner(userId);
@@ -67,10 +39,6 @@ service cloud.firestore {
 
       /**
        * @description Private categories defined by the user.
-       * @path /users/{userId}/categories/{categoryId}
-       * @allow User '123' (create) under /users/123/categories with userId field '123'.
-       * @deny User '123' (create) under /users/456/categories.
-       * @principle Path-based ownership with relational integrity check.
        */
       match /categories/{categoryId} {
         allow get, list: if isOwner(userId);
@@ -80,11 +48,27 @@ service cloud.firestore {
       }
 
       /**
+       * @description User's monthly category budgets (Limits).
+       */
+      match /budgets/{budgetId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidOwnerLink(userId);
+        allow update: if isExistingOwner(userId) && isOwnerLinkImmutable();
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description User's financial savings goals (Targets).
+       */
+      match /savingsGoals/{goalId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidOwnerLink(userId);
+        allow update: if isExistingOwner(userId) && isOwnerLinkImmutable();
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
        * @description User's private financial transactions.
-       * @path /users/{userId}/transactions/{transactionId}
-       * @allow User 'abc' (list) their own transactions.
-       * @deny User 'abc' (get) a transaction belonging to user 'xyz'.
-       * @principle Strict ownership for private financial records.
        */
       match /transactions/{transactionId} {
         allow get, list: if isOwner(userId);
@@ -95,10 +79,6 @@ service cloud.firestore {
 
       /**
        * @description User's budget periods (e.g., Monthly Budgets).
-       * @path /users/{userId}/budgetPeriods/{budgetPeriodId}
-       * @allow Owner (update) notes on their own budget period.
-       * @deny Unauthenticated user (list) any budget periods.
-       * @principle Ownership-based authorization for budget containers.
        */
       match /budgetPeriods/{budgetPeriodId} {
         allow get, list: if isOwner(userId);
@@ -106,13 +86,6 @@ service cloud.firestore {
         allow update: if isExistingOwner(userId) && isOwnerLinkImmutable();
         allow delete: if isExistingOwner(userId);
 
-        /**
-         * @description Specific category allocations within a budget period.
-         * @path /users/{userId}/budgetPeriods/{budgetPeriodId}/allocations/{allocationId}
-         * @allow Owner (create) an allocation ensuring 'userId' matches the root user path.
-         * @deny Owner (update) and try to change the 'userId' field to someone else.
-         * @principle Authorization independence via denormalized ownership fields.
-         */
         match /allocations/{allocationId} {
           allow get, list: if isOwner(userId);
           allow create: if isOwner(userId) && isValidOwnerLink(userId);
@@ -123,10 +96,6 @@ service cloud.firestore {
 
       /**
        * @description User's wishlist of future expenses.
-       * @path /users/{userId}/wishlistItems/{wishlistItemId}
-       * @allow Owner (update) 'isDone' field to true.
-       * @deny User 'A' (delete) User 'B's wishlist item.
-       * @principle Private list management with ownership enforcement.
        */
       match /wishlistItems/{wishlistItemId} {
         allow get, list: if isOwner(userId);
@@ -138,10 +107,6 @@ service cloud.firestore {
 
     /**
      * @description System-defined categories available to all users.
-     * @path /categories/{categoryId}
-     * @allow Any authenticated user (get) the 'Groceries' system category.
-     * @deny Any user (create/update/delete) a system category.
-     * @principle Public read-only access for system reference data.
      */
     match /categories/{categoryId} {
       allow get, list: if isSignedIn();
