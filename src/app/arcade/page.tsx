@@ -5,12 +5,12 @@ import { TopNav } from '@/components/nav/top-nav';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Gamepad2, Trophy, Zap, Flame, BrainCircuit, Target, ArrowRight, Loader2 } from 'lucide-react';
+import { Gamepad2, Trophy, Zap, Flame, BrainCircuit, Target, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
-import { CountUp } from '@/components/ui/count-up';
 import { Progress } from '@/components/ui/progress';
+import { cn } from '@/lib/utils';
 
 export default function ArcadePage() {
   const { user } = useUser();
@@ -140,8 +140,4 @@ export default function ArcadePage() {
       </main>
     </div>
   );
-}
-
-function cn(...classes: any[]) {
-  return classes.filter(Boolean).join(' ');
 }

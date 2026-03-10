@@ -4,15 +4,14 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { TopNav } from '@/components/nav/top-nav';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { generateCategorizationGame } from '@/ai/flows/ai-game-engine-flow';
 import { useUser, useFirestore, updateDocumentNonBlocking } from '@/firebase';
-import { doc, setDoc } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
-import { BrainCircuit, Loader2, CheckCircle2, XCircle, Trophy, Sparkles, Zap } from 'lucide-react';
-import { CountUp } from '@/components/ui/count-up';
+import { BrainCircuit, Loader2, CheckCircle2, XCircle, Trophy } from 'lucide-react';
 
 export default function CategorizationGamePage() {
   const router = useRouter();
@@ -39,7 +38,7 @@ export default function CategorizationGamePage() {
       }
     }
     init();
-  }, []);
+  }, [router, toast]);
 
   useEffect(() => {
     if (gameState === 'playing' && timeLeft > 0) {
@@ -74,9 +73,28 @@ export default function CategorizationGamePage() {
     const coinsReward = score * 5;
 
     const userRef = doc(db, 'users', user.uid);
-    // In a real app, we'd use a transaction or cloud function to safely increment
-    // For MVP, we'll simulate the reward update
-    toast({ title: "Rewards Earned!", description: `+${xpReward} XP and +${coinsReward} Coins added to your profile.` });
+    try {
+      const userSnap = await getDoc(userRef);
+      const userData = userSnap.data();
+      
+      const newXp = (userData?.xp || 0) + xpReward;
+      const newCoins = (userData?.coins || 0) + coinsReward;
+      const newLevel = Math.floor(newXp / 500) + 1;
+
+      updateDocumentNonBlocking(userRef, {
+        xp: newXp,
+        coins: newCoins,
+        level: newLevel,
+        updatedAt: new Date().toISOString()
+      });
+
+      toast({ 
+        title: "Rewards Earned!", 
+        description: `+${xpReward} XP and +${coinsReward} Coins added to your profile.` 
+      });
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   if (gameState === 'loading') {
