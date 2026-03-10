@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { TopNav } from '@/components/nav/top-nav';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -21,6 +21,11 @@ export default function WishlistPage() {
   const { user } = useUser();
   const db = useFirestore();
   const { toast } = useToast();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const [newItem, setNewItem] = useState({ name: '', cost: '' });
   const [isAdding, setIsAdding] = useState(false);
@@ -79,7 +84,6 @@ export default function WishlistPage() {
       const now = new Date();
       const currentMonthKey = format(now, 'yyyy-MM');
       
-      // Calculate historical monthly surplus (Average of all previous months)
       const monthlySurplusMap: Record<string, number> = {};
       
       transactions.forEach(t => {
@@ -87,13 +91,10 @@ export default function WishlistPage() {
           const d = typeof t.date === 'string' ? parseISO(t.date) : t.date;
           if (!isValid(d)) return;
           const key = format(d, 'yyyy-MM');
-          
-          // Grouping net flow (Income + Expenses) per month
           monthlySurplusMap[key] = (monthlySurplusMap[key] || 0) + t.amount;
         } catch (e) {}
       });
 
-      // Filter out current month to get strictly "previous" months for historical average
       const previousMonthKeys = Object.keys(monthlySurplusMap).filter(key => key !== currentMonthKey);
       
       let avgHistoricalMonthlySurplus = 0;
@@ -101,7 +102,6 @@ export default function WishlistPage() {
         const totalSurplus = previousMonthKeys.reduce((sum, key) => sum + monthlySurplusMap[key], 0);
         avgHistoricalMonthlySurplus = totalSurplus / previousMonthKeys.length;
       } else {
-        // Fallback to current month net flow if no previous history exists
         avgHistoricalMonthlySurplus = monthlySurplusMap[currentMonthKey] || 0;
       }
 
@@ -214,7 +214,6 @@ export default function WishlistPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {/* Left Column: Form & Summary */}
           <div className="md:col-span-1 space-y-6">
             <Card className="soft-shadow border-none bg-card">
               <CardHeader>
@@ -259,12 +258,12 @@ export default function WishlistPage() {
                 <div className="w-full h-[1px] bg-border/50 my-2" />
                 <div className="w-full flex justify-between items-center text-[10px] font-bold uppercase tracking-widest text-muted-foreground px-1">
                   <span>List Status</span>
-                  <span>{stats.totalItems} Items</span>
+                  <span>{mounted ? stats.totalItems : '...'} Items</span>
                 </div>
               </CardFooter>
             </Card>
 
-            {predictions && (
+            {predictions && mounted && (
               <Card className="soft-shadow border-none bg-indigo-600 text-white animate-in zoom-in-95 duration-500">
                 <CardHeader>
                   <CardTitle className="text-sm font-black flex items-center gap-2 uppercase tracking-widest">
@@ -288,7 +287,6 @@ export default function WishlistPage() {
             )}
           </div>
 
-          {/* Right Column: Wishlist List */}
           <div className="md:col-span-2 space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Card className="soft-shadow border-none bg-primary text-primary-foreground">
@@ -296,7 +294,7 @@ export default function WishlistPage() {
                   <p className="text-[10px] font-black uppercase tracking-[0.2em] opacity-80">Pending Value</p>
                 </CardHeader>
                 <CardContent className="p-4 pt-1">
-                  <p className="text-2xl font-black">₹<CountUp end={stats.pendingCost} duration={800} /></p>
+                  <p className="text-2xl font-black">₹{mounted ? <CountUp end={stats.pendingCost} duration={800} /> : '0'}</p>
                 </CardContent>
               </Card>
               <Card className="soft-shadow border-none bg-emerald-600 text-white">
@@ -304,7 +302,7 @@ export default function WishlistPage() {
                   <p className="text-[10px] font-black uppercase tracking-[0.2em] opacity-80">Fulfilled Value</p>
                 </CardHeader>
                 <CardContent className="p-4 pt-1">
-                  <p className="text-2xl font-black">₹<CountUp end={stats.doneCost} duration={800} /></p>
+                  <p className="text-2xl font-black">₹{mounted ? <CountUp end={stats.doneCost} duration={800} /> : '0'}</p>
                 </CardContent>
               </Card>
             </div>
@@ -315,7 +313,7 @@ export default function WishlistPage() {
                   <Loader2 className="h-10 w-10 animate-spin" />
                   <p className="text-sm font-bold uppercase tracking-widest">Loading your dreams...</p>
                 </div>
-              ) : items?.length ? (
+              ) : items?.length && mounted ? (
                 items.map((item) => {
                   const prediction = predictions?.predictions.find(p => p.itemId === item.id);
                   return (
@@ -367,7 +365,6 @@ export default function WishlistPage() {
                           </div>
                         </div>
 
-                        {/* AI Prediction Section */}
                         {!item.isDone && prediction && (
                           <div className="bg-indigo-50 dark:bg-indigo-950/30 border-t border-indigo-100 dark:border-indigo-900/50 p-4 px-6 animate-in slide-in-from-top-2 duration-500">
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -399,7 +396,7 @@ export default function WishlistPage() {
                     </Card>
                   );
                 })
-              ) : (
+              ) : mounted ? (
                 <div className="flex flex-col items-center justify-center py-20 text-center space-y-4">
                   <div className="h-20 w-20 rounded-full bg-muted flex items-center justify-center">
                     <Star className="h-10 w-10 text-muted-foreground/40" />
@@ -408,6 +405,10 @@ export default function WishlistPage() {
                     <p className="text-xl font-bold">Your list is empty</p>
                     <p className="text-sm text-muted-foreground max-w-xs">Start adding things you want to buy. We'll help you track the discipline to get them.</p>
                   </div>
+                </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center py-20">
+                  <Loader2 className="h-8 w-8 animate-spin text-primary/20" />
                 </div>
               )}
             </div>

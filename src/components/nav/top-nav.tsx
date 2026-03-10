@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from 'next/link';
@@ -21,7 +20,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { signOut } from 'firebase/auth';
 import { useAuth, useUser } from '@/firebase';
@@ -41,6 +40,11 @@ export function TopNav() {
   const auth = useAuth();
   const { user } = useUser();
   const [isOpen, setIsOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const handleLogout = async () => {
     try {
@@ -52,10 +56,11 @@ export function TopNav() {
   };
 
   const displayName = useMemo(() => {
+    if (!mounted || !user) return 'User';
     const rawName = user?.displayName || user?.email?.split('@')[0] || 'User';
     const firstName = rawName.split(' ')[0];
     return firstName.charAt(0).toUpperCase() + firstName.slice(1).toLowerCase();
-  }, [user]);
+  }, [user, mounted]);
 
   return (
     <div className="w-full px-4 pt-4">
@@ -135,7 +140,7 @@ export function TopNav() {
         <div className="flex items-center gap-3 min-w-[150px] justify-end">
           <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 bg-primary/5 rounded-full border border-primary/10 transition-all duration-500 hover:bg-primary/10">
             <span className="text-[10px] font-medium text-muted-foreground">Hi,</span>
-            <span className="text-xs font-bold text-primary tracking-tight">{displayName} 👋</span>
+            <span className="text-xs font-bold text-primary tracking-tight">{displayName} {mounted ? '👋' : ''}</span>
           </div>
           
           <div className="hidden sm:block">
@@ -146,7 +151,7 @@ export function TopNav() {
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="relative h-10 w-10 rounded-full soft-shadow hover:scale-105 transition-transform p-0 border-none outline-none focus:ring-0">
                 <Avatar className="h-10 w-10 border-2 border-background shadow-sm hover:border-primary/20 transition-colors">
-                  <AvatarImage src={`https://picsum.photos/seed/${user?.uid}/100/100`} />
+                  <AvatarImage src={mounted && user ? `https://picsum.photos/seed/${user?.uid}/100/100` : ''} />
                   <AvatarFallback><User className="h-5 w-5" /></AvatarFallback>
                 </Avatar>
               </Button>

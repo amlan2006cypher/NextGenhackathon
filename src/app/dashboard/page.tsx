@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { TopNav } from '@/components/nav/top-nav';
 import { SpendingSummary } from '@/components/dashboard/spending-summary';
@@ -41,6 +41,11 @@ import { format, parseISO, isSameMonth, getDaysInMonth, getDate, subMonths } fro
 export default function Dashboard() {
   const { user, isUserLoading: isAuthLoading } = useUser();
   const db = useFirestore();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const userRef = useMemoFirebase(() => {
     if (!db || !user) return null;
@@ -67,10 +72,11 @@ export default function Dashboard() {
   const { data: overview } = useDoc(overviewRef);
 
   const displayName = useMemo(() => {
+    if (!mounted || !user) return 'User';
     const rawName = user?.displayName || user?.email?.split('@')[0] || 'User';
     const firstName = rawName.split(' ')[0];
     return firstName.charAt(0).toUpperCase() + firstName.slice(1).toLowerCase();
-  }, [user]);
+  }, [user, mounted]);
 
   const stats = useMemo(() => {
     if (!transactions) return { 
@@ -155,12 +161,12 @@ export default function Dashboard() {
             <Link href="/arcade">
               <div className="bg-orange-500 text-white rounded-2xl px-4 py-2 flex items-center gap-2 soft-shadow hover:scale-105 transition-transform cursor-pointer">
                 <Flame className="h-5 w-5 fill-current" />
-                <span className="font-black text-sm">{profile?.streakDays || 0} DAY STREAK</span>
+                <span className="font-black text-sm">{mounted ? (profile?.streakDays || 0) : 0} DAY STREAK</span>
               </div>
             </Link>
             <div className="bg-card rounded-2xl px-4 py-2 flex items-center gap-2 border soft-shadow">
               <Gamepad2 className="h-5 w-5 text-primary" />
-              <span className="font-black text-sm text-muted-foreground uppercase tracking-widest">Level {profile?.level || 1}</span>
+              <span className="font-black text-sm text-muted-foreground uppercase tracking-widest">Level {mounted ? (profile?.level || 1) : 1}</span>
             </div>
           </div>
         </div>
@@ -177,7 +183,7 @@ export default function Dashboard() {
                 </div>
                 <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
                   <span className="text-6xl sm:text-8xl font-black tracking-tighter">
-                    ₹<CountUp end={stats.monthlyBudget - stats.currentMonthSpent} duration={800} />
+                    ₹{mounted ? <CountUp end={stats.monthlyBudget - stats.currentMonthSpent} duration={800} /> : '0'}
                   </span>
                   <Badge variant="secondary" className="bg-white/20 text-white border-none text-[10px] font-black px-3 py-1 uppercase tracking-widest w-fit">
                     Budget Active
@@ -188,21 +194,21 @@ export default function Dashboard() {
               <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-8 w-full lg:w-auto">
                 <div className="space-y-1 bg-white/5 p-4 rounded-2xl backdrop-blur-sm border border-white/10 min-w-[140px]">
                   <p className="text-[10px] font-black uppercase tracking-widest opacity-70">Monthly Inflow</p>
-                  <p className="text-xl font-black">₹<CountUp end={stats.currentMonthInflow} duration={800} /></p>
+                  <p className="text-xl font-black">₹{mounted ? <CountUp end={stats.currentMonthInflow} duration={800} /> : '0'}</p>
                 </div>
                 <div className="space-y-1 bg-white/5 p-4 rounded-2xl backdrop-blur-sm border border-white/10 min-w-[140px]">
                   <p className="text-[10px] font-black uppercase tracking-widest opacity-70">Outflow</p>
-                  <p className="text-xl font-black">₹<CountUp end={stats.currentMonthSpent} duration={800} /></p>
+                  <p className="text-xl font-black">₹{mounted ? <CountUp end={stats.currentMonthSpent} duration={800} /> : '0'}</p>
                 </div>
                 <div className="space-y-1 bg-white/5 p-4 rounded-2xl backdrop-blur-sm border border-white/10 min-w-[140px]">
                   <p className="text-[10px] font-black uppercase tracking-widest opacity-70">Actual Savings</p>
                   <p className={cn("text-xl font-black", stats.actualSaving >= 0 ? "text-emerald-300" : "text-rose-300")}>
-                    ₹<CountUp end={Math.abs(stats.actualSaving)} duration={800} prefix={stats.actualSaving < 0 ? '-' : ''} />
+                    ₹{mounted ? <CountUp end={Math.abs(stats.actualSaving)} duration={800} prefix={stats.actualSaving < 0 ? '-' : ''} /> : '0'}
                   </p>
                 </div>
                 <div className="space-y-1 bg-white/5 p-4 rounded-2xl backdrop-blur-sm border border-white/10 min-w-[140px]">
                   <p className="text-[10px] font-black uppercase tracking-widest opacity-70">Prev. Savings</p>
-                  <p className="text-xl font-black opacity-80">₹<CountUp end={Math.abs(stats.previousSaving)} duration={800} prefix={stats.previousSaving < 0 ? '-' : ''} /></p>
+                  <p className="text-xl font-black opacity-80">₹{mounted ? <CountUp end={Math.abs(stats.previousSaving)} duration={800} prefix={stats.previousSaving < 0 ? '-' : ''} /> : '0'}</p>
                 </div>
               </div>
             </div>
@@ -281,7 +287,7 @@ export default function Dashboard() {
               </CardHeader>
               <CardContent className="p-0">
                 <div className="divide-y divide-border/50">
-                  {(transactions || []).slice(0, 5).map((tx) => (
+                  {mounted && (transactions || []).slice(0, 5).map((tx) => (
                     <div key={tx.id} className="p-4 flex items-center justify-between hover:bg-muted/5 transition-colors group">
                       <div className="space-y-0.5 min-w-0">
                         <p className="text-xs font-bold truncate text-foreground group-hover:text-primary transition-colors">
@@ -304,7 +310,7 @@ export default function Dashboard() {
                       </div>
                     </div>
                   ))}
-                  {(!transactions || transactions.length === 0) && (
+                  {mounted && (!transactions || transactions.length === 0) && (
                     <div className="p-12 text-center space-y-2 opacity-40">
                       <History className="h-8 w-8 mx-auto text-muted-foreground/20" />
                       <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
@@ -312,8 +318,13 @@ export default function Dashboard() {
                       </p>
                     </div>
                   )}
+                  {!mounted && (
+                    <div className="p-12 text-center">
+                      <Loader2 className="h-6 w-6 animate-spin mx-auto text-primary/20" />
+                    </div>
+                  )}
                 </div>
-                {(transactions || []).length > 0 && (
+                {mounted && (transactions || []).length > 0 && (
                   <Link href="/transactions" className="block w-full p-3.5 text-center text-[10px] font-black uppercase tracking-widest text-primary bg-primary/5 hover:bg-primary/10 transition-colors border-t border-border/50">
                     Explore Full Ledger <ArrowRight className="inline-block h-2.5 w-2.5 ml-1" />
                   </Link>
