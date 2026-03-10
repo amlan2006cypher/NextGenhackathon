@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useMemo } from 'react';
@@ -13,7 +12,7 @@ import { DailyChallenge } from '@/components/dashboard/daily-challenge';
 import { LifestyleInsights } from '@/components/dashboard/lifestyle-insights';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Loader2, ShieldCheck, Activity, ArrowDownCircle, AlertTriangle, Target, ArrowRight, Zap, TrendingUp, Wallet, ArrowUpCircle, Flame, Gamepad2 } from 'lucide-react';
+import { Loader2, ShieldCheck, Activity, ArrowDownCircle, AlertTriangle, Target, ArrowRight, Zap, TrendingUp, Wallet, ArrowUpCircle, Flame, Gamepad2, Trophy } from 'lucide-react';
 import { AddTransactionDialog } from '@/components/transactions/add-transaction-dialog';
 import { EditGoalsDialog } from '@/components/dashboard/edit-goals-dialog';
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
