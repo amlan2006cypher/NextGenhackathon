@@ -122,6 +122,18 @@ service cloud.firestore {
     }
 
     /**
+     * @description Stores user-defined savings goals.
+     * @path /users/{userId}/savingsGoals/{goalId}
+     * @allow (list) Owner retrieving their list of goals.
+     */
+    match /users/{userId}/savingsGoals/{goalId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
      * @description Stores AI-detected spending patterns for a user.
      * @path /users/{userId}/spendingPatterns/{spendingPatternId}
      * @allow (get) User viewing their own spending insights.
