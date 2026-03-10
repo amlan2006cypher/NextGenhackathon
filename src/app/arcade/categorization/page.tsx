@@ -8,7 +8,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { generateCategorizationGame } from '@/ai/flows/ai-game-engine-flow';
-import { useUser, useFirestore, updateDocumentNonBlocking } from '@/firebase';
+import { useUser, useFirestore, setDocumentNonBlocking } from '@/firebase';
 import { doc, getDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { BrainCircuit, Loader2, CheckCircle2, XCircle, Trophy } from 'lucide-react';
@@ -33,12 +33,11 @@ export default function CategorizationGamePage() {
         setData(gameData);
         setGameState('playing');
       } catch (err) {
-        toast({ variant: "destructive", title: "AI Service Busy", description: "Try again in a few seconds." });
-        router.push('/arcade');
+        toast({ variant: "destructive", title: "Wait a second", description: "The AI trainer is preparing your sprint." });
       }
     }
     init();
-  }, [router, toast]);
+  }, [toast]);
 
   useEffect(() => {
     if (gameState === 'playing' && timeLeft > 0) {
@@ -50,6 +49,8 @@ export default function CategorizationGamePage() {
   }, [timeLeft, gameState]);
 
   const handleAnswer = (option: string) => {
+    if (!data || !data.transactions[currentIndex]) return;
+    
     const isCorrect = option === data.transactions[currentIndex].correctCategory;
     if (isCorrect) setScore(s => s + 1);
     
@@ -81,19 +82,21 @@ export default function CategorizationGamePage() {
       const newCoins = (userData?.coins || 0) + coinsReward;
       const newLevel = Math.floor(newXp / 500) + 1;
 
-      updateDocumentNonBlocking(userRef, {
+      setDocumentNonBlocking(userRef, {
+        id: user.uid,
+        email: user.email,
         xp: newXp,
         coins: newCoins,
         level: newLevel,
         updatedAt: new Date().toISOString()
-      });
+      }, { merge: true });
 
       toast({ 
         title: "Rewards Earned!", 
         description: `+${xpReward} XP and +${coinsReward} Coins added to your profile.` 
       });
     } catch (e) {
-      console.error(e);
+      console.error("Failed to save rewards:", e);
     }
   };
 
@@ -141,7 +144,7 @@ export default function CategorizationGamePage() {
     );
   }
 
-  const currentTx = data.transactions[currentIndex];
+  const currentTx = data?.transactions[currentIndex];
 
   return (
     <div className="min-h-screen bg-background">
@@ -170,8 +173,8 @@ export default function CategorizationGamePage() {
           </div>
           <p className="text-[10px] font-black uppercase tracking-[0.3em] opacity-80">Identify this expense</p>
           <div className="space-y-2">
-            <h2 className="text-3xl font-black tracking-tight leading-tight px-4">{currentTx.description}</h2>
-            <p className="text-5xl font-black tracking-tighter text-white">₹{currentTx.amount.toLocaleString()}</p>
+            <h2 className="text-3xl font-black tracking-tight leading-tight px-4">{currentTx?.description}</h2>
+            <p className="text-5xl font-black tracking-tighter text-white">₹{currentTx?.amount.toLocaleString()}</p>
           </div>
           
           {lastAnswerCorrect !== null && (
@@ -192,7 +195,7 @@ export default function CategorizationGamePage() {
         </Card>
 
         <div className="grid grid-cols-1 gap-3">
-          {currentTx.options.map((opt: string) => (
+          {currentTx?.options.map((opt: string) => (
             <Button
               key={opt}
               variant="outline"

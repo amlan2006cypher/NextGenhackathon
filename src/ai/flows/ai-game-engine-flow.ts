@@ -46,11 +46,40 @@ const budgetScenarioPrompt = ai.definePrompt({
 });
 
 export async function generateCategorizationGame() {
-  const { output } = await categorizationPrompt({});
-  return output!;
+  try {
+    const { output } = await categorizationPrompt({});
+    if (!output || !output.transactions) throw new Error("Invalid AI output");
+    return output;
+  } catch (error) {
+    console.error("AI Game Generation Error:", error);
+    // Fallback data if AI is busy
+    return {
+      transactions: [
+        { description: "Starbucks Coffee", amount: 450, correctCategory: "Dining Out", options: ["Dining Out", "Groceries", "Utilities", "Shopping"] },
+        { description: "Amazon Prime Subscription", amount: 1499, correctCategory: "Shopping", options: ["Shopping", "Travel", "Healthcare", "Education"] },
+        { description: "Weekly Grocery Haul", amount: 2500, correctCategory: "Groceries", options: ["Groceries", "Dining Out", "Transportation", "Shopping"] },
+        { description: "Uber Ride to Office", amount: 350, correctCategory: "Transportation", options: ["Transportation", "Utilities", "Shopping", "Entertainment"] },
+        { description: "Netflix Monthly Plan", amount: 649, correctCategory: "Shopping", options: ["Shopping", "Dining Out", "Entertainment", "Groceries"] }
+      ]
+    };
+  }
 }
 
 export async function generateBudgetScenario() {
-  const { output } = await budgetScenarioPrompt({});
-  return output!;
+  try {
+    const { output } = await budgetScenarioPrompt({});
+    if (!output || !output.options) throw new Error("Invalid AI output");
+    return output;
+  } catch (error) {
+    console.error("AI Scenario Generation Error:", error);
+    // Fallback data if AI is busy
+    return {
+      scenario: "You see a limited edition sneaker drop for ₹12,000, but your monthly budget only has ₹5,000 left. What's your move?",
+      options: [
+        { text: "Skip the drop and save the money for your emergency fund.", isBestChoice: true, impactText: "Excellent discipline! Your future self will thank you.", xpReward: 100 },
+        { text: "Buy them anyway using your credit card.", isBestChoice: false, impactText: "Impulse buying often leads to high-interest debt.", xpReward: 20 },
+        { text: "Look for a similar but cheaper alternative.", isBestChoice: false, impactText: "A fair compromise, but still an unplanned expense.", xpReward: 50 }
+      ]
+    };
+  }
 }

@@ -4,10 +4,9 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { TopNav } from '@/components/nav/top-nav';
-import { CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { generateBudgetScenario } from '@/ai/flows/ai-game-engine-flow';
-import { useUser, useFirestore, updateDocumentNonBlocking } from '@/firebase';
+import { useUser, useFirestore, setDocumentNonBlocking } from '@/firebase';
 import { doc, getDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Target, Loader2, CheckCircle2, Trophy, Sparkles, Lightbulb } from 'lucide-react';
@@ -30,12 +29,11 @@ export default function BudgetDecisionGamePage() {
         setData(gameData);
         setGameState('playing');
       } catch (err) {
-        toast({ variant: "destructive", title: "AI Service Busy", description: "Try again in a few seconds." });
-        router.push('/arcade');
+        toast({ variant: "destructive", title: "Wait a second", description: "The AI trainer is thinking of a challenge." });
       }
     }
     init();
-  }, [router, toast]);
+  }, [toast]);
 
   const handleSelect = (idx: number) => {
     if (selectedOption !== null) return;
@@ -62,19 +60,21 @@ export default function BudgetDecisionGamePage() {
       const newCoins = (userData?.coins || 0) + coinsReward;
       const newLevel = Math.floor(newXp / 500) + 1;
 
-      updateDocumentNonBlocking(userRef, {
+      setDocumentNonBlocking(userRef, {
+        id: user.uid,
+        email: user.email,
         xp: newXp,
         coins: newCoins,
         level: newLevel,
         updatedAt: new Date().toISOString()
-      });
+      }, { merge: true });
 
       toast({ 
         title: option.isBestChoice ? "Excellent Choice!" : "Decision Logged", 
         description: `+${xpReward} XP and +${coinsReward} Coins earned.` 
       });
     } catch (e) {
-      console.error(e);
+      console.error("Failed to save decision rewards:", e);
     }
   };
 
@@ -138,12 +138,12 @@ export default function BudgetDecisionGamePage() {
             <span className="text-[10px] font-black uppercase tracking-widest">Decision Challenge</span>
           </div>
           <h1 className="text-3xl font-black tracking-tight leading-tight">
-            {data.scenario}
+            {data?.scenario}
           </h1>
         </div>
 
         <div className="grid grid-cols-1 gap-4">
-          {data.options.map((opt: any, idx: number) => (
+          {data?.options.map((opt: any, idx: number) => (
             <button
               key={idx}
               disabled={selectedOption !== null}

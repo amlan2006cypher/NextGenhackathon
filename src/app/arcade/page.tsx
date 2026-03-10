@@ -119,11 +119,11 @@ export default function ArcadePage() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="px-8 pb-8">
-                <Button asChild className="w-full h-14 rounded-2xl font-black text-lg shadow-lg">
-                  <Link href={game.href}>
+                <Link href={game.href} className="block w-full">
+                  <Button className="w-full h-14 rounded-2xl font-black text-lg shadow-lg">
                     Play Now <ArrowRight className="ml-2 h-5 w-5" />
-                  </Link>
-                </Button>
+                  </Button>
+                </Link>
               </CardContent>
             </Card>
           ))}
