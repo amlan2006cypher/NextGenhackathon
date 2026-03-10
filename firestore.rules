@@ -38,6 +38,16 @@ service cloud.firestore {
       allow update, delete: if isExistingOwner(userId);
 
       /**
+       * @description User's global financial settings (Income, Global Budget).
+       */
+      match /financialOverview/{docId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidOwnerLink(userId);
+        allow update: if isExistingOwner(userId) && isOwnerLinkImmutable();
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
        * @description Private categories defined by the user.
        */
       match /categories/{categoryId} {
