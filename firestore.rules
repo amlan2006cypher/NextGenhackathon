@@ -3,192 +3,149 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * SPENDSMART PLANNER - FIREBASE SECURITY RULES
+     * CORE PHILOSOPHY:
+     * This ruleset enforces a strict user-ownership model for the SpendSmart Planner. 
+     * Security is anchored to the user's authenticated identity (UID).
      * 
-     * Core Philosophy: 
-     * This ruleset enforces a strict user-ownership model. All user-specific financial data,
-     * categories, and AI-generated insights are siloed under individual user paths to 
-     * ensure maximum data isolation. 
+     * DATA STRUCTURE:
+     * Private data is organized hierarchically under /users/{userId}. 
+     * All sub-documents (transactions, budget periods, user-defined categories, wishlist items) 
+     * inherit access control based on this path and denormalized 'userId' fields.
      * 
-     * Data Structure:
-     * - /users/{userId}: Root profile and container for all user-owned data.
-     * - /users/{userId}/transactions, /users/{userId}/budgets, etc.: User-specific subcollections.
-     * - /categories_system: Global, read-only collection for predefined system categories.
-     * 
-     * Key Security Decisions:
-     * 1. Ownership-Based Authorization: Most rules verify that the {userId} wildcard in the 
-     *    URL matches the authenticated user's UID (request.auth.uid).
-     * 2. Denormalization for Authorization: Critical fields like 'userId' are required 
-     *    within documents to allow for single-document authorization checks without 
-     *    costly cross-collection lookups.
-     * 3. Prototyping Flexibility: Rules prioritize authorization (who can access) over 
-     *    strict data validation (what is written), allowing for rapid schema iteration.
-     * 4. Reactive Overview: A dedicated 'financialOverview' document is secured for the 
-     *    user, intended to be maintained by backend functions to solve dashboard sync issues.
+     * KEY SECURITY DECISIONS:
+     * 1. Authorization Independence: Every document contains the owner's UID (denormalized). 
+     *    This allows rules to verify ownership without costly get() calls to parent documents.
+     * 2. Structural Segregation: System-defined categories (read-only) are kept in a root 
+     *    collection, while user-defined categories are kept in user-specific subcollections.
+     * 3. Prototyping Flexibility: Rules enforce strict ownership and relational integrity 
+     *    (ensuring data belongs to the correct user) but do not validate the specific 
+     *    schema or data types of content fields to allow for rapid iteration.
+     * 4. State Safety: Update and delete operations explicitly verify the document exists 
+     *    before evaluating authorization to prevent accidental or malicious operations on null data.
      */
 
-    // --- Helper Functions ---
+    // --- HELPER FUNCTIONS ---
 
-    /**
-     * @description Checks if the user is authenticated.
-     */
+    /** @description Checks if the request is from an authenticated user. */
     function isSignedIn() {
       return request.auth != null;
     }
 
-    /**
-     * @description Checks if the authenticated user matches the provided userId.
-     */
+    /** @description Checks if the authenticated user's UID matches the provided userId. */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    /**
-     * @description Checks if the document exists and the user is the owner.
-     * Used for update and delete operations.
-     */
+    /** @description Checks if the user is the owner and the document exists for modification. */
     function isExistingOwner(userId) {
       return isOwner(userId) && resource != null;
     }
 
-    // --- Collection Rules ---
+    /** @description Validates that the owner UID in the document data matches the path on creation. */
+    function isValidOwnerLink(userId) {
+      return request.resource.data.userId == userId;
+    }
+
+    /** @description Ensures that the ownership field (userId) cannot be changed during an update. */
+    function isOwnerLinkImmutable() {
+      return request.resource.data.userId == resource.data.userId;
+    }
+
+    // --- COLLECTION RULES ---
 
     /**
-     * @description Stores individual user profiles.
+     * @description Rules for the user's root profile document.
      * @path /users/{userId}
-     * @allow (get) {auth.uid: "user123"} on /users/user123
-     * @deny (create) {auth.uid: "user123"} on /users/user456
-     * @principle Restricts access to a user's own root profile document.
+     * @allow Authenticated user (create) where document ID is their UID.
+     * @deny User 'A' (update) User 'B's profile.
+     * @principle Self-creation and strict ownership.
      */
     match /users/{userId} {
       allow get, list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(userId);
+      allow create: if isOwner(userId);
+      allow update, delete: if isExistingOwner(userId);
+
+      /**
+       * @description Private categories defined by the user.
+       * @path /users/{userId}/categories/{categoryId}
+       * @allow User '123' (create) under /users/123/categories with userId field '123'.
+       * @deny User '123' (create) under /users/456/categories.
+       * @principle Path-based ownership with relational integrity check.
+       */
+      match /categories/{categoryId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidOwnerLink(userId);
+        allow update: if isExistingOwner(userId) && isOwnerLinkImmutable();
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description User's private financial transactions.
+       * @path /users/{userId}/transactions/{transactionId}
+       * @allow User 'abc' (list) their own transactions.
+       * @deny User 'abc' (get) a transaction belonging to user 'xyz'.
+       * @principle Strict ownership for private financial records.
+       */
+      match /transactions/{transactionId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidOwnerLink(userId);
+        allow update: if isExistingOwner(userId) && isOwnerLinkImmutable();
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description User's budget periods (e.g., Monthly Budgets).
+       * @path /users/{userId}/budgetPeriods/{budgetPeriodId}
+       * @allow Owner (update) notes on their own budget period.
+       * @deny Unauthenticated user (list) any budget periods.
+       * @principle Ownership-based authorization for budget containers.
+       */
+      match /budgetPeriods/{budgetPeriodId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidOwnerLink(userId);
+        allow update: if isExistingOwner(userId) && isOwnerLinkImmutable();
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description Specific category allocations within a budget period.
+         * @path /users/{userId}/budgetPeriods/{budgetPeriodId}/allocations/{allocationId}
+         * @allow Owner (create) an allocation ensuring 'userId' matches the root user path.
+         * @deny Owner (update) and try to change the 'userId' field to someone else.
+         * @principle Authorization independence via denormalized ownership fields.
+         */
+        match /allocations/{allocationId} {
+          allow get, list: if isOwner(userId);
+          allow create: if isOwner(userId) && isValidOwnerLink(userId);
+          allow update: if isExistingOwner(userId) && isOwnerLinkImmutable();
+          allow delete: if isExistingOwner(userId);
+        }
+      }
+
+      /**
+       * @description User's wishlist of future expenses.
+       * @path /users/{userId}/wishlistItems/{wishlistItemId}
+       * @allow Owner (update) 'isDone' field to true.
+       * @deny User 'A' (delete) User 'B's wishlist item.
+       * @principle Private list management with ownership enforcement.
+       */
+      match /wishlistItems/{wishlistItemId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidOwnerLink(userId);
+        allow update: if isExistingOwner(userId) && isOwnerLinkImmutable();
+        allow delete: if isExistingOwner(userId);
+      }
     }
 
     /**
-     * @description Stores system-defined categories available to all users.
-     * @path /categories_system/{categoryId}
-     * @allow (get) Any signed-in or anonymous user.
-     * @deny (write) Any standard user.
-     * @principle Public read with restricted administrative writes.
+     * @description System-defined categories available to all users.
+     * @path /categories/{categoryId}
+     * @allow Any authenticated user (get) the 'Groceries' system category.
+     * @deny Any user (create/update/delete) a system category.
+     * @principle Public read-only access for system reference data.
      */
-    match /categories_system/{categoryId} {
-      allow get, list: if true;
-      allow create, update, delete: if false; // Admin-only writes (manual/backend)
-    }
-
-    /**
-     * @description Stores user-specific custom categories.
-     * @path /users/{userId}/categories/{categoryId}
-     * @allow (create) {auth.uid: "user123"} with data {userId: "user123"}
-     * @deny (update) Attempting to change the userId field.
-     * @principle Enforces document ownership and data consistency for custom categories.
-     */
-    match /users/{userId}/categories/{categoryId} {
-      allow get, list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Stores individual financial transactions for a user.
-     * @path /users/{userId}/transactions/{transactionId}
-     * @allow (list) {auth.uid: "user123"} on /users/user123/transactions
-     * @deny (get) {auth.uid: "user123"} on /users/otherUser/transactions/abc
-     * @principle Strict user isolation for private financial transaction records.
-     */
-    match /users/{userId}/transactions/{transactionId} {
-      allow get, list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Stores user-defined budgets.
-     * @path /users/{userId}/budgets/{budgetId}
-     * @allow (create) {auth.uid: "user123"} with valid budget data linked to userId.
-     * @deny (delete) Accessing a budget document that doesn't exist.
-     * @principle Ownership-based access to personal budgeting information.
-     */
-    match /users/{userId}/budgets/{budgetId} {
-      allow get, list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Stores user-defined savings goals.
-     * @path /users/{userId}/savingsGoals/{goalId}
-     * @allow (list) Owner retrieving their list of goals.
-     */
-    match /users/{userId}/savingsGoals/{goalId} {
-      allow get, list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Stores AI-detected spending patterns for a user.
-     * @path /users/{userId}/spendingPatterns/{spendingPatternId}
-     * @allow (get) User viewing their own spending insights.
-     * @deny (create) User attempting to spoof another user's ID in the data.
-     * @principle Secures automated insights to the relevant user profile.
-     */
-    match /users/{userId}/spendingPatterns/{spendingPatternId} {
-      allow get, list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Stores AI-generated budget recommendations for a user.
-     * @path /users/{userId}/budgetRecommendations/{recommendationId}
-     * @allow (list) Owner retrieving their list of recommendations.
-     * @deny (write) Any user not matching the path userId.
-     * @principle Restricts access to sensitive AI-generated financial advice.
-     */
-    match /users/{userId}/budgetRecommendations/{recommendationId} {
-      allow get, list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Stores specific category recommendations. 
-     * Requires denormalized 'userId' for Authorization Independence.
-     * @path /users/{userId}/budgetRecommendations/{recommendationId}/recommendedBudgetCategories/{recommendedCategoryId}
-     * @allow (get) Owner viewing a specific category recommendation.
-     * @deny (create) Mismatched userId in document data.
-     * @principle Ensures child document access is authorized by internal owner ID.
-     */
-    match /users/{userId}/budgetRecommendations/{recommendationId}/recommendedBudgetCategories/{recommendedCategoryId} {
-      allow get, list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Stores aggregated financial metrics for the dashboard.
-     * This document is critical for ensuring the overview reflects deleted transactions.
-     * @path /users/{userId}/financialOverview/{overviewId}
-     * @allow (get) Owner fetching their latest dashboard metrics.
-     * @deny (update) Unauthorized user trying to modify the overview.
-     * @principle Secures the primary aggregation point for user financial health.
-     */
-    match /users/{userId}/financialOverview/{overviewId} {
-      allow get, list: if isOwner(userId);
-      allow create: if isOwner(userId); 
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+    match /categories/{categoryId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if false;
     }
   }
 }
