@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useMemo, useState, useEffect } from 'react';
@@ -10,6 +11,7 @@ import { SavingsGauge } from '@/components/dashboard/savings-gauge';
 import { SmartInsights } from '@/components/dashboard/smart-insights';
 import { DailyChallenge } from '@/components/dashboard/daily-challenge';
 import { LifestyleInsights } from '@/components/dashboard/lifestyle-insights';
+import { SpendingPrediction } from '@/components/dashboard/spending-prediction';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { 
@@ -219,6 +221,9 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
+
+        {/* Prediction Section */}
+        <SpendingPrediction transactions={transactions || []} />
 
         {/* Challenge Section */}
         <section className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
